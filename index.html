@@ -51,7 +51,7 @@
     </div>
 
     <script>
-        const API_URL = "ВСТАВЬ_ССЫЛКУ_GOOGLE_APPS_SCRIPT";
+        const API_URL = "https://script.google.com/macros/s/AKfycbygK6r2pZTzgTIn4gKnpUtJKR4ckwWpQRsFqNZ9puqzNwUQZTV1HzX8H8mzUmHoOf203Q/exec";
 
         const tg = window.Telegram?.WebApp;
 
@@ -62,7 +62,7 @@
             const status = document.getElementById("status");
 
             if (!tg?.initData) {
-                status.textContent = "https://script.google.com/macros/s/AKfycbygK6r2pZTzgTIn4gKnpUtJKR4ckwWpQRsFqNZ9puqzNwUQZTV1HzX8H8mzUmHoOf203Q/exec";
+                status.textContent = "Откройте приложение через Telegram";
                 return;
             }
 
