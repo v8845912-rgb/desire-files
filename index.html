@@ -1188,6 +1188,269 @@ dialog h2 {
     bottom: 0;
   }
 }
+
+#account button.avatar {
+  width: 39px;
+  height: 39px;
+  min-height: 39px;
+  border: 1px solid #fcb8cb55;
+  overflow: hidden;
+  padding: 0;
+  box-shadow: 0 0 0 3px #37192360;
+}
+.avatar img,
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+#feed {
+  min-width: 0;
+}
+#feed .section {
+  margin-bottom: 6px;
+}
+#feed .section .row {
+  gap: 4px;
+}
+#feed .section button {
+  width: 38px;
+  min-height: 38px;
+  background: #1a191e;
+  border-radius: 50%;
+}
+.feedTabs button {
+  flex: 1 0 auto;
+  font-size: 13px;
+  letter-spacing: -0.15px;
+  padding: 0 5px;
+}
+.feedTabs .active {
+  color: #ffd4e0;
+  background: #492331;
+}
+#feed .thumb,
+.thumb {
+  width: 69px;
+  height: 49px;
+  overflow: hidden;
+  border-radius: 10px;
+}
+.thumb:has(img) {
+  display: flex;
+}
+.item .grow + svg:not(:last-child) {
+  color: var(--rose);
+}
+.item {
+  gap: 10px;
+}
+.fields,
+.columns > * {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.fields {
+  gap: 16px;
+  padding: 18px;
+}
+.fields .rating {
+  gap: 6px;
+}
+.fields .rating button {
+  min-height: 40px;
+  font-size: 15px;
+}
+.scale {
+  margin-top: 7px;
+}
+#sourceHint:empty {
+  display: none;
+}
+#sourceHint {
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+.fields .coverPicker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 13px;
+  border: 1px dashed #7b4151;
+  border-radius: 13px;
+  background: #261820;
+}
+.coverPicker small {
+  display: block;
+  color: #ceabb6;
+  margin-bottom: 4px;
+}
+.coverPicker button {
+  min-height: 32px;
+  gap: 7px;
+  margin-right: 10px;
+}
+.coverPicker .cover {
+  width: 78px;
+  border-radius: 8px;
+}
+#coverInput {
+  display: none;
+}
+.extras summary {
+  cursor: pointer;
+  color: #f6cbda;
+  font-size: 15px;
+  font-weight: 550;
+  padding: 7px 0;
+}
+.extras[open] .stack {
+  margin-top: 7px;
+}
+.wideReview {
+  margin-top: 3px;
+  width: 100%;
+}
+.fields textarea {
+  min-height: 100px;
+}
+.fields > .cover {
+  width: 100%;
+  max-width: 320px;
+  justify-self: center;
+  border-radius: 12px;
+}
+.screen {
+  background: #0b0b0d;
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+}
+.screen .cover,
+.screen video,
+.screen img,
+.screen iframe {
+  display: block;
+  border: 0;
+  width: 100%;
+  aspect-ratio: 16/9;
+  object-fit: contain;
+  max-height: 58dvh;
+}
+.screen iframe {
+  min-height: 200px;
+}
+.screen p {
+  padding: 16px;
+}
+.playerStart {
+  position: relative;
+  background:
+    radial-gradient(ellipse at 75% 90%, #65273c, transparent 70%), #24151d;
+  width: 100%;
+  min-height: 105px;
+  color: white;
+}
+.playerStart span {
+  position: absolute;
+  background: #120a10d9;
+  border: 1px solid #ffffff44;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 32px;
+}
+.bookmarkInfo {
+  display: block;
+  margin-top: 18px;
+}
+.openLink {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  text-align: center;
+  padding: 9px 12px;
+  font-size: 14px;
+  margin: 12px 0 18px;
+}
+.note {
+  font-size: 15px;
+}
+.note p {
+  color: #d39caf;
+}
+dialog {
+  padding: 19px;
+}
+dialog:has(.screen) {
+  max-width: 650px;
+}
+#found .item {
+  gap: 6px;
+}
+#found .list {
+  padding: 0;
+}
+@media (max-width: 370px) {
+  .feedTabs button {
+    font-size: 12px;
+    padding: 0 3px;
+  }
+  #feed .thumb {
+    width: 51px;
+    height: 43px;
+  }
+  .item {
+    gap: 7px;
+  }
+  .item > svg:last-child {
+    display: none;
+  }
+  .fields .tags.pills button {
+    padding: 6px 9px;
+  }
+  dialog {
+    padding: 14px;
+  }
+}
+@media (min-width: 920px) {
+  .fields .rating {
+    grid-template-columns: repeat(10, 1fr);
+  }
+  .fields {
+    padding: 24px;
+  }
+}
+@media (max-width: 919px) {
+  .head:has(+ .columns .hero) {
+    margin: 4px 0 14px;
+  }
+  .hero:has(.count) {
+    padding: 15px 20px;
+  }
+  .hero .count {
+    margin: 0 0 10px;
+  }
+  .hero strong {
+    font-size: 46px;
+  }
+  .hero .goal {
+    margin: 0 0 13px;
+  }
+  .week {
+    padding: 7px;
+  }
+  .week button {
+    min-height: 56px;
+    gap: 3px;
+  }
+  .columns:has(.hero) .section {
+    margin-top: 11px;
+  }
+}
 </style>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
   </head>
@@ -1218,8 +1481,13 @@ const view = $("#view"),
   dialog = $("dialog");
 const tg = window.Telegram?.WebApp;
 const offline = window.localJournal;
+// Server protocol stays compatible with deployment 7.
 const VERSION = "1.1.0";
 const paths = {
+  photo: "M3 5h18v14H3zM3 16l5-5 5 5 3-3 5 5M15 9a1 1 0 1 1 2 0 1 1 0 1 1-2 0",
+  mark: "M6 3h12v18l-6-4-6 4z",
+  profile: "M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 7 0 0 1 16 0",
+  search: "M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6",
   refresh: "M20 5v6h-6M4 19v-6h6M5 8a8 8 0 0 1 14 2m0 6a8 8 0 0 1-14-2",
   home: "M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z",
   add: "M5 12h14M12 5v14",
@@ -1338,8 +1606,10 @@ function toast(text) {
   timer = setTimeout(() => ($("#toast").textContent = ""), 3800);
 }
 function modal(title, content, actions = "") {
+  stopMedia();
   dialog.innerHTML = `<h2 id="modalTitle">${title}</h2>${content}<div class="stack">${actions}${btn("dismiss", actions ? "Отмена" : "Закрыть", "soft")}</div>`;
   if (!dialog.open) dialog.showModal();
+  dialog.scrollTop = 0;
 }
 async function api(action, payload = {}) {
   const data = {
@@ -1390,6 +1660,8 @@ const noteFields = [
   "highlight",
   "recommend",
   "comment",
+  "moment",
+  "cover",
 ];
 const options = {
   theme: [
@@ -1410,14 +1682,7 @@ const options = {
     "Анимация",
     "Другая",
   ],
-  highlight: [
-    "Атмосфера",
-    "Внешний вид",
-    "Химия в кадре",
-    "Сюжет",
-    "Съёмка",
-    "Звук",
-  ],
+  highlight: ["Атмосфера", "Стиль", "Химия", "Темп", "Сюжет", "Съёмка", "Звук"],
   recommend: ["Рекомендую", "На любителя", "Не советую"],
 };
 const to64 = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes)));
@@ -1445,12 +1710,17 @@ async function unpack(row, key) {
     );
     const rec = JSON.parse(new TextDecoder().decode(plain));
     for (const k of noteFields)
-      n[k] = typeof rec[k] === "string" ? rec[k].slice(0, 1000) : "";
+      n[k] =
+        typeof rec[k] === "string"
+          ? rec[k].slice(0, k === "cover" ? 2050 : 1000)
+          : "";
     n.rating =
       Number.isInteger(rec.rating) && rec.rating >= 1 && rec.rating <= 10
         ? rec.rating
         : 0;
     if (n.link && !safeLink(n.link)) n.link = "";
+    if (!isCover(n.cover)) n.cover = "";
+    if (seconds(n.moment) < 0) n.moment = "";
   } catch {
     n.title = "Не удалось прочитать анкету";
     n.broken = true;
@@ -1503,14 +1773,27 @@ async function sync(data) {
   if (!chosen || chosen < state.history[0].date || chosen > state.date)
     chosen = state.date;
   readArchive();
+  readBookmarks();
   lastSync = Date.now();
 }
+let searchFiltered = false;
+function isPhoto(d) {
+  return (
+    d.format === "Фотосет" ||
+    (!d.format && sourceInfo(d.link.trim())?.kind === "image")
+  );
+}
 function tagOptions(key, label) {
-  return `<div><span class="field">${label}</span><div class="pills tags">${options[key].map((t, i) => btn("pick:" + key + "-" + i, t, "", `aria-pressed="${draft[key] === t}"`)).join("")}</div></div>`;
+  const values = key === "highlight" ? draft[key].split(", ") : [draft[key]];
+  return `<div><span class="field">${label}</span><div class="pills tags">${options[key].map((t, i) => (key === "highlight" && ((isPhoto(draft) && ["Звук", "Темп"].includes(t)) || (draft.format === "Аудио" && ["Съёмка", "Химия"].includes(t))) && !values.includes(t) ? "" : btn("pick:" + key + "-" + i, t, "", `aria-pressed="${values.includes(t)}"`))).join("")}</div></div>`;
 }
 function searchNotes(term) {
-  return notes.filter((n) =>
-    [n.author, ...noteFields.map((k) => n[k]), n.date]
+  return (searchFiltered ? filteredNotes() : notes).filter((n) =>
+    [
+      n.author,
+      ...noteFields.filter((k) => k !== "cover").map((k) => n[k]),
+      n.date,
+    ]
       .join(" ")
       .toLowerCase()
       .includes(term.trim().toLowerCase()),
@@ -1563,6 +1846,8 @@ function lockExpired() {
   page = "home";
   $("nav").innerHTML = "";
   $("#account").innerHTML = "";
+  feedFilter = "all";
+  saved.clear();
   view.innerHTML = `<div class="narrow panel empty">${icon("lock", 30)}<h2>Сессия истекла</h2><p>${errorText.AUTH}</p></div>`;
 }
 
@@ -1593,16 +1878,303 @@ function noteList(list) {
         .join(" · ");
       return btn(
         "note:" + n.id,
-        `<span class="thumb t${num}">${icon(symbols[num])}</span><span class="grow"><b>${esc(n.title || n.tags || n.comment || n.format || "Анкета 18+")}</b><small>${esc(meta)}</small>${n.recommend ? `<small class="rose">${esc(n.recommend)}</small>` : ""}</span>${n.rating ? `<span class="row score">${icon("star", 15)}${esc(n.rating)}</span>` : ""}${icon("right", 16)}`,
+        `<span class="thumb t${num}">${coverImage(n) || icon(symbols[num])}</span><span class="grow"><b>${esc(n.title || sourceInfo(n.link)?.host || n.tags || n.comment || n.format || "Анкета")}</b><small>${esc(meta)}</small>${n.recommend ? `<small class="rose">${esc(n.recommend)}</small>` : ""}</span>${saved.has(n.id) ? icon("mark", 15) : ""}${n.rating ? `<span class="row score">${icon("star", 15)}${esc(n.rating)}</span>` : ""}${icon("right", 16)}`,
         "item",
       );
     })
     .join("")}</div>`;
 }
+
+let feedFilter = "all",
+  saved = new Set();
+function bookmarksKey() {
+  return "desire.bookmarks." + state.id;
+}
+function readBookmarks() {
+  try {
+    saved = new Set(JSON.parse(localStorage.getItem(bookmarksKey()) || "[]"));
+  } catch {
+    saved = new Set();
+  }
+  const existing = new Set(notes.map((n) => n.id));
+  for (const id of saved) if (!existing.has(id)) saved.delete(id);
+}
+function bookmarkButton(n) {
+  const yes = saved.has(n.id);
+  return btn(
+    "save:" + n.id,
+    icon("mark", 18) + (yes ? "В закладках" : "В закладки"),
+    "soft",
+    `aria-pressed="${yes}"`,
+  );
+}
+function renderAccount() {
+  const target = $("#account");
+  if (offline) {
+    target.innerHTML = btn("mode", "Демо", "");
+    return;
+  }
+  if (target.querySelector(".avatar")) return;
+  target.innerHTML = btn(
+    "go:settings",
+    icon("profile", 23),
+    "avatar",
+    'aria-label="Мои настройки"',
+  );
+  const src = tg?.initDataUnsafe?.user?.photo_url;
+  if (!src || !safeLink(src) || !src.startsWith("https://")) return;
+  const avatar = target.querySelector("button");
+  const img = new Image();
+  img.referrerPolicy = "no-referrer";
+  img.alt = "";
+  img.onload = () => avatar.replaceChildren(img);
+  img.src = src;
+}
+function sourceInfo(link) {
+  if (!link || !safeLink(link)) return null;
+  const u = new URL(link),
+    host = u.hostname.toLowerCase().replace(/^www\./, "");
+  const result = { host, kind: "page", href: u.href };
+  if (u.protocol !== "https:") return result;
+  let key;
+  if (host === "youtu.be") key = u.pathname.slice(1).split("/")[0];
+  if (
+    [
+      "youtube.com",
+      "m.youtube.com",
+      "youtube-nocookie.com",
+      "music.youtube.com",
+    ].includes(host)
+  ) {
+    key =
+      u.pathname === "/watch"
+        ? u.searchParams.get("v")
+        : u.pathname.match(/^\/(?:embed|shorts|live)\/([\w-]+)/)?.[1];
+  }
+  if (key && /^[\w-]{11}$/.test(key))
+    return {
+      ...result,
+      kind: "youtube",
+      player:
+        "https://www.youtube-nocookie.com/embed/" + key + "?playsinline=1",
+    };
+  if (["vimeo.com", "player.vimeo.com"].includes(host)) {
+    const id = u.pathname.match(/^\/(?:video\/)?(\d+)\/?$/)?.[1];
+    if (id && !u.searchParams.has("h"))
+      return {
+        ...result,
+        kind: "vimeo",
+        player: "https://player.vimeo.com/video/" + id + "?dnt=1",
+      };
+  }
+  if (/\.(mp4|webm|m4v|mov|ogv)$/i.test(u.pathname)) result.kind = "video";
+  else if (/\.(jpe?g|webp|png|avif|gif)$/i.test(u.pathname))
+    result.kind = "image";
+  return result;
+}
+function seconds(s) {
+  if (!s) return 0;
+  if (!/^(?:\d{1,2}:)?\d{1,3}:[0-5]\d$/.test(s)) return -1;
+  const a = s.split(":").map(Number);
+  return a.length === 3 && a[1] > 59 ? -1 : a.reduce((t, v) => 60 * t + v, 0);
+}
+function sourceHint(link) {
+  const source = sourceInfo(link.trim());
+  if (!source) return "";
+  const matches = notes.find(
+    (n) =>
+      n.id !== editing?.id &&
+      n.link &&
+      source.href === sourceInfo(n.link)?.href,
+  );
+  const label = {
+    youtube: "Плеер YouTube",
+    vimeo: "Плеер Vimeo",
+    video: "Встроенный плеер",
+    image: "Просмотр фото",
+    page: "Откроется на сайте",
+  }[source.kind];
+  return `<small>${esc(source.host)} · ${label}</small>${matches ? `<p class="rose">Такая ссылка уже есть в ленте · ${fmt(matches.date)}</p>` : ""}`;
+}
+const isCover = (s) =>
+  typeof s === "string" &&
+  s.length <= 2050 &&
+  /^data:image\/(?:jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(s);
+function coverImage(n) {
+  return isCover(n.cover)
+    ? `<img class="cover" src="${esc(n.cover)}" alt="Обложка">`
+    : "";
+}
+async function pickCover(file) {
+  if (!file || !draft || busy || step !== 0) return;
+  const selection = draft;
+  busy = true;
+  const error = $(".alert");
+  const picker = $("#coverInput");
+  try {
+    if (
+      !/^image\/(?:jpeg|webp|png)$/i.test(file.type) ||
+      file.size > 12 * 1024 * 1024
+    )
+      throw Error();
+    view.inert = true;
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    try {
+      img.src = url;
+      await img.decode();
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+    const canvas = document.createElement("canvas");
+    for (const width of [224, 176, 128, 96]) {
+      canvas.width = width;
+      canvas.height = Math.round((width * 9) / 16);
+      const ctx = canvas.getContext("2d");
+      const scale = Math.max(
+        canvas.width / img.naturalWidth,
+        canvas.height / img.naturalHeight,
+      );
+      const w = img.naturalWidth * scale,
+        h = img.naturalHeight * scale;
+      ctx.fillStyle = "#151518";
+      ctx.fillRect(0, 0, width, canvas.height);
+      ctx.drawImage(img, (width - w) / 2, (canvas.height - h) / 2, w, h);
+      for (const q of [0.72, 0.5, 0.32]) {
+        let thumb = canvas.toDataURL("image/webp", q);
+        if (!thumb.startsWith("data:image/webp;"))
+          thumb = canvas.toDataURL("image/jpeg", q);
+        if (isCover(thumb)) {
+          if (selection !== draft || !picker.isConnected) return;
+          draft.cover = thumb;
+          render(false);
+          return;
+        }
+      }
+    }
+    throw Error();
+  } catch {
+    error.textContent =
+      "Выберите другое изображение JPG, PNG или WebP до 12 МБ.";
+  } finally {
+    picker.value = "";
+    busy = false;
+    view.inert = false;
+  }
+}
+function mediaPanel(n) {
+  const s = sourceInfo(n.link);
+  const play = s && s.kind !== "page" && !offline;
+  const cover = coverImage(n);
+  const img = s?.kind === "image";
+  const label = img
+    ? "Показать фото"
+    : seconds(n.moment) > 0
+      ? "С " + esc(n.moment)
+      : "Смотреть здесь";
+  const player = play
+    ? btn(
+        "play:" + n.id,
+        cover + `<span>${icon(img ? "file" : "play", 21)}${label}</span>`,
+        "playerStart",
+      )
+    : cover;
+  return (
+    (player ? `<div class="screen">${player}</div>` : "") +
+    (s
+      ? `<a class="openLink" href="${esc(s.href)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Открыть на ${esc(s.host)} ↗</a>`
+      : "")
+  );
+}
+function loadMedia(n) {
+  const slot = $("dialog .screen"),
+    source = sourceInfo(n?.link);
+  if (!slot || !source || source.kind === "page" || offline) return;
+  const t = Math.max(0, seconds(n.moment));
+  const el = document.createElement(
+    source.player ? "iframe" : source.kind === "image" ? "img" : "video",
+  );
+  el.addEventListener("error", () => {
+    if (el.isConnected)
+      slot.innerHTML =
+        "<p>Не удалось загрузить. Откройте оригинал по ссылке ниже.</p>";
+  });
+  slot.replaceChildren(el);
+  if (source.player) {
+    el.title = "Видеоплеер";
+    el.allowFullscreen = true;
+    el.setAttribute("allow", "fullscreen; picture-in-picture; encrypted-media");
+    el.referrerPolicy = "origin";
+    el.src =
+      source.player +
+      (!t ? "" : source.kind === "youtube" ? "&start=" + t : "#t=" + t + "s");
+  } else if (source.kind === "image") {
+    el.alt = "Фото";
+    el.referrerPolicy = "no-referrer";
+    el.src = source.href;
+  } else {
+    el.playsInline = true;
+    el.controls = true;
+    el.preload = "metadata";
+    el.src = source.href;
+    if (t)
+      el.addEventListener(
+        "loadedmetadata",
+        () => {
+          if (t < el.duration) el.currentTime = t;
+        },
+        { once: true },
+      );
+    el.play().catch(() => {});
+  }
+}
+function stopMedia() {
+  const slot = $("dialog .screen");
+  if (!slot) return;
+  const v = slot.querySelector("video");
+  if (v) {
+    v.pause();
+    v.removeAttribute("src");
+    v.load();
+  }
+  slot.replaceChildren();
+}
+dialog.addEventListener("close", () => {
+  if (!dialog.open) stopMedia();
+});
+document.addEventListener("change", (e) => {
+  if (e.target.id === "coverInput") pickCover(e.target.files[0]);
+});
+function filteredNotes() {
+  switch (feedFilter) {
+    case "mine":
+      return notes.filter((n) => n.mine);
+    case "saved":
+      return notes.filter((n) => saved.has(n.id));
+    case "top":
+      return notes.filter((n) => n.rating).sort((a, b) => b.rating - a.rating);
+    default:
+      return notes;
+  }
+}
 function feedBlock() {
-  return `<div id="feed">${section("Лента 18+", btn("refresh", icon("refresh", 17) + " Обновить"))}
- <div class="between feedCaption"><small>${offline ? "Демонстрация на устройстве" : "Все одобренные участники"}</small>${notes.length ? btn("all", "Поиск " + icon("right", 15)) : ""}</div>
- ${noteList(notes.slice(0, 10))}${notes.length > 10 ? btn("all", "Все анкеты · " + notes.length, "soft wide") : ""}</div>`;
+  const list = filteredNotes();
+  const tabs = [
+    ["all", "Все"],
+    ["top", "По оценке"],
+    ["mine", "Мои"],
+    ["saved", "Закладки"],
+  ];
+  const actions =
+    (notes.length
+      ? btn("all", icon("search", 19), "text", 'aria-label="Поиск по ленте"')
+      : "") +
+    btn("refresh", icon("refresh", 18), "text", 'aria-label="Обновить ленту"');
+  return `<div id="feed">${section("Лента", '<div class="row">' + actions + "</div>")}
+  ${notes.length ? `<div class="switcher feedTabs">${tabs.map(([key, label]) => btn("filter:" + key, label, feedFilter === key ? "active" : "", `aria-pressed="${key === feedFilter}"`)).join("")}</div>` : ""}
+  ${list.length || !notes.length ? noteList(list.slice(0, 10)) : `<div class="panel empty">${icon(feedFilter === "saved" ? "mark" : "file", 26)}<h3>${feedFilter === "saved" ? "Закладок пока нет" : feedFilter === "top" ? "Пока нет оценок" : "У вас пока нет анкет"}</h3>${feedFilter === "saved" ? "<p>Откройте анкету и нажмите «В закладки».</p>" : ""}</div>`}
+  ${list.length > 10 ? btn("more", "Показать все · " + list.length, "soft wide") : ""}
+  ${feedFilter === "saved" && list.length ? "<small>Закладки сохраняются только на этом устройстве.</small>" : ""}</div>`;
 }
 
 function home() {
@@ -1735,6 +2307,8 @@ function accessView(status) {
   notes = [];
   page = "home";
   dialog.close();
+  feedFilter = "all";
+  saved.clear();
   $("nav").innerHTML = "";
   $("#account").innerHTML = "";
   tg?.BackButton?.hide();
@@ -1770,7 +2344,7 @@ async function membership(cmd, arg) {
     modal(
       title,
       identity(p) +
-        `<p style="margin-top:12px">${cmd === "askRevoke" ? "Доступ к ленте закроется. Уже опубликованные анкеты останутся видны остальным." : cmd === "askApprove" ? "Проверьте имя пользователя и ID. Участник увидит все анкеты в ленте 18+." : "Пользователь сможет подать заявку снова."}</p>`,
+        `<p style="margin-top:12px">${cmd === "askRevoke" ? "Доступ к ленте закроется. Уже опубликованные анкеты останутся видны остальным." : cmd === "askApprove" ? "Проверьте имя пользователя и ID. Участник увидит все анкеты в ленте." : "Пользователь сможет подать заявку снова."}</p>`,
       btn(
         method + ":" + p.id,
         label,
@@ -1824,16 +2398,11 @@ function settings() {
  <p>${offline ? "Демоверсия не подключена к общей ленте." : "Анкеты видны всем нынешним и будущим участникам. Владелец сервера имеет доступ к ключу ленты. Свою анкету можно изменить или удалить. Владелец может удалять публикации. В Telegram ничего не отправляется."}</p><p>Ваши счётчики и цель не показываются в ленте. Удаление статистики не удаляет анкеты.</p>
  ${archive.length ? btn("legacy", "Личный архив", "soft") + btn("wipe:notes", "Удалить личный архив", "danger") : ""}
  ${btn("wipe:stats", "Очистить мою статистику", "danger")}
- <small>DESIRE FILES · 1.1.0</small></div></div></div>`
+ <small>DESIRE FILES · 1.2.0</small></div></div></div>`
   );
 }
-const steps = [
-  "Название и ссылка",
-  "Формат и теги",
-  "Оценка",
-  "Впечатления",
-  "Предпросмотр",
-];
+
+const steps = ["Чем делишься?", "Как впечатления?", "Предпросмотр"];
 function details(n) {
   const data = [
     ["Название", n.title],
@@ -1844,14 +2413,15 @@ function details(n) {
     ["Теги", n.tags],
     ["Оценка", n.rating ? n.rating + " / 10" : ""],
     ["Рекомендация", n.recommend],
-    ["Особенно запомнилось", n.highlight],
+    ["Что запомнилось", n.highlight],
+    ["С какого момента", n.moment],
     ["Впечатления", n.comment],
   ];
   return `<div class="note">${
     data
       .filter((pair) => pair[1])
       .map(([label, v]) => `<p>${label}</p>${esc(v)}`)
-      .join("") || "Без подробностей"
+      .join("") || (n.cover ? "" : "Без подробностей")
   }</div>`;
 }
 function hasDetails() {
@@ -1864,13 +2434,31 @@ function form() {
   if (state.settings.paused)
     return `<div class="narrow">${heading("Публикации на паузе", "Можно продолжить в любой момент.")}${btn("go:settings", "Настройки", "primary")}</div>`;
   const d = draft;
-  const last = step === 4;
+  const last = step === 2;
+  const photo = isPhoto(d),
+    audio = d.format === "Аудио";
+  const video = !photo && !audio && d.format !== "Другое";
+  const recommendation = audio
+    ? "Стоит послушать?"
+    : d.format === "Другое"
+      ? "Советуешь другим?"
+      : "Стоит посмотреть?";
+  const title =
+    step === 1
+      ? audio
+        ? "Как тебе аудио?"
+        : photo
+          ? "Как тебе фотосет?"
+          : video
+            ? "Как тебе видео?"
+            : steps[1]
+      : steps[step];
   const body = [
-    field("title", "Название", "Название или короткое описание") +
-      field("link", "Ссылка на материал", "https://example.com", 1000) +
-      `<p>Только материалы с совершеннолетними участниками, размещённые с их согласия.</p>`,
-    `<div><span class="field">Формат</span><div class="pills">${formats.map((f, i) => btn("format:" + i, icon(symbols[i], 17) + f, "", `aria-pressed="${d.format === f}"`)).join("")}</div></div>${tagOptions("style", "Подача")}${tagOptions("theme", "Тематика") + field("tags", "Свои теги", "Через запятую")}`,
-    `<div class="rating">${range(10)
+    `<div>${field("link", "Ссылка", "Вставь ссылку на материал", 1000)}<div id="sourceHint" aria-live="polite">${sourceHint(d.link)}</div></div>` +
+      field("title", "Название", "Как найти это в ленте?") +
+      `<div class="coverPicker">${coverImage(d)}<div>${btn("chooseCover", icon("photo", 19) + (d.cover ? "Заменить обложку" : "Добавить обложку"), "text")}<input type="file" id="coverInput" accept="image/jpeg,image/png,image/webp" hidden>${d.cover ? btn("removeCover", "Убрать", "text") : "<small>Можно выбрать кадр из галереи.</small>"}</div></div>` +
+      `<details class="extras" ${extraOpen ? "open" : ""}><summary>Формат и теги</summary><div class="stack"><div class="pills tags">${formats.map((f, i) => btn("format:" + i, icon(symbols[i], 16) + f, "", `aria-pressed="${d.format === f}"`)).join("")}</div>${tagOptions("theme", "Тематика")}${tagOptions("style", "Подача")}${field("tags", "Свои теги", "Через запятую")}</div></details>`,
+    `<div><div class="rating">${range(10)
       .map((i) =>
         btn(
           "rate:" + (i + 1),
@@ -1881,31 +2469,41 @@ function form() {
       )
       .join(
         "",
-      )}</div><div class="between"><small>Не понравилось</small><small>Очень понравилось</small></div>` +
-      tagOptions("recommend", "Стоит посмотреть?"),
-    tagOptions("highlight", "Что запомнилось больше всего?") +
-      `<label>Впечатления<textarea maxlength="1000" data-field="comment" autocomplete="off" spellcheck="false" placeholder="Чем этот материал выделяется?">${esc(d.comment)}</textarea></label>`,
-    `<div class="between"><strong>${esc(state.name || "Участник")}</strong><small>${fmt(editing?.date || state.date)}</small></div>` +
-      details(d) +
-      `<div class="notice"><b>${offline ? "Демоверсия" : "Общая лента · 18+"}</b><p>${offline ? "Анкета появится только в этом демонстрационном журнале." : "Имя и все заполненные поля увидят нынешние и будущие участники. Сообщений в Telegram не будет."}</p></div><label class="consent"><input type="checkbox" id="consent"><span>${offline ? "Добавить в демоленту" : "Мне есть 18 лет. Согласен на публикацию этой анкеты для всех участников."}</span></label>`,
+      )}</div><div class="between scale"><small>Не зашло</small><small>В восторге</small></div></div>` +
+      tagOptions("recommend", recommendation) +
+      tagOptions("highlight", "Что зацепило?") +
+      (video || audio || d.moment
+        ? field(
+            "moment",
+            audio ? "С какого момента слушать?" : "С какого момента смотреть?",
+            "Например, 02:15",
+            9,
+          )
+        : "") +
+      `<label>Что стоит знать заранее?<textarea maxlength="1000" data-field="comment" autocomplete="off" placeholder="Что понравилось, что можно пропустить и почему?">${esc(d.comment)}</textarea></label>`,
+    `<div class="between"><strong>${esc(state.name || "Участник")}</strong><small>${fmt(editing?.date || state.date)}</small></div>${coverImage(d)}${details(d)}
+   <div class="notice"><b>${offline ? "Демоверсия" : "Кто увидит анкету"}</b><p>${offline ? "Анкета появится только в этой демоверсии." : "Имя, обложку и заполненные поля увидят все нынешние и будущие участники. Публикуй только материалы с согласия всех изображённых взрослых."}</p></div><label class="consent"><input type="checkbox" id="consent"><span>${offline ? "Добавить в демоленту" : "Мне есть 18 лет. Согласен на публикацию этой анкеты для всех участников."}</span></label>`,
   ][step];
-  return `<div class="narrow"><div class="between"><small>${editing ? "Изменение" : "Анкета 18+"} · ${step + 1} из 5</small>${btn("cancel", "Отмена")}</div><div class="track">${steps.map((_, i) => `<span class="${i <= step ? "on" : ""}"></span>`).join("")}</div>
- ${heading(steps[step], last ? "Проверьте все поля." : offline ? "Демонстрация · Все поля необязательны." : "Общая лента · Заполните хотя бы одно поле.")}
+  return `<div class="narrow"><div class="between"><small>${editing ? "Изменение" : "Новая анкета"} · ${step + 1} из 3</small>${btn("cancel", "Отмена")}</div>
+ <div class="track">${steps.map((_, i) => `<span class="${i <= step ? "on" : ""}"></span>`).join("")}</div>
+ ${heading(title, last ? "Проверь, как анкету увидят другие." : step ? "Можно выбрать несколько впечатлений." : "Достаточно одного поля.")}
  <div class="panel fields">${body}<div class="alert" role="alert"></div></div>
- <div class="actions">${step ? btn("back", "Назад", "soft") : ""}${last ? btn("submit", pending ? "Повторить" : offline ? "Добавить в демо" : editing ? "Обновить для всех" : "Опубликовать", "primary", "disabled") : btn("next", step === 3 ? "Посмотреть" : "Далее", "primary")}</div>
- ${!last && step < 3 ? btn("review", "Сразу к просмотру", "text", 'style="width:100%;margin-top:8px"') : ""}
- </div>`;
+ <div class="actions">${step ? btn("back", "Назад", "soft") : ""}${last ? btn("submit", pending ? "Повторить" : offline ? "Добавить в демо" : editing ? "Обновить для всех" : "Опубликовать", "primary", "disabled") : btn("next", step === 1 ? "Предпросмотр" : "Далее", "primary")}</div>
+ ${step === 0 ? btn("review", "Сразу к предпросмотру", "text wideReview") : ""}</div>`;
 }
+let extraOpen = false,
+  previousStep = 1;
+document.addEventListener(
+  "toggle",
+  (e) => {
+    if (e.target.matches?.(".extras") && e.target.isConnected)
+      extraOpen = e.target.open;
+  },
+  true,
+);
 
 function render(scroll = true) {
-  $("#account").innerHTML = offline
-    ? btn("mode", offline.demo ? "Демо" : "На устройстве", "")
-    : btn(
-        "go:settings",
-        esc((state.name || "Я")[0].toUpperCase()),
-        "avatar",
-        'aria-label="Мои настройки"',
-      );
+  renderAccount();
   $("nav").innerHTML = Object.entries(pages)
     .map(([k, label]) =>
       btn(
@@ -1925,6 +2523,7 @@ function render(scroll = true) {
     page === "home" ? tg.BackButton.hide() : tg.BackButton.show();
 }
 function reset() {
+  extraOpen = false;
   editing = null;
   draft = null;
   pending = null;
@@ -1944,9 +2543,12 @@ function navigate(to) {
     );
     return;
   }
+  if (page === "add" && to !== "add") reset();
   if (to === "add" && !draft)
     draft = {
       title: "",
+      moment: "",
+      cover: "",
       link: "",
       format: "",
       style: "",
@@ -1967,7 +2569,19 @@ function feedback() {
   } catch {}
 }
 function forward(target) {
-  if (target === 4 && !hasDetails()) {
+  if (seconds(draft.moment.trim()) < 0) {
+    step = 1;
+    render();
+    $(".alert").textContent = "Укажи время в формате 02:15 или 1:02:15.";
+    $('[data-field="moment"]').focus();
+    return;
+  }
+  if (target === 2 && utf.encode(JSON.stringify(draft)).length > 5900) {
+    $(".alert").textContent =
+      "Анкета получилась слишком большой. Сократи текст или убери обложку.";
+    return;
+  }
+  if (target === 2 && !hasDetails()) {
     $(".alert").textContent = errorText.EMPTY;
     return;
   }
@@ -1994,6 +2608,7 @@ function forward(target) {
   }
   for (const key in draft)
     if (typeof draft[key] === "string") draft[key] = draft[key].trim();
+  if (target === 2) previousStep = step;
   step = target;
   render();
 }
@@ -2015,6 +2630,7 @@ async function submit() {
   const result = await api(editing ? "editRecord" : "addRecord", pending);
   await sync(result);
   const changed = !!editing;
+  feedFilter = "all";
   reset();
   chosen = state.date;
   navigate("home");
@@ -2069,11 +2685,48 @@ async function action(act) {
     render(false);
     return;
   }
-  if (cmd === "all") {
+  if (cmd === "filter") {
+    feedFilter = arg;
+    $("#feed").outerHTML = feedBlock();
+    return;
+  }
+  if (cmd === "play") {
+    loadMedia(notes.find((n) => n.id === arg));
+    return;
+  }
+  if (cmd === "chooseCover") {
+    $("#coverInput").click();
+    return;
+  }
+  if (cmd === "removeCover") {
+    draft.cover = "";
+    render(false);
+    return;
+  }
+  if (cmd === "save") {
+    const n = notes.find((x) => x.id === arg);
+    if (!n) return;
+    const old = new Set(saved);
+    if (saved.has(arg)) saved.delete(arg);
+    else saved.add(arg);
+    try {
+      localStorage.setItem(bookmarksKey(), JSON.stringify([...saved]));
+    } catch {
+      saved = old;
+      dialog.querySelector(".bookmarkInfo").textContent =
+        "Не удалось сохранить закладки на устройстве.";
+      return;
+    }
+    dialog.querySelector('[data-act^="save:"]').outerHTML = bookmarkButton(n);
+    render(false);
+    return;
+  }
+  if (cmd === "all" || cmd === "more") {
+    searchFiltered = cmd === "more";
     modal(
-      "Общая лента · 18+",
+      "Лента",
       '<input type="search" id="search" aria-label="Поиск по записям" autocomplete="off" placeholder="Название, тег или впечатление"><div id="found">' +
-        noteList(notes) +
+        noteList(searchNotes("")) +
         "</div>",
     );
     return;
@@ -2089,16 +2742,15 @@ async function action(act) {
     const n = notes.find((x) => x.id === arg);
     if (!n) return;
     if (cmd === "note") {
-      const link =
-        n.link && safeLink(n.link)
-          ? `<a class="openLink" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Открыть материал ↗</a>`
-          : "";
       modal(
         esc(n.author) + " · " + fmt(n.date),
-        details(n) + link,
-        (n.mine && !state.settings.paused && !n.broken
-          ? btn("edit:" + arg, "Изменить для всех", "primary")
-          : "") +
+        mediaPanel(n) +
+          details(n) +
+          '<small class="bookmarkInfo">Закладки видны только на этом устройстве.</small>',
+        bookmarkButton(n) +
+          (n.mine && !state.settings.paused && !n.broken
+            ? btn("edit:" + arg, "Изменить для всех", "primary")
+            : "") +
           (n.mine || state.role === "admin"
             ? btn("remove:" + arg, "Удалить из ленты", "danger")
             : ""),
@@ -2108,6 +2760,7 @@ async function action(act) {
     if (cmd === "edit" && n.mine) {
       dialog.close();
       editing = n;
+      extraOpen = !!(n.theme || n.style || n.tags || n.format);
       pending = null;
       draft = {};
       for (const k of noteFields) draft[k] = n[k] || (k === "rating" ? 0 : "");
@@ -2118,7 +2771,7 @@ async function action(act) {
     if (cmd === "remove" && (n.mine || state.role === "admin")) {
       modal(
         "Удалить анкету?",
-        `<p>Публикация «${esc(n.title || n.format || "Анкета 18+")}» исчезнет у всех участников. Восстановить её нельзя.</p>`,
+        `<p>Публикация «${esc(n.title || n.format || "Анкета")}» исчезнет у всех участников. Восстановить её нельзя.</p>`,
         btn("delete:" + arg, "Удалить у всех", "danger"),
       );
       return;
@@ -2126,8 +2779,14 @@ async function action(act) {
   }
   if (cmd === "pick") {
     const [field, i] = arg.split("-");
+    if (step === 0) extraOpen = true;
     const v = options[field][+i];
-    draft[field] = draft[field] === v ? "" : v;
+    if (field === "highlight") {
+      const values = new Set(draft[field].split(", ").filter(Boolean));
+      if (values.has(v)) values.delete(v);
+      else values.add(v);
+      draft[field] = [...values].join(", ");
+    } else draft[field] = draft[field] === v ? "" : v;
     render(false);
     $('button[data-act="' + act + '"]').focus({ preventScroll: true });
     return;
@@ -2144,7 +2803,7 @@ async function action(act) {
     return;
   }
   if (cmd === "next" || cmd === "review") {
-    forward(cmd === "review" ? 4 : step + 1);
+    forward(cmd === "review" ? 2 : step + 1);
     return;
   }
   if (cmd === "back") {
@@ -2152,11 +2811,12 @@ async function action(act) {
       toast("Повторите публикацию или нажмите «Отмена» и проверьте ленту.");
       return;
     }
-    step--;
+    step = step === 2 ? previousStep : 0;
     render();
     return;
   }
   if (cmd === "format" || cmd === "rate") {
+    if (cmd === "format") extraOpen = true;
     const field = cmd === "rate" ? "rating" : "format",
       value = cmd === "rate" ? +arg : formats[+arg];
     draft[field] =
@@ -2284,7 +2944,10 @@ document.addEventListener("input", (e) => {
       : "<p>Совпадений нет</p>";
   }
   const field = e.target.dataset.field;
-  if (field && draft) draft[field] = e.target.value;
+  if (field && draft) {
+    draft[field] = e.target.value;
+    if (field === "link") $("#sourceHint").innerHTML = sourceHint(draft.link);
+  }
   if (e.target.id === "consent")
     $('[data-act="submit"]').disabled = !e.target.checked;
 });
@@ -2304,7 +2967,7 @@ async function start() {
     render();
   } catch (e) {
     if (["INVITE", "WAITING"].includes(e.message)) return;
-    view.innerHTML = `<div class="narrow panel empty">${icon("lock", 30)}<h2>${e.message === "AUTH" ? "Лента 18+" : "Журнал недоступен"}</h2><p>${message(e)}</p>${btn("retry", "Повторить")}</div>`;
+    view.innerHTML = `<div class="narrow panel empty">${icon("lock", 30)}<h2>${e.message === "AUTH" ? "Лента" : "Журнал недоступен"}</h2><p>${message(e)}</p>${btn("retry", "Повторить")}</div>`;
   }
 }
 async function rollover() {
@@ -2317,7 +2980,7 @@ async function rollover() {
     await sync(next);
     if (wasToday) chosen = next.date;
     if (page !== "settings" && page !== "add") render(false);
-    if (page === "add" && step === 4) {
+    if (page === "add" && step === 2) {
       render(false);
       toast("Начался новый день. Проверьте дату.");
     }
