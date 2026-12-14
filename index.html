@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <title>DESIRE FILES</title>
+    <style>
+        body {
+            background: #100d10;
+            color: white;
+            font-family: Arial, sans-serif;
+            padding: 24px;
+        }
+        h1 {
+            letter-spacing: 4px;
+        }
+        .card {
+            background: #21171e;
+            border: 1px solid #633044;
+            border-radius: 20px;
+            padding: 24px;
+        }
+        button {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            background: #8c294b;
+            color: white;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <small>PRIVATE COLLECTION</small>
+    <h1>DESIRE FILES</h1>
+
+    <div class="card">
+        <h2>Проверка подключения</h2>
+        <p id="status">Загрузка...</p>
+        <button onclick="check()">Проверить Telegram</button>
+    </div>
+
+    <script>
+        const tg = window.Telegram?.WebApp;
+
+        function check() {
+            document.getElementById("status").textContent =
+                tg && tg.initData
+                ? "Telegram Mini App подключён"
+                : "Данные Telegram недоступны";
+        }
+
+        tg?.ready();
+        tg?.expand();
+        check();
+    </script>
+</body>
+</html>
