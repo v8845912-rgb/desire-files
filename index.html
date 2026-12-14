@@ -935,41 +935,258 @@ nav:empty,
   margin-top: 3px;
 }
 /* Short Telegram windows, including Desktop and split screen. */
-html {scroll-padding-bottom:100px}
-@media (max-width:919px) and (max-height:730px) {
-  .frame {height:58px}
-  .head {margin:5px 0 16px}
-  h1 {font-size:25px}
-  .head p {margin-top:4px}
-  .hero {padding:17px 20px}
-  .hero strong {font-size:52px}
-  .hero .count {margin:2px 0 12px}
-  .section {margin:10px 0 4px}
-  .week {padding:9px}
-  .week button {min-height:64px}
-  .track {margin:6px 0 14px}
-  .fields {padding:16px;gap:15px}
-  .actions {margin-top:13px}
-  input:not([type=checkbox]),textarea,select {padding:11px 12px;margin-top:6px}
-  .pills {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:7px}
-  .pills button {gap:4px;padding:0 2px;font-size:13px}
-  .pills svg {width:15px}
-  .calendar {padding:10px}
-  .calendar .between {margin-bottom:6px}
-  .day {min-height:45px}
-  .dow {padding:2px 0 6px}
-  .chart {height:112px;margin-top:15px}
-  .metrics {margin:12px 0}
-  .metrics small {font-size:12px}
-  .metrics strong {font-size:26px}
-  .empty {padding:20px 14px}
+html {
+  scroll-padding-bottom: 100px;
 }
-@media (max-width:355px) and (max-height:730px) {
-  .pills svg {display:none}
+@media (max-width: 919px) and (max-height: 730px) {
+  .frame {
+    height: 58px;
+  }
+  .head {
+    margin: 5px 0 16px;
+  }
+  h1 {
+    font-size: 25px;
+  }
+  .head p {
+    margin-top: 4px;
+  }
+  .hero {
+    padding: 17px 20px;
+  }
+  .hero strong {
+    font-size: 52px;
+  }
+  .hero .count {
+    margin: 2px 0 12px;
+  }
+  .section {
+    margin: 10px 0 4px;
+  }
+  .week {
+    padding: 9px;
+  }
+  .week button {
+    min-height: 64px;
+  }
+  .track {
+    margin: 6px 0 14px;
+  }
+  .fields {
+    padding: 16px;
+    gap: 15px;
+  }
+  .actions {
+    margin-top: 13px;
+  }
+  input:not([type="checkbox"]),
+  textarea,
+  select {
+    padding: 11px 12px;
+    margin-top: 6px;
+  }
+  .pills {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 7px;
+  }
+  .pills button {
+    gap: 4px;
+    padding: 0 2px;
+    font-size: 13px;
+  }
+  .pills svg {
+    width: 15px;
+  }
+  .calendar {
+    padding: 10px;
+  }
+  .calendar .between {
+    margin-bottom: 6px;
+  }
+  .day {
+    min-height: 45px;
+  }
+  .dow {
+    padding: 2px 0 6px;
+  }
+  .chart {
+    height: 112px;
+    margin-top: 15px;
+  }
+  .metrics {
+    margin: 12px 0;
+  }
+  .metrics small {
+    font-size: 12px;
+  }
+  .metrics strong {
+    font-size: 26px;
+  }
+  .empty {
+    padding: 20px 14px;
+  }
 }
-@media (max-height:490px) and (max-width:919px) {
-  header:has(+ main .track) .frame {height:0}
-  header:has(+ main .track) :is(.brand,#account) {display:none}
+@media (max-width: 355px) and (max-height: 730px) {
+  .pills svg {
+    display: none;
+  }
+}
+@media (max-height: 490px) and (max-width: 919px) {
+  header:has(+ main .track) .frame {
+    height: 0;
+  }
+  header:has(+ main .track) :is(.brand, #account) {
+    display: none;
+  }
+}
+.feedCaption {
+  margin-bottom: 12px;
+  min-height: 32px;
+}
+.feedCaption button {
+  min-height: 32px;
+}
+.feedCaption small {
+  font-size: 13px;
+}
+.tags.pills {
+  display: flex;
+  flex-wrap: wrap;
+}
+.tags.pills button {
+  padding: 7px 12px;
+  font-size: 14px;
+  min-height: 39px;
+}
+.notice {
+  background: #291a21;
+  border: 1px solid #633342;
+  border-radius: 14px;
+  padding: 14px;
+}
+.notice b {
+  color: #f7b3c5;
+}
+.notice p {
+  color: #dcbec7;
+  margin-top: 6px;
+  line-height: 1.55;
+}
+.fields .consent {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  font-size: 14px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.consent input[type="checkbox"] {
+  appearance: auto;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  accent-color: #922b46;
+}
+.consent input[type="checkbox"]:before {
+  display: none;
+}
+.openLink,
+.wide {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  background: #312029;
+  color: #ffb6cc;
+  min-height: 46px;
+  margin-top: 18px;
+  border-radius: 13px;
+  width: 100%;
+}
+.hero .count {
+  overflow-wrap: anywhere;
+}
+.note,
+.notice,
+.fields,
+.fields strong,
+dialog h2 {
+  overflow-wrap: anywhere;
+}
+#feed .item small.rose {
+  font-size: 12px;
+}
+#feed .section {
+  margin-bottom: 0;
+}
+#feed .section button {
+  padding: 0 6px;
+}
+#feed .item {
+  padding: 13px 0;
+}
+#feed .thumb {
+  height: 52px;
+  width: 46px;
+}
+@media (max-height: 730px) {
+  .tags.pills button {
+    min-height: 36px;
+    font-size: 13px;
+    padding: 6px 10px;
+  }
+  .fields textarea {
+    min-height: 110px;
+  }
+  .fields > p {
+    font-size: 13px;
+  }
+  .fields .between {
+    flex-wrap: wrap;
+  }
+}
+
+.fields:has(.tags) {
+  padding: 16px;
+  gap: 16px;
+}
+.tags.pills {
+  gap: 6px;
+}
+.tags.pills button {
+  min-height: 38px;
+}
+.fields .pills {
+  margin-top: 7px;
+}
+.consent span {
+  font-weight: 500;
+  line-height: 1.55;
+}
+.hero .count {
+  line-height: 1.24;
+}
+#feed .item small.rose {
+  color: #e5a5b6;
+}
+.narrow .actions:has([data-act="next"]) {
+  position: sticky;
+  bottom: calc(
+    68px +
+      max(
+        env(safe-area-inset-bottom),
+        var(--tg-content-safe-area-inset-bottom, 0px)
+      )
+  );
+  background: var(--base);
+  padding: 10px 0 12px;
+}
+@media (min-width: 920px) {
+  .narrow .actions:has([data-act="next"]) {
+    bottom: 0;
+  }
 }
 </style>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -1001,8 +1218,9 @@ const view = $("#view"),
   dialog = $("dialog");
 const tg = window.Telegram?.WebApp;
 const offline = window.localJournal;
-const VERSION = "1.0.0";
+const VERSION = "1.1.0";
 const paths = {
+  refresh: "M20 5v6h-6M4 19v-6h6M5 8a8 8 0 0 1 14 2m0 6a8 8 0 0 1-14-2",
   home: "M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z",
   add: "M5 12h14M12 5v14",
   calendar:
@@ -1033,8 +1251,8 @@ const pages = {
   stats: "Статистика",
   settings: "Настройки",
 };
-const formats = ["Фильм", "Музыка", "Книга", "Видео", "Подкаст", "Другое"];
-const symbols = ["film", "audio", "book", "play", "mic", "file"];
+const formats = ["Видео", "Сцена", "Фильм", "Фотосет", "Аудио", "Другое"];
+const symbols = ["play", "film", "film", "file", "audio", "file"];
 const dow = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
 const esc = (s) =>
   String(s ?? "")
@@ -1087,9 +1305,15 @@ let state,
   busy = false,
   notes = [],
   counts = {},
-  timer,
-  storageOk = true;
+  timer;
 const errorText = {
+  EMPTY: "Заполните хотя бы одно поле анкеты.",
+  CONSENT: "Подтвердите публикацию анкеты.",
+  CONFLICT: "Анкета уже изменилась. Обновите ленту и проверьте её.",
+  FULL: "В хранилище нет места. Сообщите владельцу приложения.",
+  SIZE: "Анкета слишком большая. Сократите текст или ссылку.",
+  FORBIDDEN: "Действие недоступно для этого аккаунта.",
+  KEY: "Ключ ленты недоступен. Обратитесь к владельцу.",
   AUTH: "Откройте приложение заново через Telegram. Для доступа нужна действующая сессия.",
   UPGRADE:
     "Версии приложения и сервера различаются. Сохранение отключено до обновления.",
@@ -1141,6 +1365,7 @@ async function api(action, payload = {}) {
     const result = await response.json();
     if (result.version !== VERSION) throw Error("UPGRADE");
     if (!result.success) {
+      if (result.error === "AUTH" && state) lockExpired();
       if (["INVITE", "WAITING"].includes(result.error))
         accessView(result.error);
       throw Error(result.error);
@@ -1150,35 +1375,197 @@ async function api(action, payload = {}) {
     clearTimeout(timeout);
   }
 }
+let feedKey = null,
+  feedTag = "",
+  archive = [],
+  lastSync = 0;
+const noteFields = [
+  "title",
+  "link",
+  "format",
+  "style",
+  "theme",
+  "tags",
+  "rating",
+  "highlight",
+  "recommend",
+  "comment",
+];
+const options = {
+  theme: [
+    "Эротика",
+    "Романтика",
+    "Соло",
+    "Пара",
+    "Ролевая игра",
+    "Массаж",
+    "БДСМ",
+    "Другое",
+  ],
+  style: [
+    "Любительская",
+    "Студийная",
+    "С сюжетом",
+    "От первого лица",
+    "Анимация",
+    "Другая",
+  ],
+  highlight: [
+    "Атмосфера",
+    "Внешний вид",
+    "Химия в кадре",
+    "Сюжет",
+    "Съёмка",
+    "Звук",
+  ],
+  recommend: ["Рекомендую", "На любителя", "Не советую"],
+};
+const to64 = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes)));
+const from64 = (value) => Uint8Array.from(atob(value), (c) => c.charCodeAt(0));
+const utf = new TextEncoder();
+async function seal(id, object) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const buf = await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv, additionalData: utf.encode(id) },
+    feedKey,
+    utf.encode(JSON.stringify(object)),
+  );
+  return "v1." + to64(iv) + "." + to64(buf);
+}
+async function unpack(row, key) {
+  const n = { ...row };
+  delete n.body;
+  try {
+    const [version, iv, body] = row.body.split(".");
+    if (version !== "v1") throw Error();
+    const plain = await crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: from64(iv), additionalData: utf.encode(row.id) },
+      key,
+      from64(body),
+    );
+    const rec = JSON.parse(new TextDecoder().decode(plain));
+    for (const k of noteFields)
+      n[k] = typeof rec[k] === "string" ? rec[k].slice(0, 1000) : "";
+    n.rating =
+      Number.isInteger(rec.rating) && rec.rating >= 1 && rec.rating <= 10
+        ? rec.rating
+        : 0;
+    if (n.link && !safeLink(n.link)) n.link = "";
+  } catch {
+    n.title = "Не удалось прочитать анкету";
+    n.broken = true;
+  }
+  return n;
+}
+function safeLink(value) {
+  try {
+    const u = new URL(value);
+    return (
+      /^https?:\/\//i.test(value) &&
+      !u.username &&
+      !u.password &&
+      !/\s/.test(value)
+    );
+  } catch {
+    return false;
+  }
+}
 function noteKey() {
   return "desire.v1.notes." + state.id;
 }
-function readNotes() {
+function readArchive() {
   try {
-    notes = JSON.parse(localStorage.getItem(noteKey()) || "[]");
-    if (!Array.isArray(notes)) throw Error();
-    storageOk = true;
+    const arr = JSON.parse(localStorage.getItem(noteKey()) || "[]");
+    archive = Array.isArray(arr) ? arr : [];
   } catch {
-    notes = [];
-    storageOk = false;
+    archive = [];
   }
 }
-function saveNotes(list) {
-  try {
-    localStorage.setItem(noteKey(), JSON.stringify(list));
-    notes = list;
-    storageOk = true;
-  } catch {
-    throw Error("STORAGE");
+async function sync(data) {
+  if (data.feed?.items) {
+    const raw = Uint8Array.from(data.feed.key.match(/../g), (p) =>
+      parseInt(p, 16),
+    );
+    const key = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, [
+      "encrypt",
+      "decrypt",
+    ]);
+    const rows = await Promise.all(
+      data.feed.items.map((row) => unpack(row, key)),
+    );
+    notes = rows;
+    feedKey = key;
+    feedTag = data.feed.tag;
   }
-}
-function sync(data) {
   state = data;
+  delete state.feed;
   counts = Object.fromEntries(state.history.map((h) => [h.date, h.count]));
   if (!chosen || chosen < state.history[0].date || chosen > state.date)
     chosen = state.date;
-  readNotes();
+  readArchive();
+  lastSync = Date.now();
 }
+function tagOptions(key, label) {
+  return `<div><span class="field">${label}</span><div class="pills tags">${options[key].map((t, i) => btn("pick:" + key + "-" + i, t, "", `aria-pressed="${draft[key] === t}"`)).join("")}</div></div>`;
+}
+function searchNotes(term) {
+  return notes.filter((n) =>
+    [n.author, ...noteFields.map((k) => n[k]), n.date]
+      .join(" ")
+      .toLowerCase()
+      .includes(term.trim().toLowerCase()),
+  );
+}
+async function refreshFeed() {
+  if (
+    !state ||
+    busy ||
+    dialog.open ||
+    document.hidden ||
+    !["home", "calendar", "stats"].includes(page) ||
+    state.date !== today() ||
+    Date.now() - lastSync < 12000
+  )
+    return;
+  const prev = state;
+  lastSync = Date.now();
+  try {
+    const data = await api("getDashboard", { known: feedTag });
+    if (
+      prev !== state ||
+      busy ||
+      dialog.open ||
+      !["home", "calendar", "stats"].includes(page)
+    )
+      return;
+    const prevTag = feedTag,
+      rev = state.settings.revision;
+    await sync(data);
+    if (
+      !busy &&
+      !dialog.open &&
+      ["home", "calendar", "stats"].includes(page) &&
+      (prevTag !== feedTag || rev !== state.settings.revision)
+    )
+      render(false);
+  } catch (e) {
+    if (e.message === "AUTH") lockExpired();
+  }
+}
+function lockExpired() {
+  state = null;
+  notes = [];
+  archive = [];
+  feedKey = null;
+  feedTag = "";
+  dialog.close();
+  reset();
+  page = "home";
+  $("nav").innerHTML = "";
+  $("#account").innerHTML = "";
+  view.innerHTML = `<div class="narrow panel empty">${icon("lock", 30)}<h2>Сессия истекла</h2><p>${errorText.AUTH}</p></div>`;
+}
+
 function flowArt() {
   const lines = range(72)
     .map((i) => {
@@ -1195,23 +1582,29 @@ function flowArt() {
   return `<svg class="art" viewBox="0 0 500 215" preserveAspectRatio="none" aria-hidden="true"><defs><radialGradient id="wash" cx="76%" cy="55%" r="77%"><stop stop-color="#73213e"/><stop offset="1" stop-color="#21141d"/></radialGradient><linearGradient id="thread"><stop stop-color="#dc416d" stop-opacity="0"/><stop offset=".48" stop-color="#fe7398"/><stop offset=".73" stop-color="#ffc2ce"/><stop offset="1" stop-color="#db3e6f"/></linearGradient></defs><rect width="500" height="215" fill="url(#wash)"/><g fill="none" stroke-width=".76">${lines}${silk}</g></svg>`;
 }
 function noteList(list) {
-  if (!storageOk)
-    return '<div class="panel"><p>' + errorText.STORAGE + "</p></div>";
   if (!list.length)
-    return `<div class="panel empty">${icon("file", 28)}<h3>Здесь пока нет заметок</h3><p>На этом устройстве видны только записи, сохранённые с подробностями.</p></div>`;
+    return `<div class="panel empty">${icon("file", 28)}<h3>${page === "calendar" ? "За этот день анкет нет" : "Пока нет анкет"}</h3><p>${page === "calendar" ? "Выберите другую дату." : "Здесь появятся публикации участников."}</p></div>`;
   return `<div class="panel list">${list
     .map((n) => {
       const i = formats.indexOf(n.format),
         num = i < 0 ? 5 : i;
-      const meta = [n.format, fmt(n.date)].filter(Boolean).join(" · ");
+      const meta = [n.mine ? "Вы" : n.author, n.format, fmt(n.date)]
+        .filter(Boolean)
+        .join(" · ");
       return btn(
-        "note:" + notes.indexOf(n),
-        `<span class="thumb t${num}">${icon(symbols[num])}</span><span class="grow"><b>${esc(n.title || n.comment || n.tags || n.link || "Без названия")}</b><small>${esc(meta)}</small></span>${n.rating ? `<span class="row score">${icon("star", 15)}${esc(n.rating)}</span>` : ""}${icon("right", 16)}`,
+        "note:" + n.id,
+        `<span class="thumb t${num}">${icon(symbols[num])}</span><span class="grow"><b>${esc(n.title || n.tags || n.comment || n.format || "Анкета 18+")}</b><small>${esc(meta)}</small>${n.recommend ? `<small class="rose">${esc(n.recommend)}</small>` : ""}</span>${n.rating ? `<span class="row score">${icon("star", 15)}${esc(n.rating)}</span>` : ""}${icon("right", 16)}`,
         "item",
       );
     })
     .join("")}</div>`;
 }
+function feedBlock() {
+  return `<div id="feed">${section("Лента 18+", btn("refresh", icon("refresh", 17) + " Обновить"))}
+ <div class="between feedCaption"><small>${offline ? "Демонстрация на устройстве" : "Все одобренные участники"}</small>${notes.length ? btn("all", "Поиск " + icon("right", 15)) : ""}</div>
+ ${noteList(notes.slice(0, 10))}${notes.length > 10 ? btn("all", "Все анкеты · " + notes.length, "soft wide") : ""}</div>`;
+}
+
 function home() {
   const { name, date, count, settings: s } = state,
     start = monday(date);
@@ -1235,9 +1628,9 @@ function home() {
     `<div class="columns"><div>
  <div class="hero">${flowArt()}<p>${s.paused ? "Журнал на паузе" : "Сегодня"}</p><div class="count"><strong>${count}</strong>${s.goalEnabled ? "из " + many(s.goal) : noun(count)}</div>
  ${s.goalEnabled ? `<div class="goal"><i style="width:${Math.min(100, (count / s.goal) * 100)}%"></i></div>` : ""}
- ${s.paused ? btn("go:settings", "Настройки", "primary") : btn("go:add", icon("add", 19) + "Новая запись", "primary")}</div>
+ ${s.paused ? btn("go:settings", "Настройки", "primary") : btn("go:add", icon("add", 19) + "Новая анкета", "primary")}</div>
  ${section("Эта неделя", btn("go:calendar", many(total) + icon("right", 15)))}<div class="panel grid7 week">${days}</div></div>
- <div>${section("Последние записи", notes.length ? btn("all", "Все " + icon("right", 15)) : "")}${noteList(notes.slice(0, 4))}</div></div>`
+ ${feedBlock()}</div>`
   );
 }
 function monthStart(k) {
@@ -1275,7 +1668,7 @@ function calendar() {
  <div class="calendar panel"><div class="between">${arrow("month:-1", "left", "Предыдущий месяц", first <= oldest)}<h2>${cap(fmt(first, { month: "long", year: "numeric" }).replace(" г.", ""))}</h2>${arrow("month:1", "right", "Следующий месяц", end > state.date)}</div>
  <div class="grid7">${dow.map((d) => `<span class="dow">${d}</span>`).join("")}${cells}</div></div>
  <div class="between"><small>Последние 365 дней · Минск</small>${btn("date:" + state.date, "Сегодня")}</div></div>
- <div>${section(fmt(chosen), `<small>${many(counts[chosen])}</small>`)}${noteList(notes.filter((n) => n.date === chosen))}</div></div>`
+ <div>${section(fmt(chosen), `<small>${many(counts[chosen])}</small>`)}${noteList(notes.filter((n) => n.mine && n.date === chosen))}</div></div>`
   );
 }
 function stats() {
@@ -1335,6 +1728,9 @@ function stats() {
 function accessView(status) {
   const waiting = status === "WAITING";
   state = null;
+  feedKey = null;
+  feedTag = "";
+  archive = [];
   reset();
   notes = [];
   page = "home";
@@ -1343,8 +1739,8 @@ function accessView(status) {
   $("#account").innerHTML = "";
   tg?.BackButton?.hide();
   view.innerHTML = `<div class="narrow panel stack"><div class="rose">${icon("lock", 30)}</div><h1>${waiting ? "Заявка на рассмотрении" : "Закрытый журнал"}</h1>
- <p>${waiting ? "Заявка действует 24 часа. После подтверждения откройте приложение снова или проверьте доступ." : "Владелец увидит ваше имя, имя пользователя и ID из Telegram. Заявка действует 24 часа. Переписка с ботом не нужна."}</p>
- <p>У каждого участника свой журнал. Подробности записей хранятся на устройстве.</p>
+ <p>${waiting ? "Заявка действует 24 часа. После подтверждения откройте приложение снова или проверьте доступ." : "Владелец увидит ваше имя, имя пользователя и ID из Telegram. Заявка действует 24 часа. Нажимая «Запросить доступ», вы подтверждаете, что вам есть 18 лет."}</p>
+ <p>Лента материалов 18+ доступна только совершеннолетним. Все принятые участники видят опубликованные анкеты и имена авторов.</p>
  ${waiting ? btn("retry", "Проверить доступ", "primary") + btn("cancelAccess", "Отменить заявку", "soft") : btn("requestAccess", "Запросить доступ", "primary") + btn("retry", "Проверить доступ")}<div class="alert" role="alert"></div></div>`;
 }
 function identity(p) {
@@ -1358,7 +1754,7 @@ function accessPanel() {
  ${pending.map((p) => `<div class="person">${identity(p)}<div class="actions">${btn("askApprove:" + p.id, "Принять", "primary")}${btn("askReject:" + p.id, "Отклонить", "soft")}</div></div>`).join("")}
  <p>Участники · ${members.length}</p>
  ${members.map((p) => `<div class="person">${identity(p)}${btn("askRevoke:" + p.id, "Отозвать доступ")}</div>`).join("")}
- <small>Заявки действуют 24 часа. У каждого участника свой журнал.</small></div>`;
+ <small>Заявки действуют 24 часа. Участники видят все анкеты, включая предыдущие публикации.</small></div>`;
 }
 async function membership(cmd, arg) {
   if (cmd.startsWith("ask")) {
@@ -1374,7 +1770,7 @@ async function membership(cmd, arg) {
     modal(
       title,
       identity(p) +
-        `<p style="margin-top:12px">${cmd === "askRevoke" ? "Доступ к серверу закроется. Локальные заметки останутся на устройстве участника." : cmd === "askApprove" ? "Проверьте имя пользователя и ID. Участник получит собственный журнал." : "Пользователь сможет подать заявку снова."}</p>`,
+        `<p style="margin-top:12px">${cmd === "askRevoke" ? "Доступ к ленте закроется. Уже опубликованные анкеты останутся видны остальным." : cmd === "askApprove" ? "Проверьте имя пользователя и ID. Участник увидит все анкеты в ленте 18+." : "Пользователь сможет подать заявку снова."}</p>`,
       btn(
         method + ":" + p.id,
         label,
@@ -1397,7 +1793,7 @@ async function membership(cmd, arg) {
       return;
     }
     if (result.history) {
-      sync(result);
+      await sync(result);
       render();
       return;
     }
@@ -1420,24 +1816,15 @@ function settings() {
   return (
     heading("Настройки") +
     `<div class="columns"><div class="stack"><div class="panel">
- ${toggle("goalEnabled", "Дневная цель", "Начало дня в 00:00 по Минску", s.goalEnabled)}
- <div id="limit" ${s.goalEnabled ? "" : "hidden"}><select aria-label="Записей в день" id="goal">${range(
-   8,
- )
-   .map(
-     (i) =>
-       `<option value="${i + 3}" ${i + 3 === s.goal ? "selected" : ""}>${many(i + 3)}</option>`,
-   )
-   .join("")}</select></div>
+ <label class="field">Дневная цель<input id="goal" type="number" min="3" step="1" inputmode="numeric" value="${s.goal}"></label><p>Минимальное значение — 3. По умолчанию — 5. Новый день начинается в 00:00 по Минску.</p>
  ${toggle("paused", "Пауза", "Временно отключает добавление записей", s.paused)}
  ${offline ? "" : toggle("haptics", "Тактильный отклик", "На поддерживаемых устройствах Telegram", s.haptics)}
  </div>${btn("settings", "Сохранить настройки", "primary")}<div class="alert" role="alert"></div><div id="access">${accessPanel()}</div></div>
  <div>${section("Конфиденциальность")}<div class="panel stack">
- <p>${offline ? "Данные остаются в этом браузере." : "Сервер получает дату, идентификатор операции и настройки. Счётчики доступны за последние 365 дней."} Сообщения и напоминания отключены.</p>
- <p>Подробности хранятся без шифрования только на этом устройстве. Их может увидеть человек с доступом к браузеру. При очистке данных они исчезнут.</p>
- ${btn("wipe:notes", "Удалить заметки с устройства", "soft")}
+ <p>${offline ? "Демоверсия не подключена к общей ленте." : "Анкеты видны всем нынешним и будущим участникам. Владелец сервера имеет доступ к ключу ленты. Свою анкету можно изменить или удалить. Владелец может удалять публикации. В Telegram ничего не отправляется."}</p><p>Ваши счётчики и цель не показываются в ленте. Удаление статистики не удаляет анкеты.</p>
+ ${archive.length ? btn("legacy", "Личный архив", "soft") + btn("wipe:notes", "Удалить личный архив", "danger") : ""}
  ${btn("wipe:stats", "Очистить мою статистику", "danger")}
- <small>DESIRE FILES · 1.0.0</small></div></div></div>`
+ <small>DESIRE FILES · 1.1.0</small></div></div></div>`
   );
 }
 const steps = [
@@ -1452,8 +1839,12 @@ function details(n) {
     ["Название", n.title],
     ["Ссылка", n.link],
     ["Формат", n.format],
+    ["Подача", n.style],
+    ["Тематика", n.theme],
     ["Теги", n.tags],
     ["Оценка", n.rating ? n.rating + " / 10" : ""],
+    ["Рекомендация", n.recommend],
+    ["Особенно запомнилось", n.highlight],
     ["Впечатления", n.comment],
   ];
   return `<div class="note">${
@@ -1471,13 +1862,14 @@ function field(name, title, placeholder, length = 200) {
 }
 function form() {
   if (state.settings.paused)
-    return `<div class="narrow">${heading("Журнал на паузе", "Можно продолжить в любой момент.")}${btn("go:settings", "Настройки", "primary")}</div>`;
+    return `<div class="narrow">${heading("Публикации на паузе", "Можно продолжить в любой момент.")}${btn("go:settings", "Настройки", "primary")}</div>`;
   const d = draft;
   const last = step === 4;
   const body = [
-    field("title", "Название", "Что запомнилось?") +
-      field("link", "Ссылка", "https://example.com", 1000),
-    `<div><span class="field">Формат</span><div class="pills">${formats.map((f, i) => btn("format:" + i, icon(symbols[i], 17) + f, "", `aria-pressed="${d.format === f}"`)).join("")}</div></div>${field("tags", "Теги", "Через запятую")}`,
+    field("title", "Название", "Название или короткое описание") +
+      field("link", "Ссылка на материал", "https://example.com", 1000) +
+      `<p>Только материалы с совершеннолетними участниками, размещённые с их согласия.</p>`,
+    `<div><span class="field">Формат</span><div class="pills">${formats.map((f, i) => btn("format:" + i, icon(symbols[i], 17) + f, "", `aria-pressed="${d.format === f}"`)).join("")}</div></div>${tagOptions("style", "Подача")}${tagOptions("theme", "Тематика") + field("tags", "Свои теги", "Через запятую")}`,
     `<div class="rating">${range(10)
       .map((i) =>
         btn(
@@ -1489,18 +1881,22 @@ function form() {
       )
       .join(
         "",
-      )}</div><div class="between"><small>Не понравилось</small><small>Очень понравилось</small></div>`,
-    `<label>Личная заметка<textarea maxlength="1000" data-field="comment" autocomplete="off" spellcheck="false" placeholder="Что хочется сохранить в памяти?">${esc(d.comment)}</textarea></label>`,
-    details(d) +
-      `<p>${fmt(editing?.date || state.date)} · ${hasDetails() ? "Подробности останутся в этом браузере без шифрования." : "Сохранится только отметка за день."} ${editing ? "Счётчик останется прежним." : offline ? "" : "На сервер уйдёт только отметка."} Сообщений в Telegram не будет.</p>`,
+      )}</div><div class="between"><small>Не понравилось</small><small>Очень понравилось</small></div>` +
+      tagOptions("recommend", "Стоит посмотреть?"),
+    tagOptions("highlight", "Что запомнилось больше всего?") +
+      `<label>Впечатления<textarea maxlength="1000" data-field="comment" autocomplete="off" spellcheck="false" placeholder="Чем этот материал выделяется?">${esc(d.comment)}</textarea></label>`,
+    `<div class="between"><strong>${esc(state.name || "Участник")}</strong><small>${fmt(editing?.date || state.date)}</small></div>` +
+      details(d) +
+      `<div class="notice"><b>${offline ? "Демоверсия" : "Общая лента · 18+"}</b><p>${offline ? "Анкета появится только в этом демонстрационном журнале." : "Имя и все заполненные поля увидят нынешние и будущие участники. Сообщений в Telegram не будет."}</p></div><label class="consent"><input type="checkbox" id="consent"><span>${offline ? "Добавить в демоленту" : "Мне есть 18 лет. Согласен на публикацию этой анкеты для всех участников."}</span></label>`,
   ][step];
-  return `<div class="narrow"><div class="between"><small>${editing ? "Изменение записи" : "Новая запись"} · ${step + 1} из 5</small>${btn("cancel", "Отмена")}</div><div class="track">${steps.map((_, i) => `<span class="${i <= step ? "on" : ""}"></span>`).join("")}</div>
- ${heading(steps[step], last ? "Проверьте запись перед сохранением." : "Все поля необязательны.")}
+  return `<div class="narrow"><div class="between"><small>${editing ? "Изменение" : "Анкета 18+"} · ${step + 1} из 5</small>${btn("cancel", "Отмена")}</div><div class="track">${steps.map((_, i) => `<span class="${i <= step ? "on" : ""}"></span>`).join("")}</div>
+ ${heading(steps[step], last ? "Проверьте все поля." : offline ? "Демонстрация · Все поля необязательны." : "Общая лента · Заполните хотя бы одно поле.")}
  <div class="panel fields">${body}<div class="alert" role="alert"></div></div>
- <div class="actions">${step ? btn("back", "Назад", "soft") : ""}${last ? btn("submit", pending ? "Повторить сохранение" : "Сохранить", "primary") : btn("next", step === 3 ? "Посмотреть" : "Далее", "primary")}</div>
+ <div class="actions">${step ? btn("back", "Назад", "soft") : ""}${last ? btn("submit", pending ? "Повторить" : offline ? "Добавить в демо" : editing ? "Обновить для всех" : "Опубликовать", "primary", "disabled") : btn("next", step === 3 ? "Посмотреть" : "Далее", "primary")}</div>
  ${!last && step < 3 ? btn("review", "Сразу к просмотру", "text", 'style="width:100%;margin-top:8px"') : ""}
  </div>`;
 }
+
 function render(scroll = true) {
   $("#account").innerHTML = offline
     ? btn("mode", offline.demo ? "Демо" : "На устройстве", "")
@@ -1543,7 +1939,7 @@ function navigate(to) {
   ) {
     modal(
       "Закрыть запись?",
-      `<p>${pending ? "Сервер уже мог учесть отметку. Повторите сохранение для проверки. " : ""}Несохранённые подробности исчезнут.</p>`,
+      `<p>${pending ? "Анкета уже могла появиться в ленте. Проверьте её перед повторной публикацией. " : ""}Несохранённые подробности исчезнут.</p>`,
       btn("leave:" + to, "Выйти без сохранения", "danger"),
     );
     return;
@@ -1553,6 +1949,10 @@ function navigate(to) {
       title: "",
       link: "",
       format: "",
+      style: "",
+      theme: "",
+      recommend: "",
+      highlight: "",
       rating: 0,
       tags: "",
       comment: "",
@@ -1567,6 +1967,10 @@ function feedback() {
   } catch {}
 }
 function forward(target) {
+  if (target === 4 && !hasDetails()) {
+    $(".alert").textContent = errorText.EMPTY;
+    return;
+  }
   const value = draft.link.trim();
   if (value) {
     try {
@@ -1594,35 +1998,36 @@ function forward(target) {
   render();
 }
 async function submit() {
-  if (editing) {
-    if (!hasDetails()) {
-      $(".alert").textContent =
-        "Укажите хотя бы одну подробность или удалите заметку из списка.";
-      return;
-    }
-    readNotes();
-    if (!storageOk || !notes.some((n) => n.id === editing.id))
-      throw Error("STORAGE");
-    saveNotes(notes.map((n) => (n.id === editing.id ? { ...n, ...draft } : n)));
-    reset();
-    navigate("home");
-    toast("Изменения сохранены");
-    return;
+  if (!hasDetails()) throw Error("EMPTY");
+  if (!$("#consent")?.checked) throw Error("CONSENT");
+  if (!pending) {
+    const requestId = editing?.id || crypto.randomUUID();
+    pending = {
+      requestId,
+      date: state.date,
+      confirm: true,
+      adult: true,
+      audience: "members",
+      body: await seal(requestId, draft),
+    };
+    if (editing) pending.previous = editing.modified;
   }
-  pending ??= { requestId: crypto.randomUUID(), date: state.date };
-  if (hasDetails() && !storageOk) throw Error("STORAGE");
-  const result = await api("addRecord", pending);
-  sync(result);
-  if (hasDetails()) {
-    const note = { ...draft, id: pending.requestId, date: pending.date };
-    saveNotes([note, ...notes.filter((n) => n.id !== note.id)]);
-  }
+  const result = await api(editing ? "editRecord" : "addRecord", pending);
+  await sync(result);
+  const changed = !!editing;
   reset();
   chosen = state.date;
   navigate("home");
   feedback();
-  toast("Запись сохранена");
+  toast(
+    offline
+      ? "Сохранено в демоверсии"
+      : changed
+        ? "Анкета обновлена"
+        : "Анкета в общей ленте",
+  );
 }
+
 async function action(act) {
   if (busy) return;
   const [cmd, arg] = act.split(":");
@@ -1666,41 +2071,68 @@ async function action(act) {
   }
   if (cmd === "all") {
     modal(
-      "Все записи",
+      "Общая лента · 18+",
       '<input type="search" id="search" aria-label="Поиск по записям" autocomplete="off" placeholder="Название, тег или впечатление"><div id="found">' +
         noteList(notes) +
         "</div>",
     );
     return;
   }
-  if (cmd === "note") {
-    const n = notes[+arg];
+  if (cmd === "legacy") {
     modal(
-      fmt(n.date),
-      details(n),
-      (state.settings.paused ? "" : btn("edit:" + arg, "Изменить", "primary")) +
-        btn("remove:" + arg, "Удалить с устройства", "danger"),
+      "Личный архив",
+      `<p>Старые заметки с этого устройства. Они не опубликованы.</p><div class="stack">${archive.map((n) => `<div class="panel">${details(n)}</div>`).join("")}</div>`,
     );
     return;
   }
-  if (cmd === "edit") {
-    dialog.close();
-    editing = notes[+arg];
-    draft = {};
-    for (const k of ["title", "link", "comment", "format", "tags", "rating"])
-      draft[k] = editing[k] || (k === "rating" ? 0 : "");
-    step = 0;
-    navigate("add");
+  if (cmd === "note" || cmd === "edit" || cmd === "remove") {
+    const n = notes.find((x) => x.id === arg);
+    if (!n) return;
+    if (cmd === "note") {
+      const link =
+        n.link && safeLink(n.link)
+          ? `<a class="openLink" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Открыть материал ↗</a>`
+          : "";
+      modal(
+        esc(n.author) + " · " + fmt(n.date),
+        details(n) + link,
+        (n.mine && !state.settings.paused && !n.broken
+          ? btn("edit:" + arg, "Изменить для всех", "primary")
+          : "") +
+          (n.mine || state.role === "admin"
+            ? btn("remove:" + arg, "Удалить из ленты", "danger")
+            : ""),
+      );
+      return;
+    }
+    if (cmd === "edit" && n.mine) {
+      dialog.close();
+      editing = n;
+      pending = null;
+      draft = {};
+      for (const k of noteFields) draft[k] = n[k] || (k === "rating" ? 0 : "");
+      step = 0;
+      navigate("add");
+      return;
+    }
+    if (cmd === "remove" && (n.mine || state.role === "admin")) {
+      modal(
+        "Удалить анкету?",
+        `<p>Публикация «${esc(n.title || n.format || "Анкета 18+")}» исчезнет у всех участников. Восстановить её нельзя.</p>`,
+        btn("delete:" + arg, "Удалить у всех", "danger"),
+      );
+      return;
+    }
+  }
+  if (cmd === "pick") {
+    const [field, i] = arg.split("-");
+    const v = options[field][+i];
+    draft[field] = draft[field] === v ? "" : v;
+    render(false);
+    $('button[data-act="' + act + '"]').focus({ preventScroll: true });
     return;
   }
-  if (cmd === "remove") {
-    modal(
-      "Удалить заметку?",
-      "<p>Статистика останется без изменений.</p>",
-      btn("delete:" + arg, "Удалить", "danger"),
-    );
-    return;
-  }
+
   if (cmd === "cancel") {
     navigate("home");
     return;
@@ -1716,6 +2148,10 @@ async function action(act) {
     return;
   }
   if (cmd === "back") {
+    if (pending) {
+      toast("Повторите публикацию или нажмите «Отмена» и проверьте ленту.");
+      return;
+    }
     step--;
     render();
     return;
@@ -1731,24 +2167,15 @@ async function action(act) {
   }
   if (cmd === "mode") {
     modal(
-      offline.demo ? "Демонстрационный журнал" : "Личный журнал",
-      `<p>${offline.demo ? "Это вымышленные примеры. Для своих записей откройте отдельный пустой журнал." : "Данные остаются в текущем браузере на этом устройстве. Режим демонстрации хранится отдельно."} Переключение закроет несохранённый черновик.</p>`,
-      btn(
-        "changeMode",
-        offline.demo ? "Открыть личный журнал" : "Посмотреть демо",
-        "primary",
-      ),
+      "Демоверсия",
+      "<p>Здесь только вымышленные анкеты. Изменения хранятся в этом браузере и не попадают в приложение Telegram.</p>",
     );
-    return;
-  }
-  if (cmd === "changeMode") {
-    offline.switchMode();
     return;
   }
   if (cmd === "wipe") {
     modal(
-      arg === "notes" ? "Удалить все заметки?" : "Очистить статистику?",
-      `<p>${arg === "notes" ? "Подробности исчезнут с устройства. Счётчики останутся." : "Все ваши дневные счётчики будут удалены. Заметки на устройстве и прежние сообщения в Telegram останутся."} Отменить это действие нельзя.</p>`,
+      arg === "notes" ? "Удалить личный архив?" : "Очистить статистику?",
+      `<p>${arg === "notes" ? "Подробности исчезнут с устройства. Счётчики останутся." : "Все ваши дневные счётчики будут удалены. Общие анкеты останутся в ленте."} Отменить это действие нельзя.</p>`,
       btn("clear:" + arg, "Подтвердить удаление", "danger"),
     );
     return;
@@ -1768,19 +2195,31 @@ async function action(act) {
   if (alert) alert.textContent = "";
   try {
     if (cmd === "delete") {
-      saveNotes(notes.filter((_, i) => i !== +arg));
+      const n = notes.find((x) => x.id === arg);
+      if (!n) return;
+      await sync(
+        await api("deleteRecord", {
+          id: n.id,
+          previous: n.modified,
+          confirm: true,
+        }),
+      );
       render(false);
-      toast("Заметка удалена");
+      toast("Анкета удалена из ленты");
     }
     if (cmd === "submit") await submit();
     if (cmd === "settings") {
+      if (!Number.isSafeInteger(+$("#goal").value) || +$("#goal").value < 3) {
+        $(".alert").textContent = "Укажите целое число от 3.";
+        return;
+      }
       const result = await api("saveSettings", {
         goal: +$("#goal").value,
-        goalEnabled: $("#goalEnabled").checked,
+
         paused: $("#paused").checked,
         haptics: $("#haptics")?.checked ?? state.settings.haptics,
       });
-      sync(result);
+      await sync(result);
       render(false);
       feedback();
       toast("Настройки сохранены");
@@ -1788,20 +2227,21 @@ async function action(act) {
     if (cmd === "clear") {
       if (arg === "notes") {
         localStorage.removeItem(noteKey());
-        readNotes();
-      } else sync(await api("clearStatistics", { confirm: true }));
+        readArchive();
+      } else await sync(await api("clearStatistics", { confirm: true }));
       render(false);
-      toast(arg === "notes" ? "Заметки удалены" : "Статистика очищена");
+      toast(arg === "notes" ? "Архив удалён" : "Статистика очищена");
     }
     if (cmd === "refresh") {
-      sync(await api("getDashboard"));
-      render();
+      await sync(await api("getDashboard", { known: feedTag }));
+      render(false);
+      toast("Лента обновлена");
     }
   } catch (e) {
     if (["INVITE", "WAITING"].includes(e.message)) return;
     if (["STALE", "PAUSED", "DATE"].includes(e.message)) {
       try {
-        sync(await api("getDashboard"));
+        await sync(await api("getDashboard"));
         if (e.message === "DATE") pending = null;
         render(false);
       } catch {}
@@ -1813,8 +2253,20 @@ async function action(act) {
           ? " Отметка уже могла сохраниться отдельно от подробностей."
           : "");
     else modal("Не удалось завершить действие", "<p>" + message(e) + "</p>");
+    if (
+      [
+        "INVALID",
+        "FULL",
+        "SIZE",
+        "CONFLICT",
+        "PAUSED",
+        "FORBIDDEN",
+        "STALE",
+      ].includes(e.message)
+    )
+      pending = null;
     if (pending && $('[data-act="submit"]'))
-      $('[data-act="submit"]').textContent = "Повторить сохранение";
+      $('[data-act="submit"]').textContent = "Повторить публикацию";
   } finally {
     busy = false;
     view.inert = false;
@@ -1826,19 +2278,15 @@ async function action(act) {
 document.addEventListener("input", (e) => {
   if (e.target.id === "search") {
     const term = e.target.value.trim().toLowerCase();
-    const found = notes.filter((n) =>
-      [n.title, n.tags, n.format, n.comment, n.link, n.date]
-        .join(" ")
-        .toLowerCase()
-        .includes(term),
-    );
+    const found = searchNotes(term);
     $("#found").innerHTML = found.length
       ? noteList(found)
       : "<p>Совпадений нет</p>";
   }
   const field = e.target.dataset.field;
   if (field && draft) draft[field] = e.target.value;
-  if (e.target.id === "goalEnabled") $("#limit").hidden = !e.target.checked;
+  if (e.target.id === "consent")
+    $('[data-act="submit"]').disabled = !e.target.checked;
 });
 document.addEventListener("click", (e) => {
   const act = e.target.closest("[data-act]")?.dataset.act;
@@ -1852,11 +2300,11 @@ async function start() {
   view.innerHTML =
     '<div class="skeleton" role="status">Загружаем журнал…</div>';
   try {
-    sync(await api("getDashboard"));
+    await sync(await api("getDashboard"));
     render();
   } catch (e) {
     if (["INVITE", "WAITING"].includes(e.message)) return;
-    view.innerHTML = `<div class="narrow panel empty">${icon("lock", 30)}<h2>${e.message === "AUTH" ? "Личный журнал" : "Журнал недоступен"}</h2><p>${message(e)}</p>${btn("retry", "Повторить")}</div>`;
+    view.innerHTML = `<div class="narrow panel empty">${icon("lock", 30)}<h2>${e.message === "AUTH" ? "Лента 18+" : "Журнал недоступен"}</h2><p>${message(e)}</p>${btn("retry", "Повторить")}</div>`;
   }
 }
 async function rollover() {
@@ -1866,10 +2314,10 @@ async function rollover() {
     const next = await api("getDashboard");
     if (busy || prev !== state) return;
     const wasToday = chosen === state.date;
-    sync(next);
+    await sync(next);
     if (wasToday) chosen = next.date;
     if (page !== "settings" && page !== "add") render(false);
-    if (page === "add" && step === 4 && !editing) {
+    if (page === "add" && step === 4) {
       render(false);
       toast("Начался новый день. Проверьте дату.");
     }
@@ -1886,6 +2334,7 @@ if (tg) {
   });
 }
 setInterval(rollover, 30000);
+setInterval(refreshFeed, 60000);
 document.addEventListener("visibilitychange", async () => {
   if (
     !document.hidden &&
@@ -1897,6 +2346,7 @@ document.addEventListener("visibilitychange", async () => {
       await api("getProfile");
     } catch {}
   } else rollover();
+  if (!document.hidden) refreshFeed();
 });
 start();
 </script>
