@@ -1386,6 +1386,136 @@ dialog {
     margin-top: 11px;
   }
 }
+
+.stream {
+  max-width: 680px;
+  margin: auto;
+}
+.stream .compact.hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 17px;
+  border-radius: 16px;
+}
+.compact.hero .count {
+  margin: 0 0 6px;
+  gap: 5px;
+  font-size: 14px;
+  align-items: baseline;
+}
+.compact.hero strong {
+  font-size: 21px;
+  letter-spacing: 0;
+}
+.compact.hero .goal {
+  margin: 0;
+  width: 100%;
+  height: 4px;
+}
+.compact.hero .primary {
+  min-height: 39px;
+  padding: 0 14px;
+}
+.stream #feed h2 {
+  font-size: 25px;
+}
+.stream #feed .section {
+  margin: 18px 0 12px;
+}
+.stream #feed .list {
+  background: none;
+  border: none;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.stream #feed .item {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 15px 13px;
+}
+.stream .item b {
+  font-size: 17px;
+  font-weight: 650;
+}
+.stream .excerpt {
+  color: #e2cbd4;
+  font-size: 14px;
+}
+.stream #feed .thumb {
+  width: 39px;
+  height: 42px;
+}
+.single .fields {
+  margin-top: 12px;
+  padding: 15px;
+  gap: 13px;
+}
+.single h1 {
+  font-size: 23px;
+}
+.single input:not([type="checkbox"]),
+.single textarea {
+  margin-top: 5px;
+  padding: 10px;
+}
+.single .tags.pills button {
+  padding: 5px 10px;
+  min-height: 34px;
+  font-size: 13px;
+}
+.single textarea {
+  min-height: 70px;
+}
+.votes {
+  margin: 14px 0;
+  padding: 14px 0;
+  border-block: 1px solid var(--line);
+}
+.votes b {
+  color: #f4c394;
+}
+.faces {
+  display: flex;
+  gap: 6px;
+  margin-top: 12px;
+}
+.faces button {
+  flex: 1;
+  background-color: #27262d;
+  font-size: 14px;
+  gap: 3px;
+}
+.faces button[aria-pressed="true"] {
+  background: #602739;
+}
+.faces button:disabled {
+  opacity: 0.85;
+}
+.votes .rating,
+.single .rating {
+  margin-top: 8px;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 4px;
+}
+.votes .rating button,
+.single .rating button {
+  min-height: 38px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+@media (max-width: 360px) {
+  .votes .rating,
+  .single .rating {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+.stream #feed .list{grid-template-columns:minmax(0,1fr)}
+.stream #feed .item{min-width:0}
+.stream #feed .excerpt{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+@media(min-width:920px){.single{max-width:780px}.single .fields{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.single .fields>:nth-child(n+5){grid-column:1/-1}}
 </style>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
   </head>
@@ -1449,7 +1579,7 @@ function icon(k, size = 22) {
 const pages = {
   home: "Главная",
   add: "Добавить",
-  calendar: "Календарь",
+
   stats: "Статистика",
   settings: "Настройки",
 };
@@ -1500,7 +1630,6 @@ let state,
   page = "home",
   chosen,
   span = 7,
-  step = 0,
   editing,
   draft,
   pending,
@@ -1509,6 +1638,7 @@ let state,
   counts = {},
   timer;
 const errorText = {
+  LINK: "Укажи ссылку с https:// или http:// без пробелов и пароля.",
   EMPTY: "Заполните хотя бы одно поле анкеты.",
   CONSENT: "Подтвердите публикацию анкеты.",
   CONFLICT: "Анкета уже изменилась. Обновите ленту и проверьте её.",
@@ -1815,7 +1945,14 @@ function noteList(list) {
         .join(" · ");
       return btn(
         "note:" + n.id,
-        `<span class="thumb t${num}">${coverImage(n) || icon(n.link ? "link" : symbols[num])}</span><span class="grow"><b>${esc(n.title || sourceInfo(n.link)?.host || n.tags || n.comment || n.format || "Анкета")}</b><small>${esc(meta)}</small>${n.recommend ? `<small class="rose">${esc(n.recommend)}</small>` : ""}</span>${saved.has(n.id) ? icon("mark", 15) : ""}${n.rating ? `<span class="row score">${icon("star", 15)}${esc(n.rating)}</span>` : ""}${icon("right", 16)}`,
+        `<span class="thumb t${num}">${coverImage(n) || icon(n.link ? "link" : symbols[num])}</span><span class="grow"><b>${esc(n.title || sourceInfo(n.link)?.host || n.tags || n.comment || n.format || "Анкета")}</b><small>${esc(meta)}</small>${n.comment || n.highlight || n.theme ? `<small class="excerpt">${esc(n.comment || n.highlight || n.theme)}</small>` : ""}${
+          n.reactions?.some(Boolean)
+            ? `<small>${n.reactions
+                .map((v, i) => (v ? reactions[i] + " " + v : ""))
+                .filter(Boolean)
+                .join("　")}</small>`
+            : ""
+        }</span>${saved.has(n.id) ? icon("mark", 15) : ""}${average(n) ? `<span class="row score">${icon("star", 15)}${scoreText(n)}</span>` : ""}${icon("right", 16)}`,
         "item",
       );
     })
@@ -1920,7 +2057,7 @@ function filteredNotes() {
     case "saved":
       return notes.filter((n) => saved.has(n.id));
     case "top":
-      return notes.filter((n) => n.rating).sort((a, b) => b.rating - a.rating);
+      return notes.filter(average).sort((a, b) => average(b) - average(a));
     default:
       return notes;
   }
@@ -1929,7 +2066,7 @@ function feedBlock() {
   const list = filteredNotes();
   const tabs = [
     ["all", "Все"],
-    ["top", "По оценке"],
+    ["top", "Рейтинг"],
     ["mine", "Мои"],
     ["saved", "Закладки"],
   ];
@@ -1945,34 +2082,74 @@ function feedBlock() {
   ${feedFilter === "saved" && list.length ? "<small>Закладки сохраняются только на этом устройстве.</small>" : ""}</div>`;
 }
 
+const reactions = ["❤️", "🔥", "👏", "😮"];
+function average(n) {
+  const count = (n.voters || 0) + (n.rating ? 1 : 0);
+  return count ? ((n.points || 0) + (n.rating || 0)) / count : 0;
+}
+function scoreText(n) {
+  return average(n).toLocaleString("ru-RU", { maximumFractionDigits: 1 });
+}
+function votesPanel(n) {
+  const count = (n.voters || 0) + (n.rating ? 1 : 0);
+  return `<div class="votes" data-id="${n.id}"><div class="between"><b>${count ? "★ " + scoreText(n) + " / 10" : "Нет оценок"}</b><small>${count ? "Оценок · " + count : ""}</small></div>
+ ${
+   n.mine
+     ? "<small>Ваша оценка меняется в анкете.</small>"
+     : `<div class="rating">${range(10)
+         .map((i) =>
+           btn(
+             "score:" + (i + 1),
+             i + 1,
+             "",
+             `aria-label="Оценка ${i + 1}" aria-pressed="${n.myScore === i + 1}"`,
+           ),
+         )
+         .join("")}</div>`
+ }
+ <div class="faces">${reactions.map((face, i) => btn("reaction:" + (i + 1), face + " " + (n.reactions?.[i] || 0), "", `aria-pressed="${n.myReaction === i + 1}" ${n.mine ? "disabled" : ""}`)).join("")}</div><small role="status"></small></div>`;
+}
+async function setVote(field, value) {
+  const box = $("dialog .votes"),
+    n = notes.find((x) => x.id === box?.dataset.id);
+  if (!n || n.mine) return;
+  const prev = field === "score" ? n.myScore : n.myReaction;
+  busy = true;
+  box.inert = true;
+  box.querySelector("[role=status]").textContent = "Сохраняем…";
+  try {
+    const result = await api("vote", {
+      id: n.id,
+      field,
+      value: value === prev ? 0 : value,
+    });
+    await sync(result);
+    const fresh = notes.find((x) => x.id === n.id);
+    if (fresh && box.isConnected) box.outerHTML = votesPanel(fresh);
+    if (!fresh) dialog.close();
+    render(false);
+  } catch (e) {
+    if (box.isConnected)
+      box.querySelector("[role=status]").textContent = message(e);
+  } finally {
+    busy = false;
+    box.inert = false;
+  }
+}
 function home() {
-  const { name, date, count, settings: s } = state,
-    start = monday(date);
-  const week = range(7).map((i) => offset(start, i));
-  const days = week
-    .map((k, i) =>
-      btn(
-        "date:" + k,
-        `<small>${dow[i]}</small>${+k.slice(-2)}<i class="dot ${counts[k] ? "on" : ""}"></i>`,
-        k === date ? "selected" : "",
-        `aria-label="${fmt(k)}, ${many(counts[k] || 0)}" ${disabled(k > date)}`,
-      ),
-    )
-    .join("");
-  const total = week.reduce((sum, k) => sum + (counts[k] || 0), 0);
+  const { count, settings: s } = state;
+  return `<div class="stream"><div class="hero compact">${flowArt()}<div class="grow"><div class="count"><strong>${count}</strong> из ${s.goal} · ${s.paused ? "Пауза" : "Сегодня"}</div><div class="goal"><i style="width:${Math.min(100, (count / s.goal) * 100)}%"></i></div></div>${s.paused ? btn("go:settings", "Настройки", "primary") : btn("go:add", icon("add", 17) + "Анкета", "primary")}</div>${feedBlock()}</div>`;
+}
+function statsTabs() {
   return (
-    heading(
-      name ? "Привет, " + esc(name) + "!" : "Мой журнал",
-      cap(fmt(date, { weekday: "long", day: "numeric", month: "long" })),
-    ) +
-    `<div class="columns"><div>
- <div class="hero">${flowArt()}<p>${s.paused ? "Журнал на паузе" : "Сегодня"}</p><div class="count"><strong>${count}</strong>${s.goalEnabled ? "из " + many(s.goal) : noun(count)}</div>
- ${s.goalEnabled ? `<div class="goal"><i style="width:${Math.min(100, (count / s.goal) * 100)}%"></i></div>` : ""}
- ${s.paused ? btn("go:settings", "Настройки", "primary") : btn("go:add", icon("add", 19) + "Новая анкета", "primary")}</div>
- ${section("Эта неделя", btn("go:calendar", many(total) + icon("right", 15)))}<div class="panel grid7 week">${days}</div></div>
- ${feedBlock()}</div>`
+    heading("Статистика") +
+    '<div class="switcher">' +
+    btn("go:stats", "Обзор", page === "stats" ? "active" : "") +
+    btn("go:calendar", "Календарь", page === "calendar" ? "active" : "") +
+    "</div>"
   );
 }
+
 function monthStart(k) {
   return k.slice(0, 7) + "-01";
 }
@@ -2003,7 +2180,7 @@ function calendar() {
     })
     .join("");
   return (
-    heading("Календарь") +
+    statsTabs() +
     `<div class="columns"><div>
  <div class="calendar panel"><div class="between">${arrow("month:-1", "left", "Предыдущий месяц", first <= oldest)}<h2>${cap(fmt(first, { month: "long", year: "numeric" }).replace(" г.", ""))}</h2>${arrow("month:1", "right", "Следующий месяц", end > state.date)}</div>
  <div class="grid7">${dow.map((d) => `<span class="dow">${d}</span>`).join("")}${cells}</div></div>
@@ -2041,7 +2218,7 @@ function stats() {
     })
     .join("");
   return (
-    heading("Статистика") +
+    statsTabs() +
     `<div class="columns"><div><div class="switcher">${[7, 30].map((n) => btn("span:" + n, n + " дней", n === span ? "active" : "", `aria-pressed="${n === span}"`)).join("")}</div>
  <div class="panel"><h2>Записи по дням</h2><div class="metrics">${[
    [total, "Всего"],
@@ -2166,11 +2343,10 @@ function settings() {
  <p>${offline ? "Демоверсия не подключена к общей ленте." : "Анкеты видны всем нынешним и будущим участникам. Владелец сервера имеет доступ к ключу ленты. Свою анкету можно изменить или удалить. Владелец может удалять публикации. В Telegram ничего не отправляется."}</p><p>Ваши счётчики и цель не показываются в ленте. Удаление статистики не удаляет анкеты.</p>
  ${archive.length ? btn("legacy", "Личный архив", "soft") + btn("wipe:notes", "Удалить личный архив", "danger") : ""}
  ${btn("wipe:stats", "Очистить мою статистику", "danger")}
- <small>DESIRE FILES · 1.2.1</small></div></div></div>`
+ <small>DESIRE FILES · 1.3.0</small></div></div></div>`
   );
 }
 
-const steps = ["Чем делишься?", "Как впечатления?", "Предпросмотр"];
 function details(n, withButton = false) {
   const data = [
     ["Название", n.title],
@@ -2179,7 +2355,7 @@ function details(n, withButton = false) {
     ["Подача", n.style],
     ["Тематика", n.theme],
     ["Теги", n.tags],
-    ["Оценка", n.rating ? n.rating + " / 10" : ""],
+    ["Оценка автора", n.rating ? n.rating + " / 10" : ""],
     ["Рекомендация", n.recommend],
     ["Что запомнилось", n.highlight],
     ["С какого момента", n.moment],
@@ -2201,90 +2377,53 @@ function field(name, title, placeholder, length = 200) {
 function form() {
   if (state.settings.paused)
     return `<div class="narrow">${heading("Публикации на паузе", "Можно продолжить в любой момент.")}${btn("go:settings", "Настройки", "primary")}</div>`;
+
   const d = draft;
-  const last = step === 2;
-  const photo = isPhoto(d),
-    audio = d.format === "Аудио";
-  const video = !photo && !audio && d.format !== "Другое";
-  const recommendation = audio
-    ? "Стоит послушать?"
-    : d.format === "Другое"
-      ? "Советуешь другим?"
-      : "Стоит посмотреть?";
-  const title =
-    step === 1
-      ? audio
-        ? "Как тебе аудио?"
-        : photo
-          ? "Как тебе фотосет?"
-          : video
-            ? "Как тебе видео?"
-            : steps[1]
-      : steps[step];
-  const body = [
-    `<div>${field("link", "Ссылка", "Вставь ссылку на материал", 1000)}<div id="sourceHint" aria-live="polite">${sourceHint(d.link)}</div></div>` +
-      field("title", "Название", "Как найти это в ленте?") +
-      (d.cover
-        ? coverImage(d) + btn("removeCover", "Убрать старую обложку", "text")
-        : "") +
-      `<details class="extras" ${extraOpen ? "open" : ""}><summary>Формат и теги</summary><div class="stack"><div class="pills tags">${formats.map((f, i) => btn("format:" + i, icon(symbols[i], 16) + f, "", `aria-pressed="${d.format === f}"`)).join("")}</div>${tagOptions("theme", "Тематика")}${tagOptions("style", "Подача")}${field("tags", "Свои теги", "Через запятую")}</div></details>`,
-    `<div><div class="rating">${range(10)
-      .map((i) =>
-        btn(
-          "rate:" + (i + 1),
-          i + 1,
-          "",
-          `aria-pressed="${d.rating === i + 1}"`,
-        ),
-      )
-      .join(
-        "",
-      )}</div><div class="between scale"><small>Не зашло</small><small>В восторге</small></div></div>` +
-      tagOptions("recommend", recommendation) +
-      tagOptions("highlight", "Что зацепило?") +
-      (video || audio || d.moment
-        ? field(
-            "moment",
-            audio ? "С какого момента слушать?" : "С какого момента смотреть?",
-            "Например, 02:15",
-            9,
-          )
-        : "") +
-      `<label>Что стоит знать заранее?<textarea maxlength="1000" data-field="comment" autocomplete="off" placeholder="Что понравилось, что можно пропустить и почему?">${esc(d.comment)}</textarea></label>`,
-    `<div class="between"><strong>${esc(state.name || "Участник")}</strong><small>${fmt(editing?.date || state.date)}</small></div>${coverImage(d)}${details(d)}
-   <div class="notice"><b>${offline ? "Демоверсия" : "Кто увидит анкету"}</b><p>${offline ? "Анкета появится только в этой демоверсии." : "Имя и содержимое анкеты увидят все нынешние и будущие участники. Публикуй только материалы с согласия всех изображённых взрослых."}</p></div><label class="consent"><input type="checkbox" id="consent"><span>${offline ? "Добавить в демоленту" : "Мне есть 18 лет. Согласен на публикацию этой анкеты для всех участников."}</span></label>`,
-  ][step];
-  return `<div class="narrow"><div class="between"><small>${editing ? "Изменение" : "Новая анкета"} · ${step + 1} из 3</small>${btn("cancel", "Отмена")}</div>
- <div class="track">${steps.map((_, i) => `<span class="${i <= step ? "on" : ""}"></span>`).join("")}</div>
- ${heading(title, last ? "Проверь, как анкету увидят другие." : step ? "Можно выбрать несколько впечатлений." : "Достаточно одного поля.")}
- <div class="panel fields">${body}<div class="alert" role="alert"></div></div>
- <div class="actions">${step ? btn("back", "Назад", "soft") : ""}${last ? btn("submit", pending ? "Повторить" : offline ? "Добавить в демо" : editing ? "Обновить для всех" : "Опубликовать", "primary", "disabled") : btn("next", step === 1 ? "Предпросмотр" : "Далее", "primary")}</div>
- ${step === 0 ? btn("review", "Сразу к предпросмотру", "text wideReview") : ""}</div>`;
+  return `<div class="narrow single"><div class="between"><h1>${editing ? "Изменить анкету" : "Новая анкета"}</h1>${btn("cancel", "Отмена")}</div>
+ <div class="panel fields">
+ <div>${field("link", "Ссылка", "https://…", 1000)}<div id="sourceHint">${sourceHint(d.link)}</div></div>
+ ${field("title", "Название", "Как найти в ленте?")}
+ ${tagOptions("theme", "Категория")}
+ ${field("tags", "Теги", "Через запятую")}
+ <div><span class="field">Оценка</span><div class="rating">${range(10)
+   .map((i) =>
+     btn("rate:" + (i + 1), i + 1, "", `aria-pressed="${d.rating === i + 1}"`),
+   )
+   .join("")}</div></div>
+ ${tagOptions("highlight", "Что понравилось?")}
+ <label>Комментарий<textarea data-field="comment" maxlength="1000" placeholder="Чем запомнилось?" autocomplete="off">${esc(d.comment)}</textarea></label>
+ ${d.cover ? coverImage(d) + btn("removeCover", "Убрать старую обложку", "text") : ""}
+ ${[d.format, d.style, d.recommend, d.moment].some(Boolean) ? "<small>Из старой анкеты сохранятся также " + esc([d.format, d.style, d.recommend, d.moment].filter(Boolean).join(" · ")) + "</small>" : ""}
+ <p>${offline ? "Демо на устройстве" : "Имя и анкету увидят все нынешние и будущие участники. Только материалы с согласия всех изображённых взрослых."}</p>
+ <label class="consent"><input type="checkbox" id="consent"><span>${offline ? "Добавить в демоленту" : "Мне есть 18 лет. Согласен на публикацию для всех участников."}</span></label>
+ <div class="alert" role="alert"></div>${btn("submit", pending ? "Повторить" : offline ? "Добавить в демо" : editing ? "Обновить для всех" : "Опубликовать", "primary", "disabled")}</div></div>`;
 }
-let extraOpen = false,
-  previousStep = 1;
-document.addEventListener(
-  "toggle",
-  (e) => {
-    if (e.target.matches?.(".extras") && e.target.isConnected)
-      extraOpen = e.target.open;
-  },
-  true,
-);
 
 function render(scroll = true) {
+  const agreed = page === "add" && $("#consent")?.checked;
   renderAccount();
   $("nav").innerHTML = Object.entries(pages)
     .map(([k, label]) =>
       btn(
         "go:" + k,
         icon(k) + label,
-        page === k ? "active" : "",
-        page === k ? 'aria-current="page"' : "",
+        (page === "calendar" ? "stats" : page) === k ? "active" : "",
+        (page === "calendar" ? "stats" : page) === k
+          ? 'aria-current="page"'
+          : "",
       ),
     )
     .join("");
   view.innerHTML = { home, calendar, stats, settings, add: form }[page]();
+  if (agreed && $("#consent")) {
+    $("#consent").checked = true;
+    $('[data-act="submit"]').disabled = false;
+  }
+  if (page === "add" && pending)
+    for (const e of view.querySelectorAll(
+      ".fields input:not(#consent),textarea,.fields button:not([data-act=submit])",
+    ))
+      e.disabled = true;
   if (scroll) {
     window.scrollTo(0, 0);
     view.focus({ preventScroll: true });
@@ -2293,11 +2432,9 @@ function render(scroll = true) {
     page === "home" ? tg.BackButton.hide() : tg.BackButton.show();
 }
 function reset() {
-  extraOpen = false;
   editing = null;
   draft = null;
   pending = null;
-  step = 0;
 }
 function navigate(to) {
   if (
@@ -2337,52 +2474,15 @@ function feedback() {
       tg?.HapticFeedback?.notificationOccurred("success");
   } catch {}
 }
-function forward(target) {
-  if (seconds(draft.moment.trim()) < 0) {
-    step = 1;
-    render();
-    $(".alert").textContent = "Укажи время в формате 02:15 или 1:02:15.";
-    $('[data-field="moment"]').focus();
-    return;
-  }
-  if (target === 2 && utf.encode(JSON.stringify(draft)).length > 5900) {
-    $(".alert").textContent =
-      "Анкета получилась слишком большой. Сократи текст или ссылку.";
-    return;
-  }
-  if (target === 2 && !hasDetails()) {
-    $(".alert").textContent = errorText.EMPTY;
-    return;
-  }
-  const value = draft.link.trim();
-  if (value) {
-    try {
-      const u = new URL(value);
-      if (
-        !/^https?:\/\//i.test(value) ||
-        !["https:", "http:"].includes(u.protocol) ||
-        u.username ||
-        u.password ||
-        /\s/.test(value)
-      )
-        throw Error();
-    } catch {
-      step = 0;
-      render();
-      $(".alert").textContent =
-        "Укажите ссылку с http:// или https:// без пробелов и пароля.";
-      $("#view input[type=url]").focus();
-      return;
-    }
-  }
+function validateForm() {
+  if (!hasDetails()) throw Error("EMPTY");
   for (const key in draft)
     if (typeof draft[key] === "string") draft[key] = draft[key].trim();
-  if (target === 2) previousStep = step;
-  step = target;
-  render();
+  if (draft.link && !safeLink(draft.link)) throw Error("LINK");
+  if (utf.encode(JSON.stringify(draft)).length > 5900) throw Error("SIZE");
 }
 async function submit() {
-  if (!hasDetails()) throw Error("EMPTY");
+  validateForm();
   if (!$("#consent")?.checked) throw Error("CONSENT");
   if (!pending) {
     const requestId = editing?.id || crypto.randomUUID();
@@ -2416,6 +2516,7 @@ async function submit() {
 async function action(act) {
   if (busy) return;
   const [cmd, arg] = act.split(":");
+  if (cmd === "score" || cmd === "reaction") return setVote(cmd, +arg);
   if (
     [
       "requestAccess",
@@ -2506,6 +2607,7 @@ async function action(act) {
       modal(
         esc(n.author) + " · " + fmt(n.date),
         linkPanel(n) +
+          votesPanel(n) +
           details(n, true) +
           '<small class="bookmarkInfo">Закладки видны только на этом устройстве.</small>',
         bookmarkButton(n) +
@@ -2521,13 +2623,13 @@ async function action(act) {
     if (cmd === "edit" && n.mine) {
       dialog.close();
       editing = n;
-      extraOpen = !!(n.theme || n.style || n.tags || n.format);
+
       pending = null;
       draft = {};
       for (const k of noteFields)
         if (k !== "cover" || n.cover)
           draft[k] = n[k] || (k === "rating" ? 0 : "");
-      step = 0;
+
       navigate("add");
       return;
     }
@@ -2542,7 +2644,7 @@ async function action(act) {
   }
   if (cmd === "pick") {
     const [field, i] = arg.split("-");
-    if (step === 0) extraOpen = true;
+
     const v = options[field][+i];
     if (field === "highlight") {
       const values = new Set(draft[field].split(", ").filter(Boolean));
@@ -2565,27 +2667,9 @@ async function action(act) {
     navigate(arg);
     return;
   }
-  if (cmd === "next" || cmd === "review") {
-    forward(cmd === "review" ? 2 : step + 1);
-    return;
-  }
-  if (cmd === "back") {
-    if (pending) {
-      toast("Повторите публикацию или нажмите «Отмена» и проверьте ленту.");
-      return;
-    }
-    step = step === 2 ? previousStep : 0;
-    render();
-    return;
-  }
-  if (cmd === "format" || cmd === "rate") {
-    if (cmd === "format") extraOpen = true;
-    const field = cmd === "rate" ? "rating" : "format",
-      value = cmd === "rate" ? +arg : formats[+arg];
-    draft[field] =
-      draft[field] === value ? (field === "rating" ? 0 : "") : value;
+  if (cmd === "rate") {
+    draft.rating = draft.rating === +arg ? 0 : +arg;
     render(false);
-    $('button[data-act="' + act + '"]').focus({ preventScroll: true });
     return;
   }
   if (cmd === "mode") {
@@ -2688,6 +2772,11 @@ async function action(act) {
       ].includes(e.message)
     )
       pending = null;
+    if (pending && page === "add")
+      for (const e of view.querySelectorAll(
+        ".fields input:not(#consent),textarea,.fields button:not([data-act=submit])",
+      ))
+        e.disabled = true;
     if (pending && $('[data-act="submit"]'))
       $('[data-act="submit"]').textContent = "Повторить публикацию";
   } finally {
@@ -2743,9 +2832,9 @@ async function rollover() {
     await sync(next);
     if (wasToday) chosen = next.date;
     if (page !== "settings" && page !== "add") render(false);
-    if (page === "add" && step === 2) {
+    if (page === "add") {
       render(false);
-      toast("Начался новый день. Проверьте дату.");
+      toast("Начался новый день. Проверьте анкету.");
     }
   } catch {
     toast("Обновите журнал для загрузки нового дня");
@@ -2756,7 +2845,7 @@ if (tg) {
   tg.expand();
   tg.BackButton?.onClick(() => {
     if (dialog.open) dialog.close();
-    else action(page === "add" && step ? "back" : "go:home");
+    else action("go:home");
   });
 }
 setInterval(rollover, 30000);
