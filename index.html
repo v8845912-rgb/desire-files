@@ -1,860 +1,1867 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-<title>DESIRE FILES</title>
-
-<style>
-:root {
-    --bg: #100d12;
-    --card: #201820;
-    --accent: #c84972;
-    --muted: #9c8d99;
-    --border: #49303e;
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0b0b0d" />
+    <meta name="referrer" content="no-referrer" />
+    <title>DESIRE FILES</title>
+    <style>:root {
+  color-scheme: dark;
+  --base: #0b0b0d;
+  --card: #151518;
+  --line: #29292e;
+  --accent: #922b46;
+  --rose: #ee9bb2;
+  --muted: #a2a2ac;
+  --ink: #f5f5f5;
+  --pad: clamp(16px, 4.6vw, 28px);
+  font:
+    16px/1.45 Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Arial,
+    sans-serif;
+  background: var(--base);
+  color: var(--ink);
 }
-
 * {
-    box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
 }
-
+body,
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
 body {
-    margin: 0;
-    background: var(--bg);
-    color: white;
-    font-family: Arial, sans-serif;
-    padding: 24px 20px 110px;
+  padding: max(
+      env(safe-area-inset-top),
+      var(--tg-content-safe-area-inset-top, 0px)
+    )
+    0 calc(110px + env(safe-area-inset-bottom));
 }
-
-main {
-    max-width: 650px;
-    margin: auto;
+svg {
+  display: block;
+  flex-shrink: 0;
 }
-
-header {
-    margin-bottom: 28px;
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
 }
-
-.brand {
-    font-size: 10px;
-    letter-spacing: 4px;
-    color: var(--accent);
-}
-
-h1 {
-    font-size: 30px;
-    letter-spacing: 4px;
-    margin: 12px 0;
-}
-
-h2 {
-    font-size: 23px;
-}
-
-.card {
-    padding: 22px;
-    border-radius: 24px;
-    background: linear-gradient(145deg, #281b25, #191419);
-    border: 1px solid var(--border);
-    margin-bottom: 16px;
-}
-
-.muted {
-    color: var(--muted);
-    font-size: 13px;
-    line-height: 1.6;
-}
-
-.progress {
-    width: 180px;
-    height: 180px;
-    margin: 25px auto;
-    border-radius: 50%;
-    background: conic-gradient(
-        var(--accent) var(--progress, 0%),
-        #392833 0
-    );
-    display: grid;
-    place-items: center;
-}
-
-.progress-inner {
-    width: 158px;
-    height: 158px;
-    border-radius: 50%;
-    background: #211820;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-}
-
-.number {
-    font-size: 46px;
-    font-weight: bold;
-}
-
 button {
-    border: none;
-    cursor: pointer;
-    color: white;
-    font-size: 15px;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  border-radius: 12px;
+  transition:
+    background 0.18s,
+    transform 0.18s,
+    color 0.18s;
 }
-
-.primary {
-    width: 100%;
-    padding: 17px;
-    border-radius: 15px;
-    background: linear-gradient(135deg, #a12e53, #c84972);
-    font-weight: bold;
+button:active:not(:disabled) {
+  transform: scale(0.97);
 }
-
-.secondary {
-    width: 100%;
-    padding: 15px;
-    border-radius: 12px;
-    background: #392833;
-    margin-top: 10px;
-}
-
 button:disabled {
-    opacity: .5;
-    cursor: not-allowed;
+  opacity: 0.42;
+  cursor: default;
 }
-
+:focus-visible {
+  outline: 2px solid var(--rose);
+  outline-offset: 3px;
+}
+button,
+input,
+select {
+  touch-action: manipulation;
+}
+.frame,
+main {
+  max-width: 660px;
+  margin: auto;
+  padding: 0 var(--pad);
+}
+.frame,
+.row,
+.section,
+.between,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.frame,
+.between,
+.section {
+  justify-content: space-between;
+}
+.frame {
+  height: 74px;
+}
+.brand {
+  font-size: 14px;
+  letter-spacing: 2px;
+  font-weight: 750;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+#account button {
+  font-size: 12px;
+  min-height: 34px;
+  color: #edb3c2;
+  background: #311b24;
+  padding: 0 12px;
+  border-radius: 30px;
+  font-weight: 600;
+}
+#account button.avatar {
+  width: 37px;
+  min-height: 37px;
+  font-size: 16px;
+}
 nav {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    display: flex;
-    justify-content: space-around;
-    background: #1a141c;
-    border-top: 1px solid var(--border);
-    padding: 15px 5px;
-    padding-bottom: max(15px, env(safe-area-inset-bottom));
-    z-index: 100;
+  z-index: 3;
+  display: flex;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(17, 17, 20, 0.96);
+  backdrop-filter: blur(20px);
+  padding: 8px 3px
+    calc(
+      7px +
+        max(
+          env(safe-area-inset-bottom),
+          var(--tg-content-safe-area-inset-bottom, 0px)
+        )
+    );
+  border-top: 1px solid var(--line);
 }
-
 nav button {
-    background: transparent;
-    color: var(--muted);
-    font-size: 11px;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+  font-weight: 500;
+  min-height: 53px;
+  color: var(--muted);
+  font-size: clamp(10px, 2.77vw, 12px);
+  letter-spacing: -0.15px;
 }
-
-nav span {
-    display: block;
-    font-size: 23px;
-    margin-bottom: 5px;
+nav button.active,
+.text,
+.rose {
+  color: var(--rose);
 }
-
-nav .active {
-    color: var(--accent);
+nav button.active svg {
+  stroke-width: 2.2;
 }
-
-.page {
-    display: none;
+nav button:nth-child(2) svg {
+  background: var(--accent);
+  border-radius: 8px;
+  color: white;
+  padding: 3px;
+  width: 26px;
+  height: 26px;
+  margin: -2px 0;
 }
-
-.page.active {
-    display: block;
-    animation: appear .3s ease;
+main:focus {
+  outline: none;
 }
-
-@keyframes appear {
-    from {
-        opacity: 0;
-        transform: translateY(8px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+main {
+  animation: appear 0.2s ease-out;
 }
-
-input, textarea, select {
-    width: 100%;
-    padding: 14px;
-    margin: 8px 0 16px;
-    background: #171218;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    color: white;
-    font-size: 16px;
-    outline: none;
+h1 {
+  font-size: clamp(26px, 6.6vw, 34px);
+  line-height: 1.18;
+  letter-spacing: -1.1px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
 }
-
-input:focus, textarea:focus, select:focus {
-    border-color: var(--accent);
+h2 {
+  font-size: 19px;
+  letter-spacing: -0.5px;
+  line-height: 1.25;
+  font-weight: 630;
 }
-
-textarea {
-    min-height: 120px;
-    resize: vertical;
+h3 {
+  font-size: 16px;
+  font-weight: 600;
 }
-
-label {
-    color: var(--muted);
-    font-size: 13px;
+p,
+small,
+.muted,
+time {
+  color: var(--muted);
+  font-size: 14px;
 }
-
-.grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
+small {
+  font-size: 13px;
 }
-
-.metric {
-    padding: 18px;
-    background: #171218;
-    border-radius: 16px;
+.head {
+  margin: 14px 0 24px;
 }
-
-.metric strong {
-    display: block;
-    font-size: 30px;
-    margin-bottom: 8px;
+.head p {
+  margin-top: 6px;
 }
-
-.calendar-grid {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 6px;
+.section {
+  min-height: 42px;
+  margin: 17px 0 7px;
 }
-
+.text {
+  font-size: 14px;
+  font-weight: 550;
+  gap: 3px;
+}
+.panel,
+dialog,
+.skeleton {
+  background: var(--card);
+  border-radius: 19px;
+  border: 1px solid #ffffff0b;
+}
+.panel {
+  padding: 20px;
+}
+.hero {
+  background: #25141e;
+  position: relative;
+  overflow: hidden;
+  padding: 22px;
+  border-radius: 21px;
+  isolation: isolate;
+  border: 1px solid #ffffff0e;
+}
+.hero .art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+.hero p {
+  color: #e6c6d0;
+}
+.hero strong {
+  font-weight: 550;
+  letter-spacing: -3px;
+  font-size: 60px;
+  line-height: 1.15;
+}
+.hero .count {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 3px 0 18px;
+  font-size: 17px;
+}
+.primary,
+.soft,
+.danger {
+  padding: 0 18px;
+  min-height: 49px;
+  font-weight: 600;
+  font-size: 15px;
+  gap: 9px;
+}
+.primary {
+  background: var(--accent);
+  color: white;
+}
+.soft {
+  background: #26262c;
+}
+.danger {
+  background: #3c1b27;
+  color: #ffb4c3;
+}
+.hero .primary {
+  background: #f8e9ed;
+  color: #35121f;
+  min-height: 44px;
+  font-size: 14px;
+}
+.goal {
+  width: 55%;
+  height: 5px;
+  background: #ffffff25;
+  border-radius: 9px;
+  overflow: hidden;
+  margin: -6px 0 20px;
+}
+.goal i {
+  display: block;
+  height: 100%;
+  background: #eda2b3;
+}
+.grid7 {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  text-align: center;
+}
+.week {
+  padding: 12px 9px;
+}
+.week button,
 .day {
-    padding: 14px 2px;
-    background: #171218;
-    border-radius: 8px;
-    text-align: center;
-    font-size: 12px;
+  flex-direction: column;
+  gap: 5px;
+  min-height: 74px;
+  font-size: 16px;
+  border: 1px solid transparent;
 }
-
-.day.active-day {
-    background: #81334f;
+.week small,
+.dow {
+  font-size: 12px;
+  color: var(--muted);
 }
-
-.switch-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 15px 0;
-    border-bottom: 1px solid #392833;
+.dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #46464d;
 }
-
-.switch-row input {
-    width: 22px;
-    height: 22px;
-    margin: 0;
-    accent-color: var(--accent);
+.dot.on {
+  background: var(--rose);
 }
-
+.grid7 button.selected {
+  background: #84273f;
+  color: #fff;
+}
+.grid7 button.selected small,
+.grid7 button.selected span {
+  color: white;
+}
+.grid7 button.selected .dot {
+  background: #ffc9d9;
+}
+.grid7 .today:not(.selected) {
+  border-color: #b45d76;
+}
+.list {
+  padding: 0 18px;
+}
+.item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 15px 0;
+  gap: 13px;
+  text-align: left;
+  border-radius: 0;
+}
+.item + .item {
+  border-top: 1px solid var(--line);
+}
+.thumb {
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  width: 44px;
+  height: 48px;
+  flex-shrink: 0;
+  background: #3c212b;
+  color: #efa2bb;
+}
+.t1 {
+  background: #2a253e;
+  color: #b8a4ed;
+}
+.t2 {
+  background: #1b3431;
+  color: #8dcac1;
+}
+.t3 {
+  background: #3a2f21;
+  color: #e4ba83;
+}
+.t4 {
+  background: #212e40;
+  color: #a6c8ef;
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+.item b,
+.item small {
+  display: block;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.item b {
+  font-weight: 550;
+  font-size: 15px;
+}
+.item small {
+  margin-top: 4px;
+}
+.score {
+  gap: 4px;
+  font-size: 14px;
+  color: #f4c394;
+}
+.empty {
+  text-align: center;
+  padding: 32px 16px;
+}
+.empty svg {
+  margin: 0 auto 12px;
+  color: var(--rose);
+}
+.empty p,
+.panel h2 + p {
+  margin-top: 7px;
+}
+.calendar {
+  padding: 14px 12px;
+}
+.calendar .between {
+  margin-bottom: 15px;
+}
+.icon {
+  width: 42px;
+  background: #212126;
+}
+.day {
+  min-height: 56px;
+  gap: 1px;
+  font-size: 15px;
+}
+.day span {
+  min-height: 16px;
+  color: var(--rose);
+  font-size: 11px;
+}
+.dow {
+  padding: 4px 0 10px;
+}
+.switcher {
+  background: var(--card);
+  display: flex;
+  padding: 4px;
+  border-radius: 13px;
+  margin: 0 0 14px;
+}
+.switcher button {
+  flex: 1;
+  min-height: 38px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.switcher .active {
+  background: #303037;
+  color: #fff;
+  border-radius: 10px;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 18px 0;
+  gap: 8px;
+}
+.metrics strong {
+  font-size: 30px;
+  display: block;
+  font-weight: 550;
+  letter-spacing: -1px;
+}
 .chart {
-    height: 150px;
-    display: flex;
-    align-items: flex-end;
-    gap: 4px;
-    margin-top: 20px;
+  margin-top: 22px;
+  height: 145px;
+  display: flex;
+  gap: 4px;
+  align-items: end;
+  background: repeating-linear-gradient(
+    0deg,
+    #ffffff10 0 1px,
+    transparent 1px 33.33%
+  );
+}
+.chart button {
+  height: 100%;
+  flex: 1;
+  min-width: 0;
+  align-items: end;
+}
+.chart i {
+  width: 100%;
+  max-width: 26px;
+  background: #b54b69;
+  border-radius: 5px;
+  min-height: 3px;
+  position: relative;
+}
+.chart em {
+  position: absolute;
+  top: -21px;
+  left: 0;
+  right: 0;
+  color: #ddd;
+  font:
+    12px Inter,
+    Arial;
+}
+.chart .zero {
+  background: #35353c;
+}
+.axis {
+  margin-top: 9px;
+  font-size: 12px;
+  color: var(--muted);
+  justify-content: space-between;
+}
+.heat {
+  display: grid;
+  grid-template-rows: repeat(7, 1fr);
+  grid-auto-flow: column;
+  gap: clamp(3px, 1vw, 6px);
+  margin: 16px 0;
+}
+.heat button,
+.key {
+  min-height: 0;
+  aspect-ratio: 1;
+  border-radius: 4px;
+  background: #2c2c32;
+  display: block;
+}
+.key {
+  width: 13px;
+}
+.heat .blank {
+  background: transparent;
+}
+.l1 {
+  background: #5e263b !important;
+}
+.l2 {
+  background: #94334f !important;
+}
+.l3 {
+  background: #cd5779 !important;
+}
+.l4 {
+  background: #f4a1b9 !important;
+}
+.stack,
+.fields {
+  display: grid;
+  gap: 16px;
+}
+.fields {
+  gap: 22px;
+}
+.fields label,
+.field {
+  display: block;
+  font-size: 15px;
+  font-weight: 560;
+}
+input:not([type="checkbox"]),
+textarea,
+select {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  margin-top: 8px;
+  background: #101012;
+  border: 1px solid #36363c;
+  border-radius: 12px;
+  outline-offset: 1px;
+  font-size: 16px;
+  font-weight: 400;
+}
+textarea {
+  resize: vertical;
+  min-height: 165px;
+}
+input::placeholder,
+textarea::placeholder {
+  color: #85858d;
+}
+.track {
+  display: flex;
+  gap: 5px;
+  margin: 12px 0 26px;
+}
+.track span {
+  height: 4px;
+  flex: 1;
+  background: #292930;
+  border-radius: 10px;
+}
+.track .on {
+  background: #ca5476;
+}
+.actions {
+  margin-top: 20px;
+  gap: 9px;
+}
+.actions button {
+  flex: 1;
+}
+.actions .primary {
+  flex: 2;
+}
+.pills {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.pills button,
+.rating button {
+  padding: 0 15px;
+  background: #232327;
+  border: 1px solid transparent;
+  font-size: 14px;
+}
+button[aria-pressed="true"] {
+  background: #41202b;
+  border-color: #bf5775;
+  color: #ffb9cf;
+}
+.rating {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+.rating button {
+  min-height: 50px;
+  font-size: 17px;
+  padding: 0;
+}
+.choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  min-height: 62px;
+  padding: 10px 0;
+}
+.choice + .choice {
+  border-top: 1px solid var(--line);
+}
+.choice p {
+  margin-top: 3px;
+  font-size: 13px;
+}
+input[type="checkbox"] {
+  appearance: none;
+  width: 46px;
+  height: 27px;
+  border-radius: 30px;
+  background: #414148;
+  padding: 3px;
+  flex-shrink: 0;
+  margin: 0;
+  cursor: pointer;
+}
+input[type="checkbox"]:before {
+  display: block;
+  content: "";
+  background: white;
+  border-radius: 50%;
+  width: 21px;
+  height: 21px;
+  transition: transform 0.18s;
+}
+input:checked[type="checkbox"] {
+  background: #ac3456;
+}
+input:checked[type="checkbox"]:before {
+  transform: translateX(19px);
+}
+.note {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.note p {
+  margin: 16px 0 4px;
+  font-size: 13px;
+}
+.note p:first-child {
+  margin-top: 0;
+}
+.alert {
+  color: #f4a7b9;
+  font-size: 14px;
+}
+.alert:empty {
+  display: none;
+}
+dialog {
+  max-width: 440px;
+  width: calc(100% - 32px);
+  max-height: 85dvh;
+  padding: 24px;
+  color: inherit;
+}
+dialog::backdrop {
+  background: #000b;
+  backdrop-filter: blur(5px);
+}
+dialog h2 {
+  margin-bottom: 14px;
+}
+dialog .stack {
+  margin-top: 18px;
+  gap: 10px;
+}
+#toast {
+  position: fixed;
+  z-index: 6;
+  left: 50%;
+  bottom: calc(94px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  background: #f7edf0;
+  color: #28151e;
+  max-width: 90%;
+  width: max-content;
+  padding: 12px 17px;
+  border-radius: 14px;
+  font-size: 14px;
+  box-shadow: 0 6px 24px #0006;
+}
+#toast:empty {
+  display: none;
+}
+.skeleton {
+  padding: 34px;
+  color: var(--muted);
+  animation: pulse 1.4s infinite alternate;
+}
+@keyframes pulse {
+  to {
+    opacity: 0.5;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@media (min-width: 920px) {
+  .frame,
+  main {
+    max-width: 1100px;
+  }
+  header {
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 42px;
+  }
+  .frame {
+    height: 82px;
+  }
+  nav {
+    position: static;
+    background: none;
+    border: none;
+    padding: 0;
+    gap: 6px;
+  }
+  nav button {
+    flex-direction: row;
+    font-size: 14px;
+    gap: 8px;
+    min-height: 42px;
+    padding: 0 13px;
+  }
+  nav button.active {
+    background: #301a22;
+  }
+  nav button svg {
+    width: 19px;
+    height: 19px;
+  }
+  .columns {
+    display: grid;
+    grid-template-columns: 1.04fr 1fr;
+    gap: 30px;
+    align-items: start;
+  }
+  .columns > div > .section:first-child {
+    margin-top: -6px;
+  }
+  .hero {
+    padding: 32px;
+  }
+  .hero strong {
+    font-size: 72px;
+  }
+  .narrow {
+    max-width: 610px;
+    margin: auto;
+  }
+  #toast {
+    bottom: 38px;
+  }
+}
+@media (max-width: 370px) {
+  .hero,
+  .panel:not(.calendar, .week) {
+    padding: 15px;
+  }
+  .panel.list {
+    padding: 0 12px;
+  }
+  .grid7 {
+    gap: 2px;
+  }
+  .actions button {
+    padding: 0 10px;
+  }
+  .brand {
+    font-size: 12px;
+  }
+  .metrics small {
+    font-size: 11px;
+  }
+  .head {
+    margin: 6px 0 18px;
+  }
+}
+@media (hover: hover) {
+  button:hover:not(:disabled) {
+    filter: brightness(1.2);
+  }
+  .item:hover b,
+  nav button:hover,
+  .text:hover {
+    color: #ffbfd1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
-.bar {
-    flex: 1;
-    background: linear-gradient(#d2537b, #63233e);
-    border-radius: 5px 5px 0 0;
+html {
+  scrollbar-width: thin;
+  scrollbar-color: #38383e transparent;
 }
-
-.timer {
-    font-size: 32px;
-    font-weight: bold;
-    letter-spacing: 3px;
-    margin: 15px 0;
+.week button:disabled {
+  opacity: 0.72;
 }
-
-[hidden] {
-    display: none !important;
+.week small {
+  color: #babac2;
+}
+.alert {
+  overflow-wrap: anywhere;
+}
+.fields,
+.note,
+.stack,
+.columns > div {
+  min-width: 0;
+}
+.fields {
+  grid-template-columns: minmax(0, 1fr);
+}
+.head p {
+  line-height: 1.55;
+}
+.hero .count {
+  flex-wrap: wrap;
+}
+.item .score {
+  flex-shrink: 0;
+}
+.actions .primary {
+  line-height: 1.2;
+}
+.panel.list {
+  overflow: hidden;
+}
+#found {
+  margin: 14px 0;
+}
+#found .list {
+  padding: 0 6px;
+  border: none;
+}
+#found .item {
+  gap: 9px;
+}
+#found .thumb {
+  width: 34px;
+  height: 40px;
+}
+#found .item b {
+  font-size: 14px;
+}
+#found .item small {
+  font-size: 12px;
+}
+nav:empty,
+#access:empty {
+  display: none;
+}
+.person {
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 10px;
+}
+.person .actions button {
+  padding: 0 12px;
+}
+.person .actions {
+  margin-top: 8px;
+}
+.person p {
+  margin-top: 3px;
 }
 </style>
-</head>
-
-<body>
-
-<main>
-
-<header>
-    <div class="brand">PRIVATE COLLECTION</div>
-    <h1>DESIRE FILES</h1>
-    <div id="welcome" class="muted">Подключение...</div>
-</header>
-
-<section id="home" class="page active">
-
-    <div class="card">
-        <div class="brand">DAILY PROGRESS</div>
-        <h2>Дневной прогресс</h2>
-
-        <div class="progress" id="progress">
-            <div class="progress-inner">
-                <div class="number" id="count">—</div>
-                <div class="muted" id="goal">Загрузка</div>
-            </div>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="frame">
+        <div class="brand">
+          <svg viewBox="0 0 32 32" width="31" height="31" aria-hidden="true">
+            <path fill="#9e304f" d="M2 5h11l4 4h13v17H2z" />
+            <path fill="#e69aab" d="M2 13h28l-5 14H2z" />
+            <path fill="#c94d70" d="M2 13h17L2 27z" /></svg
+          >DESIRE FILES
         </div>
-
-        <p id="remaining" class="muted"></p>
-
-        <button class="primary" onclick="openPage('add')">
-            ＋ Новая запись
-        </button>
-    </div>
-
-    <div class="card">
-        <div class="brand">DAILY TIMER</div>
-        <h3>До нового дня</h3>
-        <div class="timer" id="timer">00:00:00</div>
-        <div class="muted">По минскому времени</div>
-    </div>
-
-    <div class="card">
-        <div class="brand">SYSTEM STATUS</div>
-        <p id="status">Подключение к серверу...</p>
-    </div>
-
-</section>
-
-<section id="add" class="page">
-
-    <div class="card">
-        <div class="brand">NEW RECORD</div>
-        <h2>Новая запись</h2>
-
-        <label for="recordTitle">Название</label>
-        <input id="recordTitle" maxlength="200"
-               placeholder="Название записи">
-
-        <label for="recordLink">Ссылка</label>
-        <input id="recordLink" type="url" maxlength="1000"
-               placeholder="https://...">
-
-        <label for="recordRating">Оценка</label>
-        <select id="recordRating">
-            <option value="1">1 / 10</option>
-            <option value="2">2 / 10</option>
-            <option value="3">3 / 10</option>
-            <option value="4">4 / 10</option>
-            <option value="5">5 / 10</option>
-            <option value="6">6 / 10</option>
-            <option value="7">7 / 10</option>
-            <option value="8">8 / 10</option>
-            <option value="9">9 / 10</option>
-            <option value="10">10 / 10</option>
-        </select>
-
-        <label for="recordComment">Комментарий</label>
-        <textarea id="recordComment" maxlength="1000"
-                  placeholder="Личные впечатления"></textarea>
-
-        <p class="muted">
-            Отправка добровольная. Запись увидят
-            участники общей группы Telegram.
-        </p>
-
-        <button class="primary" onclick="previewRecord()">
-            Предварительный просмотр
-        </button>
-
-        <p id="recordStatus" class="muted"></p>
-    </div>
-
-    <div class="card" id="previewCard" hidden>
-        <h2>Предварительный просмотр</h2>
-
-        <p id="previewText"
-           style="white-space:pre-wrap;overflow-wrap:anywhere">
-        </p>
-
-        <button class="primary" id="sendButton"
-                onclick="submitRecord()">
-            Подтвердить отправку
-        </button>
-
-        <button class="secondary" onclick="cancelPreview()">
-            Отменить
-        </button>
-    </div>
-
-</section>
-
-<section id="calendar" class="page">
-
-    <div class="card">
-        <div class="brand">ACTIVITY HISTORY</div>
-        <h2>Календарь</h2>
-
-        <p class="muted">Последние 30 дней</p>
-
-        <div class="calendar-grid" id="calendarGrid"></div>
-
-        <p id="calendarInfo" class="muted"></p>
-    </div>
-
-</section>
-
-<section id="stats" class="page">
-
-    <div class="card">
-        <div class="brand">PERSONAL ANALYTICS</div>
-        <h2>Статистика</h2>
-
-        <div class="grid">
-
-            <div class="metric">
-                <strong id="statTotal">—</strong>
-                <span class="muted">За 30 дней</span>
-            </div>
-
-            <div class="metric">
-                <strong id="statWeek">—</strong>
-                <span class="muted">За 7 дней</span>
-            </div>
-
-            <div class="metric">
-                <strong id="statDays">—</strong>
-                <span class="muted">Активных дней</span>
-            </div>
-
-            <div class="metric">
-                <strong id="statAverage">—</strong>
-                <span class="muted">Среднее за день</span>
-            </div>
-
-        </div>
-    </div>
-
-    <div class="card">
-        <h3>Активность за 30 дней</h3>
-        <div class="chart" id="activityChart"></div>
-        <p id="statsStatus" class="muted"></p>
-    </div>
-
-</section>
-
-<section id="settings" class="page">
-
-    <div class="card">
-        <div class="brand">PERSONAL SETTINGS</div>
-        <h2>Настройки</h2>
-
-        <label for="goalSelect">Личная дневная цель</label>
-
-        <select id="goalSelect">
-            <option value="3">3 записи</option>
-            <option value="4">4 записи</option>
-            <option value="5">5 записей</option>
-            <option value="6">6 записей</option>
-            <option value="7">7 записей</option>
-            <option value="8">8 записей</option>
-            <option value="9">9 записей</option>
-            <option value="10">10 записей</option>
-        </select>
-
-        <label class="switch-row">
-            <span>Уведомления</span>
-            <input type="checkbox" id="reminderSwitch">
-        </label>
-
-        <label class="switch-row">
-            <span>Приостановить участие</span>
-            <input type="checkbox" id="pauseSwitch">
-        </label>
-
-        <br>
-
-        <button class="primary" id="settingsButton"
-                onclick="saveSettings()" disabled>
-            Сохранить настройки
-        </button>
-
-        <p class="muted" id="settingsStatus"></p>
-    </div>
-
-    <div class="card">
-        <h3>Конфиденциальность</h3>
-
-        <p class="muted">
-            Сервер хранит настройки и счётчики активности.
-            Отправленные записи остаются в группе Telegram.
-            Группа не имеет сквозного шифрования.
-        </p>
-    </div>
-
-    <div class="card">
-        <div class="brand">ABOUT APPLICATION</div>
-        <h3>DESIRE FILES</h3>
-        <p class="muted">Версия 0.2.0</p>
-    </div>
-
-</section>
-
-</main>
-
-<nav>
-
-    <button onclick="openPage('home')"
-            data-page="home" class="active">
-        <span>⌂</span>Главная
-    </button>
-
-    <button onclick="openPage('add')" data-page="add">
-        <span>＋</span>Добавить
-    </button>
-
-    <button onclick="openPage('calendar')" data-page="calendar">
-        <span>▦</span>Календарь
-    </button>
-
-    <button onclick="openPage('stats')" data-page="stats">
-        <span>▥</span>Статистика
-    </button>
-
-    <button onclick="openPage('settings')" data-page="settings">
-        <span>⚙</span>Настройки
-    </button>
-
-</nav>
-
-<script>
-
-const API_URL = "https://script.google.com/macros/s/AKfycbygK6r2pZTzgTIn4gKnpUtJKR4ckwWpQRsFqNZ9puqzNwUQZTV1HzX8H8mzUmHoOf203Q/exec";
-
-const tg = window.Telegram?.WebApp;
-
-tg?.ready();
-tg?.expand();
-tg?.setHeaderColor("#100d12");
-tg?.setBackgroundColor("#100d12");
-
-const $ = id => document.getElementById(id);
-
-let pendingRecord = null;
-let sending = false;
-
-async function api(action, payload = {}) {
-
-    if (!tg?.initData) {
-        throw new Error("Откройте приложение через Telegram");
-    }
-
-    const response = await fetch(API_URL, {
-        method: "POST",
-        headers: {
-            "Content-Type": "text/plain;charset=UTF-8"
-        },
-        body: JSON.stringify({
-            ...payload,
-            action: action,
-            initData: tg.initData
-        })
-    });
-
-    if (!response.ok) {
-        throw new Error("Ошибка подключения к серверу");
-    }
-
-    const data = await response.json();
-
-    if (!data.success) {
-        throw new Error(data.error || "Ошибка сервера");
-    }
-
-    return data;
-}
-
-function openPage(id) {
-
-    document.querySelectorAll(".page").forEach(page => {
-        page.classList.toggle("active", page.id === id);
-    });
-
-    document.querySelectorAll("nav button").forEach(button => {
-        button.classList.toggle(
-            "active", button.dataset.page === id
-        );
-    });
-
-    window.scrollTo(0, 0);
-
-    if (id === "home" || id === "settings") {
-        loadDashboard();
-    }
-
-    if (id === "calendar" || id === "stats") {
-        loadStatistics();
-    }
-}
-
-async function loadDashboard() {
-
-    $("settingsButton").disabled = true;
-
-    try {
-        const data = await api("getDashboard");
-
-        $("welcome").textContent =
-            "Привет, " + data.name + "!";
-
-        $("count").textContent = data.count;
-
-        $("goal").textContent =
-            "из " + data.goal + " записей";
-
-        $("progress").style.setProperty(
-            "--progress", data.progress + "%"
-        );
-
-        $("remaining").textContent = data.paused
-            ? "Участие приостановлено"
-            : "До выбранной цели: " +
-              Math.max(0, data.goal - data.count);
-
-        $("status").textContent = "● Сервер подключён";
-        $("status").style.color = "#72d69a";
-
-        $("goalSelect").value = data.goal;
-        $("reminderSwitch").checked = data.reminders;
-        $("pauseSwitch").checked = data.paused;
-
-        $("settingsButton").disabled = false;
-
-    } catch (error) {
-        $("status").textContent = error.message;
-        $("status").style.color = "#ff7585";
-        $("settingsStatus").textContent = error.message;
-    }
-}
-
-function previewRecord() {
-
-    if (sending) return;
-
-    cancelPreview();
-
-    const title = $("recordTitle").value.trim();
-    const link = $("recordLink").value.trim();
-    const rating = Number($("recordRating").value);
-    const comment = $("recordComment").value.trim();
-
-    if (!title || !link) {
-        $("recordStatus").textContent =
-            "Заполните название и ссылку";
-        return;
-    }
-
-    try {
-        const url = new URL(link);
-
-        if (!["http:", "https:"].includes(url.protocol)) {
-            throw new Error();
-        }
-
-    } catch {
-        $("recordStatus").textContent =
-            "Введите корректную ссылку";
-        return;
-    }
-
-    pendingRecord = {
-        title,
-        link,
-        rating,
-        comment
-    };
-
-    $("previewText").textContent =
-        "Название: " + title +
-        "\n\nСсылка: " + link +
-        "\n\nОценка: " + rating + "/10" +
-        "\n\nКомментарий: " + comment;
-
-    $("previewCard").hidden = false;
-    $("recordStatus").textContent = "";
-
-    $("previewCard").scrollIntoView({
-        behavior: "smooth"
-    });
-}
-
-function cancelPreview() {
-
-    if (sending) return;
-
-    pendingRecord = null;
-    $("previewCard").hidden = true;
-}
-
-async function submitRecord() {
-
-    if (!pendingRecord || sending) return;
-
-    sending = true;
-    $("sendButton").disabled = true;
-    $("recordStatus").textContent = "Отправка...";
-
-    try {
-        await api("addRecord", pendingRecord);
-
-        $("recordTitle").value = "";
-        $("recordLink").value = "";
-        $("recordComment").value = "";
-        $("recordRating").value = "1";
-
-        pendingRecord = null;
-        $("previewCard").hidden = true;
-
-        $("recordStatus").textContent =
-            "Запись успешно отправлена";
-
-        tg?.HapticFeedback?.notificationOccurred("success");
-
-        await loadDashboard();
-
-    } catch (error) {
-
-        $("recordStatus").textContent = error.message;
-
-    } finally {
-
-        sending = false;
-        $("sendButton").disabled = false;
-    }
-}
-
-async function saveSettings() {
-
-    $("settingsButton").disabled = true;
-
-    try {
-        await api("saveSettings", {
-            goal: Number($("goalSelect").value),
-            reminders: $("reminderSwitch").checked,
-            paused: $("pauseSwitch").checked
-        });
-
-        await loadDashboard();
-
-        $("settingsStatus").textContent =
-            "Настройки сохранены";
-
-    } catch (error) {
-
-        $("settingsStatus").textContent = error.message;
-        $("settingsButton").disabled = false;
-    }
-}
-
-async function loadStatistics() {
-
-    try {
-        const data = await api("getStatistics");
-
-        $("statTotal").textContent = data.total;
-        $("statWeek").textContent = data.week;
-        $("statDays").textContent = data.activeDays;
-        $("statAverage").textContent = data.average;
-
-        const calendar = $("calendarGrid");
-        const chart = $("activityChart");
-
-        calendar.replaceChildren();
-        chart.replaceChildren();
-
-        const max = Math.max(
-            1, ...data.history.map(day => day.count)
-        );
-
-        data.history.forEach(day => {
-
-            const cell = document.createElement("button");
-
-            cell.className = "day" +
-                (day.count > 0 ? " active-day" : "");
-
-            cell.textContent = day.date.slice(8);
-
-            cell.onclick = () => {
-                $("calendarInfo").textContent =
-                    day.date + ": " + day.count + " записей";
-            };
-
-            calendar.appendChild(cell);
-
-            const bar = document.createElement("div");
-
-            bar.className = "bar";
-
-            bar.style.height =
-                (day.count / max * 100) + "%";
-
-            bar.title = day.date + ": " + day.count;
-
-            chart.appendChild(bar);
-        });
-
-        $("statsStatus").textContent = "";
-        $("calendarInfo").textContent = "";
-
-    } catch (error) {
-
-        $("statsStatus").textContent = error.message;
-        $("calendarInfo").textContent = error.message;
-    }
-}
-
-function updateTimer() {
-
-    const now = new Date();
-
-    const parts = new Intl.DateTimeFormat("en-GB", {
-        timeZone: "Europe/Minsk",
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        hourCycle: "h23"
-    }).formatToParts(now);
-
-    const getPart = type =>
-        Number(parts.find(p => p.type === type).value);
-
-    const seconds =
-        getPart("hour") * 3600 +
-        getPart("minute") * 60 +
-        getPart("second");
-
-    const remaining = 86400 - seconds;
-
-    const h = Math.floor(remaining / 3600);
-    const m = Math.floor((remaining % 3600) / 60);
-    const s = remaining % 60;
-
-    $("timer").textContent = [h, m, s]
-        .map(n => String(n).padStart(2, "0"))
-        .join(":");
-}
-
-$("pauseSwitch").addEventListener("change", () => {
-
-    if ($("pauseSwitch").checked) {
-        $("reminderSwitch").checked = false;
-    }
-});
-
-updateTimer();
-setInterval(updateTimer, 1000);
-
-loadDashboard();
-
+        <nav aria-label="Разделы"></nav>
+        <div id="account"></div>
+      </div>
+    </header>
+    <main id="view" tabindex="-1">
+      <div class="skeleton" role="status">Загружаем журнал…</div>
+    </main>
+    <dialog aria-labelledby="modalTitle"></dialog>
+    <div id="toast" role="status"></div>
+    <script>const API_URL = "https://script.google.com/macros/s/AKfycbygK6r2pZTzgTIn4gKnpUtJKR4ckwWpQRsFqNZ9puqzNwUQZTV1HzX8H8mzUmHoOf203Q/exec";
 </script>
+    <script>"use strict";
+const $ = (selector) => document.querySelector(selector);
+const view = $("#view"),
+  dialog = $("dialog");
+const tg = window.Telegram?.WebApp;
+const offline = window.localJournal;
+const VERSION = "1.0.0";
+const paths = {
+  home: "M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z",
+  add: "M5 12h14M12 5v14",
+  calendar:
+    "M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M3 10h18M8 3v4m8-4v4M8 14h.1m4 0h.1m4 0h.1M8 17h.1m4 0h.1",
+  stats: "M4 20v-7m8 7V4m8 16V9",
+  settings:
+    "M10 3h4l.7 2.4 2 .9 2.2-1.1 2.1 3.6-1.8 1.8v2.8l1.8 1.8-2.1 3.6-2.2-1.1-2 .9L14 21h-4l-.7-2.4-2-.9-2.2 1.1L3 15.2l1.8-1.8v-2.8L3 8.8l2.1-3.6 2.2 1.1 2-.9zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0",
+  right: "m9 6 6 6-6 6",
+  left: "m15 6-6 6 6 6",
+  close: "m6 6 12 12M6 18 18 6",
+  file: "M5 3h10l4 4v14H5zM14 3v5h5M9 12h6m-6 4h4",
+  lock: "M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3",
+  star: "m12 2 3 6.5 7 .9-5.2 5 1.4 7L12 18l-6.2 3.4 1.4-7L2 9.4l7-.9z",
+  film: "M3 5h18v14H3zM7 5v14M17 5v14M3 10h4m10 0h4M3 14h4m10 0h4",
+  audio:
+    "M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0m11-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0",
+  book: "M3 4q6-1 9 2 3-3 9-2v15q-6-1-9 2-3-3-9-2zM12 6v15",
+  play: "M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0M10 8l6 4-6 4z",
+  mic: "M9 6a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0m-7 7v4",
+};
+function icon(k, size = 22) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[k]}"/></svg>`;
+}
+const pages = {
+  home: "Главная",
+  add: "Добавить",
+  calendar: "Календарь",
+  stats: "Статистика",
+  settings: "Настройки",
+};
+const formats = ["Фильм", "Музыка", "Книга", "Видео", "Подкаст", "Другое"];
+const symbols = ["film", "audio", "book", "play", "mic", "file"];
+const dow = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
+const esc = (s) =>
+  String(s ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
+const dt = (k) => new Date(k + "T12:00:00Z");
+const iso = (d) => d.toISOString().slice(0, 10);
+const offset = (k, n) => iso(new Date(+dt(k) + n * 86400000));
+const monday = (k) => offset(k, -((dt(k).getUTCDay() + 6) % 7));
+const fmt = (k, options = { day: "numeric", month: "long" }) =>
+  dt(k).toLocaleDateString("ru-RU", { ...options, timeZone: "UTC" });
+const today = () =>
+  new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Minsk" });
+const range = (n) => Array.from({ length: n }, (_, i) => i);
+const noun = (n) =>
+  n % 10 === 1 && n % 100 !== 11
+    ? "запись"
+    : n % 10 >= 2 && n % 10 <= 4 && !(n % 100 >= 12 && n % 100 <= 14)
+      ? "записи"
+      : "записей";
+const many = (n) => n + " " + noun(n);
+const btn = (a, t, c = "text", attr = "") =>
+  `<button type="button" class="${c}" data-act="${a}" ${attr}>${t}</button>`;
+const arrow = (action, dir, label, disabled = false) =>
+  btn(
+    action,
+    icon(dir, 18),
+    "icon",
+    `aria-label="${label}" ${disabled ? "disabled" : ""}`,
+  );
+const heading = (title, sub = "") =>
+  `<div class="head"><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ""}</div>`;
+const section = (label, action = "") =>
+  `<div class="section"><h2>${label}</h2>${action}</div>`;
+const disabled = (b) => (b ? "disabled" : "");
+const toggle = (key, title, desc, value) =>
+  `<label class="choice"><span>${title}<p>${desc}</p></span><input type="checkbox" id="${key}" role="switch" ${value ? "checked" : ""}></label>`;
+let state,
+  page = "home",
+  chosen,
+  span = 7,
+  step = 0,
+  editing,
+  draft,
+  pending,
+  busy = false,
+  notes = [],
+  counts = {},
+  timer,
+  storageOk = true;
+const errorText = {
+  AUTH: "Откройте приложение заново через Telegram. Для доступа нужна действующая сессия.",
+  UPGRADE:
+    "Версии приложения и сервера различаются. Сохранение отключено до обновления.",
+  STALE: "Настройки изменились. Обновите данные и проверьте запись.",
+  DATE: "В Минске начался новый день. Проверьте дату ещё раз.",
+  BUSY: "Сервер занят. Повторите через несколько секунд.",
+  PAUSED: "Журнал на паузе. Возобновите записи в настройках.",
+  LIMIT: "Достигнут технический предел записей за день.",
+  STORAGE:
+    "Хранилище недоступно. Проверьте свободное место и доступ к данным браузера.",
+  INVALID: "Проверьте данные и повторите попытку.",
+};
+function message(err) {
+  return (
+    errorText[err.message] ||
+    "Не удалось подтвердить результат. Проверьте соединение и повторите попытку."
+  );
+}
+function toast(text) {
+  clearTimeout(timer);
+  $("#toast").textContent = text;
+  timer = setTimeout(() => ($("#toast").textContent = ""), 3800);
+}
+function modal(title, content, actions = "") {
+  dialog.innerHTML = `<h2 id="modalTitle">${title}</h2>${content}<div class="stack">${actions}${btn("dismiss", actions ? "Отмена" : "Закрыть", "soft")}</div>`;
+  if (!dialog.open) dialog.showModal();
+}
+async function api(action, payload = {}) {
+  const data = {
+    ...payload,
+    action,
+    version: VERSION,
+    revision: state?.settings.revision,
+  };
+  if (offline) return offline.request(data);
+  if (!tg?.initData) throw Error("AUTH");
+  const control = new AbortController(),
+    timeout = setTimeout(() => control.abort(), 18000);
+  try {
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=UTF-8" },
+      body: JSON.stringify({ ...data, initData: tg.initData }),
+      signal: control.signal,
+      credentials: "omit",
+      referrerPolicy: "no-referrer",
+    });
+    if (!response.ok) throw Error("NETWORK");
+    const result = await response.json();
+    if (result.version !== VERSION) throw Error("UPGRADE");
+    if (!result.success) {
+      if (["INVITE", "WAITING"].includes(result.error))
+        accessView(result.error);
+      throw Error(result.error);
+    }
+    return result;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+function noteKey() {
+  return "desire.v1.notes." + state.id;
+}
+function readNotes() {
+  try {
+    notes = JSON.parse(localStorage.getItem(noteKey()) || "[]");
+    if (!Array.isArray(notes)) throw Error();
+    storageOk = true;
+  } catch {
+    notes = [];
+    storageOk = false;
+  }
+}
+function saveNotes(list) {
+  try {
+    localStorage.setItem(noteKey(), JSON.stringify(list));
+    notes = list;
+    storageOk = true;
+  } catch {
+    throw Error("STORAGE");
+  }
+}
+function sync(data) {
+  state = data;
+  counts = Object.fromEntries(state.history.map((h) => [h.date, h.count]));
+  if (!chosen || chosen < state.history[0].date || chosen > state.date)
+    chosen = state.date;
+  readNotes();
+}
+function flowArt() {
+  const lines = range(72)
+    .map((i) => {
+      const t = i / 71;
+      return `<path d="M 75 ${228 + 55 * t} C 178 ${158 - 210 * t}, 266 ${280 - 257 * t}, 348 ${101 + 12 * t} S 460 ${96 + 211 * t}, 560 ${-18 + 112 * t}" stroke="url(#thread)" opacity="${0.34 + 0.48 * Math.sin(Math.PI * t)}"/>`;
+    })
+    .join("");
+  const silk = range(47)
+    .map(
+      (i) =>
+        `<path d="M 172 270 Q ${281 + i * 2} ${76 - i * 3} 380 ${93 + i * 2} T 550 -34" stroke="url(#thread)" opacity=".34"/>`,
+    )
+    .join("");
+  return `<svg class="art" viewBox="0 0 500 215" preserveAspectRatio="none" aria-hidden="true"><defs><radialGradient id="wash" cx="76%" cy="55%" r="77%"><stop stop-color="#73213e"/><stop offset="1" stop-color="#21141d"/></radialGradient><linearGradient id="thread"><stop stop-color="#dc416d" stop-opacity="0"/><stop offset=".48" stop-color="#fe7398"/><stop offset=".73" stop-color="#ffc2ce"/><stop offset="1" stop-color="#db3e6f"/></linearGradient></defs><rect width="500" height="215" fill="url(#wash)"/><g fill="none" stroke-width=".76">${lines}${silk}</g></svg>`;
+}
+function noteList(list) {
+  if (!storageOk)
+    return '<div class="panel"><p>' + errorText.STORAGE + "</p></div>";
+  if (!list.length)
+    return `<div class="panel empty">${icon("file", 28)}<h3>Здесь пока нет заметок</h3><p>На этом устройстве видны только записи, сохранённые с подробностями.</p></div>`;
+  return `<div class="panel list">${list
+    .map((n) => {
+      const i = formats.indexOf(n.format),
+        num = i < 0 ? 5 : i;
+      const meta = [n.format, fmt(n.date)].filter(Boolean).join(" · ");
+      return btn(
+        "note:" + notes.indexOf(n),
+        `<span class="thumb t${num}">${icon(symbols[num])}</span><span class="grow"><b>${esc(n.title || n.comment || n.tags || n.link || "Без названия")}</b><small>${esc(meta)}</small></span>${n.rating ? `<span class="row score">${icon("star", 15)}${esc(n.rating)}</span>` : ""}${icon("right", 16)}`,
+        "item",
+      );
+    })
+    .join("")}</div>`;
+}
+function home() {
+  const { name, date, count, settings: s } = state,
+    start = monday(date);
+  const week = range(7).map((i) => offset(start, i));
+  const days = week
+    .map((k, i) =>
+      btn(
+        "date:" + k,
+        `<small>${dow[i]}</small>${+k.slice(-2)}<i class="dot ${counts[k] ? "on" : ""}"></i>`,
+        k === date ? "selected" : "",
+        `aria-label="${fmt(k)}, ${many(counts[k] || 0)}" ${disabled(k > date)}`,
+      ),
+    )
+    .join("");
+  const total = week.reduce((sum, k) => sum + (counts[k] || 0), 0);
+  return (
+    heading(
+      name ? "Привет, " + esc(name) + "!" : "Мой журнал",
+      cap(fmt(date, { weekday: "long", day: "numeric", month: "long" })),
+    ) +
+    `<div class="columns"><div>
+ <div class="hero">${flowArt()}<p>${s.paused ? "Журнал на паузе" : "Сегодня"}</p><div class="count"><strong>${count}</strong>${s.goalEnabled ? "из " + many(s.goal) : noun(count)}</div>
+ ${s.goalEnabled ? `<div class="goal"><i style="width:${Math.min(100, (count / s.goal) * 100)}%"></i></div>` : ""}
+ ${s.paused ? btn("go:settings", "Настройки", "primary") : btn("go:add", icon("add", 19) + "Новая запись", "primary")}</div>
+ ${section("Эта неделя", btn("go:calendar", many(total) + icon("right", 15)))}<div class="panel grid7 week">${days}</div></div>
+ <div>${section("Последние записи", notes.length ? btn("all", "Все " + icon("right", 15)) : "")}${noteList(notes.slice(0, 4))}</div></div>`
+  );
+}
+function monthStart(k) {
+  return k.slice(0, 7) + "-01";
+}
+function shiftMonth(k, n) {
+  let d = dt(monthStart(k));
+  d.setUTCMonth(d.getUTCMonth() + n);
+  return iso(d);
+}
+function calendar() {
+  const first = monthStart(chosen),
+    start = monday(first),
+    end = shiftMonth(first, 1),
+    oldest = state.history[0].date;
+  const cells = range(42)
+    .map((i) => offset(start, i))
+    .filter((k) => k < end)
+    .map((k) => {
+      if (k < first) return "<span></span>";
+      const num = counts[k] || 0;
+      return btn(
+        "date:" + k,
+        `${+k.slice(-2)}<span>${num || ""}</span>`,
+        "day " +
+          (k === chosen ? "selected " : "") +
+          (k === state.date ? "today" : ""),
+        `aria-label="${fmt(k)}, ${many(num)}" aria-pressed="${k === chosen}" ${disabled(k < oldest || k > state.date)}`,
+      );
+    })
+    .join("");
+  return (
+    heading("Календарь") +
+    `<div class="columns"><div>
+ <div class="calendar panel"><div class="between">${arrow("month:-1", "left", "Предыдущий месяц", first <= oldest)}<h2>${cap(fmt(first, { month: "long", year: "numeric" }).replace(" г.", ""))}</h2>${arrow("month:1", "right", "Следующий месяц", end > state.date)}</div>
+ <div class="grid7">${dow.map((d) => `<span class="dow">${d}</span>`).join("")}${cells}</div></div>
+ <div class="between"><small>Последние 365 дней · Минск</small>${btn("date:" + state.date, "Сегодня")}</div></div>
+ <div>${section(fmt(chosen), `<small>${many(counts[chosen])}</small>`)}${noteList(notes.filter((n) => n.date === chosen))}</div></div>`
+  );
+}
+function stats() {
+  const recent = state.history.slice(-span),
+    total = recent.reduce((s, d) => s + d.count, 0),
+    active = recent.filter((d) => d.count).length,
+    max = Math.max(1, ...recent.map((d) => d.count));
+  const bars = recent
+    .map(({ date, count }) =>
+      btn(
+        "date:" + date,
+        `<i class="${count ? "" : "zero"}" style="height:${(count / max) * 84}%">${span === 7 && count ? `<em>${count}</em>` : ""}</i>`,
+        "",
+        `aria-label="${fmt(date)}, ${many(count)}" title="${fmt(date)}, ${many(count)}"`,
+      ),
+    )
+    .join("");
+  const start = offset(monday(state.date), -15 * 7);
+  const heat = range(112)
+    .map((i) => {
+      const k = offset(start, i);
+      if (k > state.date) return "<span></span>";
+      const num = counts[k];
+      return btn(
+        "date:" + k,
+        "",
+        "l" + Math.min(4, num),
+        `aria-label="${fmt(k)}, ${many(num)}" title="${fmt(k)}, ${many(num)}"`,
+      );
+    })
+    .join("");
+  return (
+    heading("Статистика") +
+    `<div class="columns"><div><div class="switcher">${[7, 30].map((n) => btn("span:" + n, n + " дней", n === span ? "active" : "", `aria-pressed="${n === span}"`)).join("")}</div>
+ <div class="panel"><h2>Записи по дням</h2><div class="metrics">${[
+   [total, "Всего"],
+   [active, "Дней с записями"],
+   [
+     (total / span).toLocaleString("ru-RU", { maximumFractionDigits: 1 }),
+     "В среднем в день",
+   ],
+ ]
+   .map(
+     ([n, label]) => `<div><strong>${n}</strong><small>${label}</small></div>`,
+   )
+   .join("")}</div>
+ <div class="chart">${bars}</div><div class="row axis">${span === 7 ? recent.map((d) => `<span style="flex:1;text-align:center">${dow[(dt(d.date).getUTCDay() + 6) % 7]}</span>`).join("") : `<span>${fmt(recent[0].date)}</span><span>${fmt(state.date)}</span>`}</div></div></div>
+ <div>${section("Активность", "<small>16 недель</small>")}<div class="panel"><div class="heat">${heat}</div>
+ <div class="between"><small>${fmt(start)} — ${fmt(state.date)}</small><div class="row" style="gap:4px"><small>0</small>${range(
+   5,
+ )
+   .map((i) => `<i class="key l${i}"></i>`)
+   .join("")}<small>4+</small></div></div></div>
+ <p style="margin-top:12px">Выберите день на графике, чтобы открыть его в календаре.</p></div></div>`
+  );
+}
+function accessView(status) {
+  const waiting = status === "WAITING";
+  state = null;
+  reset();
+  notes = [];
+  page = "home";
+  dialog.close();
+  $("nav").innerHTML = "";
+  $("#account").innerHTML = "";
+  tg?.BackButton?.hide();
+  view.innerHTML = `<div class="narrow panel stack"><div class="rose">${icon("lock", 30)}</div><h1>${waiting ? "Заявка на рассмотрении" : "Закрытый журнал"}</h1>
+ <p>${waiting ? "Заявка действует 24 часа. После подтверждения откройте приложение снова или проверьте доступ." : "Владелец увидит ваше имя, имя пользователя и ID из Telegram. Заявка действует 24 часа. Переписка с ботом не нужна."}</p>
+ <p>У каждого участника свой журнал. Подробности записей хранятся на устройстве.</p>
+ ${waiting ? btn("retry", "Проверить доступ", "primary") + btn("cancelAccess", "Отменить заявку", "soft") : btn("requestAccess", "Запросить доступ", "primary") + btn("retry", "Проверить доступ")}<div class="alert" role="alert"></div></div>`;
+}
+function identity(p) {
+  return `<bdi>${esc(p.name || "Участник")}</bdi><p>${p.username ? "@" + esc(p.username) + " · " : ""}ID ${esc(p.id)}</p>`;
+}
+function accessPanel() {
+  if (state.role !== "admin") return "";
+  const { members, pending } = state.access;
+  return `<div class="panel stack"><div class="between"><h2>Доступ</h2>${btn("listAccess", "Обновить")}</div>
+ <p>Заявки · ${pending.length}</p>
+ ${pending.map((p) => `<div class="person">${identity(p)}<div class="actions">${btn("askApprove:" + p.id, "Принять", "primary")}${btn("askReject:" + p.id, "Отклонить", "soft")}</div></div>`).join("")}
+ <p>Участники · ${members.length}</p>
+ ${members.map((p) => `<div class="person">${identity(p)}${btn("askRevoke:" + p.id, "Отозвать доступ")}</div>`).join("")}
+ <small>Заявки действуют 24 часа. У каждого участника свой журнал.</small></div>`;
+}
+async function membership(cmd, arg) {
+  if (cmd.startsWith("ask")) {
+    const p = [...state.access.pending, ...state.access.members].find(
+      (p) => p.id === arg,
+    );
+    if (!p) return;
+    const [title, label, method] = {
+      askApprove: ["Разрешить доступ?", "Принять", "approveMember"],
+      askReject: ["Отклонить заявку?", "Отклонить", "rejectMember"],
+      askRevoke: ["Отозвать доступ?", "Отозвать", "revokeMember"],
+    }[cmd];
+    modal(
+      title,
+      identity(p) +
+        `<p style="margin-top:12px">${cmd === "askRevoke" ? "Доступ к серверу закроется. Локальные заметки останутся на устройстве участника." : cmd === "askApprove" ? "Проверьте имя пользователя и ID. Участник получит собственный журнал." : "Пользователь сможет подать заявку снова."}</p>`,
+      btn(
+        method + ":" + p.id,
+        label,
+        cmd === "askApprove" ? "primary" : "danger",
+      ),
+    );
+    return;
+  }
+  busy = true;
+  dialog.close();
+  view.inert = true;
+  $("header").inert = true;
+  const trigger = $('[data-act="' + cmd + '"]');
+  const label = trigger?.textContent;
+  if (trigger) trigger.textContent = "Подождите…";
+  try {
+    const result = await api(cmd, { target: arg, confirm: true });
+    if (result.waiting || result.cancelled) {
+      accessView(result.waiting ? "WAITING" : "INVITE");
+      return;
+    }
+    if (result.history) {
+      sync(result);
+      render();
+      return;
+    }
+    state.access = result.access;
+    $("#access").innerHTML = accessPanel();
+    toast(cmd === "listAccess" ? "Список обновлён" : "Доступ обновлён");
+  } catch (e) {
+    if ($(".alert")) $(".alert").textContent = message(e);
+    else toast(message(e));
+  } finally {
+    busy = false;
+    view.inert = false;
+    $("header").inert = false;
+    if (trigger?.isConnected) trigger.textContent = label;
+  }
+}
 
-</body>
+function settings() {
+  const s = state.settings;
+  return (
+    heading("Настройки") +
+    `<div class="columns"><div class="stack"><div class="panel">
+ ${toggle("goalEnabled", "Дневная цель", "Начало дня в 00:00 по Минску", s.goalEnabled)}
+ <div id="limit" ${s.goalEnabled ? "" : "hidden"}><select aria-label="Записей в день" id="goal">${range(
+   8,
+ )
+   .map(
+     (i) =>
+       `<option value="${i + 3}" ${i + 3 === s.goal ? "selected" : ""}>${many(i + 3)}</option>`,
+   )
+   .join("")}</select></div>
+ ${toggle("paused", "Пауза", "Временно отключает добавление записей", s.paused)}
+ ${offline ? "" : toggle("haptics", "Тактильный отклик", "На поддерживаемых устройствах Telegram", s.haptics)}
+ </div>${btn("settings", "Сохранить настройки", "primary")}<div class="alert" role="alert"></div><div id="access">${accessPanel()}</div></div>
+ <div>${section("Конфиденциальность")}<div class="panel stack">
+ <p>${offline ? "Данные остаются в этом браузере." : "Сервер получает дату, идентификатор операции и настройки. Счётчики доступны за последние 365 дней."} Сообщения и напоминания отключены.</p>
+ <p>Подробности хранятся без шифрования только на этом устройстве. Их может увидеть человек с доступом к браузеру. При очистке данных они исчезнут.</p>
+ ${btn("wipe:notes", "Удалить заметки с устройства", "soft")}
+ ${btn("wipe:stats", "Очистить мою статистику", "danger")}
+ <small>DESIRE FILES · 1.0.0</small></div></div></div>`
+  );
+}
+const steps = [
+  "Название и ссылка",
+  "Формат и теги",
+  "Оценка",
+  "Впечатления",
+  "Предпросмотр",
+];
+function details(n) {
+  const data = [
+    ["Название", n.title],
+    ["Ссылка", n.link],
+    ["Формат", n.format],
+    ["Теги", n.tags],
+    ["Оценка", n.rating ? n.rating + " / 10" : ""],
+    ["Впечатления", n.comment],
+  ];
+  return `<div class="note">${
+    data
+      .filter((pair) => pair[1])
+      .map(([label, v]) => `<p>${label}</p>${esc(v)}`)
+      .join("") || "Без подробностей"
+  }</div>`;
+}
+function hasDetails() {
+  return Object.values(draft).some((v) => v && String(v).trim());
+}
+function field(name, title, placeholder, length = 200) {
+  return `<label>${title}<input autocomplete="off" spellcheck="false" ${name === "link" ? 'type="url" inputmode="url"' : ""} data-field="${name}" placeholder="${placeholder}" maxlength="${length}" value="${esc(draft[name])}"></label>`;
+}
+function form() {
+  if (state.settings.paused)
+    return `<div class="narrow">${heading("Журнал на паузе", "Можно продолжить в любой момент.")}${btn("go:settings", "Настройки", "primary")}</div>`;
+  const d = draft;
+  const last = step === 4;
+  const body = [
+    field("title", "Название", "Что запомнилось?") +
+      field("link", "Ссылка", "https://example.com", 1000),
+    `<div><span class="field">Формат</span><div class="pills">${formats.map((f, i) => btn("format:" + i, icon(symbols[i], 17) + f, "", `aria-pressed="${d.format === f}"`)).join("")}</div></div>${field("tags", "Теги", "Через запятую")}`,
+    `<div class="rating">${range(10)
+      .map((i) =>
+        btn(
+          "rate:" + (i + 1),
+          i + 1,
+          "",
+          `aria-pressed="${d.rating === i + 1}"`,
+        ),
+      )
+      .join(
+        "",
+      )}</div><div class="between"><small>Не понравилось</small><small>Очень понравилось</small></div>`,
+    `<label>Личная заметка<textarea maxlength="1000" data-field="comment" autocomplete="off" spellcheck="false" placeholder="Что хочется сохранить в памяти?">${esc(d.comment)}</textarea></label>`,
+    details(d) +
+      `<p>${fmt(editing?.date || state.date)} · ${hasDetails() ? "Подробности останутся в этом браузере без шифрования." : "Сохранится только отметка за день."} ${editing ? "Счётчик останется прежним." : offline ? "" : "На сервер уйдёт только отметка."} Сообщений в Telegram не будет.</p>`,
+  ][step];
+  return `<div class="narrow"><div class="between"><small>${editing ? "Изменение записи" : "Новая запись"} · ${step + 1} из 5</small>${btn("cancel", "Отмена")}</div><div class="track">${steps.map((_, i) => `<span class="${i <= step ? "on" : ""}"></span>`).join("")}</div>
+ ${heading(steps[step], last ? "Проверьте запись перед сохранением." : "Все поля необязательны.")}
+ <div class="panel fields">${body}<div class="alert" role="alert"></div></div>
+ <div class="actions">${step ? btn("back", "Назад", "soft") : ""}${last ? btn("submit", pending ? "Повторить сохранение" : "Сохранить", "primary") : btn("next", step === 3 ? "Посмотреть" : "Далее", "primary")}</div>
+ ${!last && step < 3 ? btn("review", "Сразу к просмотру", "text", 'style="width:100%;margin-top:8px"') : ""}
+ </div>`;
+}
+function render(scroll = true) {
+  $("#account").innerHTML = offline
+    ? btn("mode", offline.demo ? "Демо" : "На устройстве", "")
+    : btn(
+        "go:settings",
+        esc((state.name || "Я")[0].toUpperCase()),
+        "avatar",
+        'aria-label="Мои настройки"',
+      );
+  $("nav").innerHTML = Object.entries(pages)
+    .map(([k, label]) =>
+      btn(
+        "go:" + k,
+        icon(k) + label,
+        page === k ? "active" : "",
+        page === k ? 'aria-current="page"' : "",
+      ),
+    )
+    .join("");
+  view.innerHTML = { home, calendar, stats, settings, add: form }[page]();
+  if (scroll) {
+    window.scrollTo(0, 0);
+    view.focus({ preventScroll: true });
+  }
+  if (tg?.BackButton)
+    page === "home" ? tg.BackButton.hide() : tg.BackButton.show();
+}
+function reset() {
+  editing = null;
+  draft = null;
+  pending = null;
+  step = 0;
+}
+function navigate(to) {
+  if (
+    page === "add" &&
+    to !== "add" &&
+    draft &&
+    (hasDetails() || pending || editing)
+  ) {
+    modal(
+      "Закрыть запись?",
+      `<p>${pending ? "Сервер уже мог учесть отметку. Повторите сохранение для проверки. " : ""}Несохранённые подробности исчезнут.</p>`,
+      btn("leave:" + to, "Выйти без сохранения", "danger"),
+    );
+    return;
+  }
+  if (to === "add" && !draft)
+    draft = {
+      title: "",
+      link: "",
+      format: "",
+      rating: 0,
+      tags: "",
+      comment: "",
+    };
+  page = to;
+  render();
+}
+function feedback() {
+  try {
+    if (state.settings.haptics)
+      tg?.HapticFeedback?.notificationOccurred("success");
+  } catch {}
+}
+function forward(target) {
+  const value = draft.link.trim();
+  if (value) {
+    try {
+      const u = new URL(value);
+      if (
+        !/^https?:\/\//i.test(value) ||
+        !["https:", "http:"].includes(u.protocol) ||
+        u.username ||
+        u.password ||
+        /\s/.test(value)
+      )
+        throw Error();
+    } catch {
+      step = 0;
+      render();
+      $(".alert").textContent =
+        "Укажите ссылку с http:// или https:// без пробелов и пароля.";
+      $("#view input[type=url]").focus();
+      return;
+    }
+  }
+  for (const key in draft)
+    if (typeof draft[key] === "string") draft[key] = draft[key].trim();
+  step = target;
+  render();
+}
+async function submit() {
+  if (editing) {
+    if (!hasDetails()) {
+      $(".alert").textContent =
+        "Укажите хотя бы одну подробность или удалите заметку из списка.";
+      return;
+    }
+    readNotes();
+    if (!storageOk || !notes.some((n) => n.id === editing.id))
+      throw Error("STORAGE");
+    saveNotes(notes.map((n) => (n.id === editing.id ? { ...n, ...draft } : n)));
+    reset();
+    navigate("home");
+    toast("Изменения сохранены");
+    return;
+  }
+  pending ??= { requestId: crypto.randomUUID(), date: state.date };
+  if (hasDetails() && !storageOk) throw Error("STORAGE");
+  const result = await api("addRecord", pending);
+  sync(result);
+  if (hasDetails()) {
+    const note = { ...draft, id: pending.requestId, date: pending.date };
+    saveNotes([note, ...notes.filter((n) => n.id !== note.id)]);
+  }
+  reset();
+  chosen = state.date;
+  navigate("home");
+  feedback();
+  toast("Запись сохранена");
+}
+async function action(act) {
+  if (busy) return;
+  const [cmd, arg] = act.split(":");
+  if (
+    [
+      "requestAccess",
+      "cancelAccess",
+      "approveMember",
+      "rejectMember",
+      "revokeMember",
+      "listAccess",
+      "askApprove",
+      "askReject",
+      "askRevoke",
+    ].includes(cmd)
+  )
+    return membership(cmd, arg);
+  if (cmd === "dismiss") {
+    dialog.close();
+    return;
+  }
+  if (cmd === "go") {
+    navigate(arg);
+    return;
+  }
+  if (cmd === "date") {
+    chosen = arg;
+    page = "calendar";
+    render(false);
+    return;
+  }
+  if (cmd === "month") {
+    chosen = [shiftMonth(chosen, +arg), state.history[0].date].sort().pop();
+    render(false);
+    return;
+  }
+  if (cmd === "span") {
+    span = +arg;
+    render(false);
+    return;
+  }
+  if (cmd === "all") {
+    modal(
+      "Все записи",
+      '<input type="search" id="search" aria-label="Поиск по записям" autocomplete="off" placeholder="Название, тег или впечатление"><div id="found">' +
+        noteList(notes) +
+        "</div>",
+    );
+    return;
+  }
+  if (cmd === "note") {
+    const n = notes[+arg];
+    modal(
+      fmt(n.date),
+      details(n),
+      (state.settings.paused ? "" : btn("edit:" + arg, "Изменить", "primary")) +
+        btn("remove:" + arg, "Удалить с устройства", "danger"),
+    );
+    return;
+  }
+  if (cmd === "edit") {
+    dialog.close();
+    editing = notes[+arg];
+    draft = {};
+    for (const k of ["title", "link", "comment", "format", "tags", "rating"])
+      draft[k] = editing[k] || (k === "rating" ? 0 : "");
+    step = 0;
+    navigate("add");
+    return;
+  }
+  if (cmd === "remove") {
+    modal(
+      "Удалить заметку?",
+      "<p>Статистика останется без изменений.</p>",
+      btn("delete:" + arg, "Удалить", "danger"),
+    );
+    return;
+  }
+  if (cmd === "cancel") {
+    navigate("home");
+    return;
+  }
+  if (cmd === "leave") {
+    dialog.close();
+    reset();
+    navigate(arg);
+    return;
+  }
+  if (cmd === "next" || cmd === "review") {
+    forward(cmd === "review" ? 4 : step + 1);
+    return;
+  }
+  if (cmd === "back") {
+    step--;
+    render();
+    return;
+  }
+  if (cmd === "format" || cmd === "rate") {
+    const field = cmd === "rate" ? "rating" : "format",
+      value = cmd === "rate" ? +arg : formats[+arg];
+    draft[field] =
+      draft[field] === value ? (field === "rating" ? 0 : "") : value;
+    render(false);
+    $('button[data-act="' + act + '"]').focus({ preventScroll: true });
+    return;
+  }
+  if (cmd === "mode") {
+    modal(
+      offline.demo ? "Демонстрационный журнал" : "Личный журнал",
+      `<p>${offline.demo ? "Это вымышленные примеры. Для своих записей откройте отдельный пустой журнал." : "Данные остаются в текущем браузере на этом устройстве. Режим демонстрации хранится отдельно."} Переключение закроет несохранённый черновик.</p>`,
+      btn(
+        "changeMode",
+        offline.demo ? "Открыть личный журнал" : "Посмотреть демо",
+        "primary",
+      ),
+    );
+    return;
+  }
+  if (cmd === "changeMode") {
+    offline.switchMode();
+    return;
+  }
+  if (cmd === "wipe") {
+    modal(
+      arg === "notes" ? "Удалить все заметки?" : "Очистить статистику?",
+      `<p>${arg === "notes" ? "Подробности исчезнут с устройства. Счётчики останутся." : "Все ваши дневные счётчики будут удалены. Заметки на устройстве и прежние сообщения в Telegram останутся."} Отменить это действие нельзя.</p>`,
+      btn("clear:" + arg, "Подтвердить удаление", "danger"),
+    );
+    return;
+  }
+  if (!["delete", "submit", "settings", "clear", "refresh"].includes(cmd))
+    return;
+  dialog.close();
+  busy = true;
+  const trigger = $('[data-act="' + act + '"]');
+  const label = trigger?.textContent;
+  if (trigger) {
+    trigger.textContent = "Подождите…";
+  }
+  view.inert = true;
+  $("header").inert = true;
+  const alert = $(".alert");
+  if (alert) alert.textContent = "";
+  try {
+    if (cmd === "delete") {
+      saveNotes(notes.filter((_, i) => i !== +arg));
+      render(false);
+      toast("Заметка удалена");
+    }
+    if (cmd === "submit") await submit();
+    if (cmd === "settings") {
+      const result = await api("saveSettings", {
+        goal: +$("#goal").value,
+        goalEnabled: $("#goalEnabled").checked,
+        paused: $("#paused").checked,
+        haptics: $("#haptics")?.checked ?? state.settings.haptics,
+      });
+      sync(result);
+      render(false);
+      feedback();
+      toast("Настройки сохранены");
+    }
+    if (cmd === "clear") {
+      if (arg === "notes") {
+        localStorage.removeItem(noteKey());
+        readNotes();
+      } else sync(await api("clearStatistics", { confirm: true }));
+      render(false);
+      toast(arg === "notes" ? "Заметки удалены" : "Статистика очищена");
+    }
+    if (cmd === "refresh") {
+      sync(await api("getDashboard"));
+      render();
+    }
+  } catch (e) {
+    if (["INVITE", "WAITING"].includes(e.message)) return;
+    if (["STALE", "PAUSED", "DATE"].includes(e.message)) {
+      try {
+        sync(await api("getDashboard"));
+        if (e.message === "DATE") pending = null;
+        render(false);
+      } catch {}
+    }
+    if ($(".alert"))
+      $(".alert").textContent =
+        message(e) +
+        (e.message === "STORAGE" && pending
+          ? " Отметка уже могла сохраниться отдельно от подробностей."
+          : "");
+    else modal("Не удалось завершить действие", "<p>" + message(e) + "</p>");
+    if (pending && $('[data-act="submit"]'))
+      $('[data-act="submit"]').textContent = "Повторить сохранение";
+  } finally {
+    busy = false;
+    view.inert = false;
+    $("header").inert = false;
+    if (trigger?.isConnected && trigger.textContent === "Подождите…")
+      trigger.textContent = label;
+  }
+}
+document.addEventListener("input", (e) => {
+  if (e.target.id === "search") {
+    const term = e.target.value.trim().toLowerCase();
+    const found = notes.filter((n) =>
+      [n.title, n.tags, n.format, n.comment, n.link, n.date]
+        .join(" ")
+        .toLowerCase()
+        .includes(term),
+    );
+    $("#found").innerHTML = found.length
+      ? noteList(found)
+      : "<p>Совпадений нет</p>";
+  }
+  const field = e.target.dataset.field;
+  if (field && draft) draft[field] = e.target.value;
+  if (e.target.id === "goalEnabled") $("#limit").hidden = !e.target.checked;
+});
+document.addEventListener("click", (e) => {
+  const act = e.target.closest("[data-act]")?.dataset.act;
+  if (act === "retry") {
+    start();
+    return;
+  }
+  if (act) action(act).catch((e) => toast(message(e)));
+});
+async function start() {
+  view.innerHTML =
+    '<div class="skeleton" role="status">Загружаем журнал…</div>';
+  try {
+    sync(await api("getDashboard"));
+    render();
+  } catch (e) {
+    if (["INVITE", "WAITING"].includes(e.message)) return;
+    view.innerHTML = `<div class="narrow panel empty">${icon("lock", 30)}<h2>${e.message === "AUTH" ? "Личный журнал" : "Журнал недоступен"}</h2><p>${message(e)}</p>${btn("retry", "Повторить")}</div>`;
+  }
+}
+async function rollover() {
+  if (busy || !state || document.hidden || state.date === today()) return;
+  const prev = state;
+  try {
+    const next = await api("getDashboard");
+    if (busy || prev !== state) return;
+    const wasToday = chosen === state.date;
+    sync(next);
+    if (wasToday) chosen = next.date;
+    if (page !== "settings" && page !== "add") render(false);
+    if (page === "add" && step === 4 && !editing) {
+      render(false);
+      toast("Начался новый день. Проверьте дату.");
+    }
+  } catch {
+    toast("Обновите журнал для загрузки нового дня");
+  }
+}
+if (tg) {
+  tg.ready();
+  tg.expand();
+  tg.BackButton?.onClick(() => {
+    if (dialog.open) dialog.close();
+    else action(page === "add" && step ? "back" : "go:home");
+  });
+}
+setInterval(rollover, 30000);
+document.addEventListener("visibilitychange", async () => {
+  if (
+    !document.hidden &&
+    !busy &&
+    state?.role === "member" &&
+    state.date === today()
+  ) {
+    try {
+      await api("getProfile");
+    } catch {}
+  } else rollover();
+});
+start();
+</script>
+  </body>
 </html>
