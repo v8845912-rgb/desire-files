@@ -1,102 +1,319 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <title>DESIRE FILES</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<title>DESIRE FILES</title>
 
-    <style>
-        body {
-            background: #100d10;
-            color: white;
-            font-family: Arial, sans-serif;
-            padding: 24px;
-        }
+<style>
+:root {
+    --bg: #100d12;
+    --card: #201820;
+    --accent: #bd4167;
+    --muted: #9c8d99;
+}
 
-        h1 {
-            letter-spacing: 4px;
-        }
+* {
+    box-sizing: border-box;
+}
 
-        .card {
-            background: #21171e;
-            border: 1px solid #633044;
-            border-radius: 20px;
-            padding: 24px;
-        }
+body {
+    margin: 0;
+    background: var(--bg);
+    color: white;
+    font-family: Arial, sans-serif;
+    padding: 24px 20px 100px;
+}
 
-        button {
-            width: 100%;
-            padding: 16px;
-            border: none;
-            border-radius: 12px;
-            background: #8c294b;
-            color: white;
-            font-size: 16px;
-        }
-    </style>
+header {
+    margin-bottom: 30px;
+}
+
+.brand {
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--accent);
+}
+
+h1 {
+    font-size: 28px;
+    letter-spacing: 4px;
+}
+
+.card {
+    padding: 24px;
+    border-radius: 24px;
+    background: linear-gradient(145deg, #281b25, #191419);
+    border: 1px solid #49303e;
+    margin-bottom: 16px;
+}
+
+.muted {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.progress {
+    width: 170px;
+    height: 170px;
+    margin: 24px auto;
+    border-radius: 50%;
+    background: conic-gradient(
+        var(--accent) var(--progress, 0%),
+        #392833 0
+    );
+    display: grid;
+    place-items: center;
+}
+
+.progress-inner {
+    width: 148px;
+    height: 148px;
+    border-radius: 50%;
+    background: #211820;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.number {
+    font-size: 42px;
+    font-weight: bold;
+}
+
+button {
+    border: none;
+    cursor: pointer;
+    color: white;
+    font-size: 15px;
+}
+
+.primary {
+    width: 100%;
+    padding: 17px;
+    border-radius: 15px;
+    background: linear-gradient(135deg, #a12e53, #c84972);
+}
+
+nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: space-around;
+    background: #1a141c;
+    border-top: 1px solid #49303e;
+    padding: 16px 5px;
+}
+
+nav button {
+    background: transparent;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+nav span {
+    display: block;
+    font-size: 22px;
+    margin-bottom: 5px;
+}
+
+nav .active {
+    color: var(--accent);
+}
+
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
+    animation: appear .3s ease;
+}
+
+@keyframes appear {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+</style>
 </head>
 
 <body>
-    <small>PRIVATE COLLECTION</small>
+
+<header>
+    <div class="brand">PRIVATE COLLECTION</div>
     <h1>DESIRE FILES</h1>
+    <div id="welcome" class="muted">
+        Подключение...
+    </div>
+</header>
+
+<section id="home" class="page active">
 
     <div class="card">
-        <h2>Авторизация</h2>
-        <p id="status">Подключение к серверу...</p>
+        <div class="muted">ДНЕВНОЙ ПРОГРЕСС</div>
 
-        <button onclick="authorize()">
-            Проверить подключение
+        <div class="progress" id="progress">
+            <div class="progress-inner">
+                <div class="number" id="count">—</div>
+                <div class="muted" id="goal">Загрузка</div>
+            </div>
+        </div>
+
+        <p id="remaining" class="muted"></p>
+
+        <button class="primary" onclick="openPage('add')">
+            ＋ Новая запись
         </button>
     </div>
 
-    <script>
-        const API_URL = "https://script.google.com/macros/s/AKfycbygK6r2pZTzgTIn4gKnpUtJKR4ckwWpQRsFqNZ9puqzNwUQZTV1HzX8H8mzUmHoOf203Q/exec";
+    <div class="card">
+        <div class="muted">СОСТОЯНИЕ СИСТЕМЫ</div>
+        <p id="status">Подключение к серверу...</p>
+    </div>
 
-        const tg = window.Telegram?.WebApp;
+</section>
 
-        tg?.ready();
-        tg?.expand();
+<section id="add" class="page">
+    <div class="card">
+        <h2>Новая запись</h2>
+        <p class="muted">Раздел пока не подключён.</p>
+    </div>
+</section>
 
-        async function authorize() {
-            const status = document.getElementById("status");
+<section id="calendar" class="page">
+    <div class="card">
+        <h2>Календарь</h2>
+        <p class="muted">История активности пока недоступна.</p>
+    </div>
+</section>
 
-            if (!tg?.initData) {
-                status.textContent = "Откройте приложение через Telegram";
-                return;
-            }
+<section id="stats" class="page">
+    <div class="card">
+        <h2>Статистика</h2>
+        <p class="muted">Раздел в разработке.</p>
+    </div>
+</section>
 
-            status.textContent = "Проверка авторизации...";
+<section id="settings" class="page">
+    <div class="card">
+        <h2>Настройки</h2>
+        <p id="currentGoal"></p>
+        <p id="reminders"></p>
+        <p id="participation"></p>
+    </div>
+</section>
 
-            try {
-                const response = await fetch(API_URL, {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "text/plain;charset=UTF-8"
-                    },
-                    body: JSON.stringify({
-                        action: "getProfile",
-                        initData: tg.initData
-                    })
-                });
+<nav>
+    <button onclick="openPage('home')" data-page="home" class="active">
+        <span>⌂</span>Главная
+    </button>
+    <button onclick="openPage('add')" data-page="add">
+        <span>＋</span>Добавить
+    </button>
+    <button onclick="openPage('calendar')" data-page="calendar">
+        <span>▦</span>Календарь
+    </button>
+    <button onclick="openPage('stats')" data-page="stats">
+        <span>▥</span>Статистика
+    </button>
+    <button onclick="openPage('settings')" data-page="settings">
+        <span>⚙</span>Настройки
+    </button>
+</nav>
 
-                const data = await response.json();
+<script>
 
-                if (data.success) {
-                    status.textContent =
-                        "Доступ разрешён. Привет, " +
-                        data.user.name + "!";
-                } else {
-                    status.textContent = data.error;
-                }
+const API_URL = "https://script.google.com/macros/s/AKfycbygK6r2pZTzgTIn4gKnpUtJKR4ckwWpQRsFqNZ9puqzNwUQZTV1HzX8H8mzUmHoOf203Q/exec";
 
-            } catch (error) {
-                status.textContent =
-                    "Ошибка подключения: " + error.message;
-            }
-        }
+const tg = window.Telegram?.WebApp;
 
-        authorize();
-    </script>
+tg?.ready();
+tg?.expand();
+
+function openPage(id) {
+    document.querySelectorAll(".page").forEach(page => {
+        page.classList.toggle("active", page.id === id);
+    });
+
+    document.querySelectorAll("nav button").forEach(button => {
+        button.classList.toggle(
+            "active", button.dataset.page === id
+        );
+    });
+}
+
+async function api(action) {
+    if (!tg?.initData) {
+        throw new Error("Откройте приложение через Telegram");
+    }
+
+    const response = await fetch(API_URL, {
+        method: "POST",
+        headers: {
+            "Content-Type": "text/plain;charset=UTF-8"
+        },
+        body: JSON.stringify({
+            action: action,
+            initData: tg.initData
+        })
+    });
+
+    const data = await response.json();
+
+    if (!data.success) {
+        throw new Error(data.error);
+    }
+
+    return data;
+}
+
+async function loadDashboard() {
+    try {
+        const data = await api("getDashboard");
+
+        document.getElementById("welcome").textContent =
+            "Привет, " + data.name + "!";
+
+        document.getElementById("count").textContent =
+            data.count;
+
+        document.getElementById("goal").textContent =
+            "из " + data.goal + " записей";
+
+        document.getElementById("progress").style.setProperty(
+            "--progress", data.progress + "%"
+        );
+
+        document.getElementById("remaining").textContent =
+            "До выбранной цели: " +
+            Math.max(0, data.goal - data.count);
+
+        document.getElementById("status").textContent =
+            "● Сервер подключён";
+
+        document.getElementById("currentGoal").textContent =
+            "Дневная цель: " + data.goal;
+
+        document.getElementById("reminders").textContent =
+            "Напоминания: " +
+            (data.reminders ? "включены" : "выключены");
+
+        document.getElementById("participation").textContent =
+            "Участие: " +
+            (data.paused ? "приостановлено" : "активно");
+
+    } catch (error) {
+        document.getElementById("status").textContent =
+            error.message;
+    }
+}
+
+loadDashboard();
+
+</script>
 </body>
 </html>
