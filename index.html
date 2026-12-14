@@ -10,12 +10,14 @@
 :root {
     --bg: #100d12;
     --card: #201820;
-    --accent: #bd4167;
+    --accent: #c84972;
     --muted: #9c8d99;
+    --border: #49303e;
 }
 
 * {
     box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -23,41 +25,52 @@ body {
     background: var(--bg);
     color: white;
     font-family: Arial, sans-serif;
-    padding: 24px 20px 100px;
+    padding: 24px 20px 110px;
+}
+
+main {
+    max-width: 650px;
+    margin: auto;
 }
 
 header {
-    margin-bottom: 30px;
+    margin-bottom: 28px;
 }
 
 .brand {
-    font-size: 11px;
+    font-size: 10px;
     letter-spacing: 4px;
     color: var(--accent);
 }
 
 h1 {
-    font-size: 28px;
+    font-size: 30px;
     letter-spacing: 4px;
+    margin: 12px 0;
+}
+
+h2 {
+    font-size: 23px;
 }
 
 .card {
-    padding: 24px;
+    padding: 22px;
     border-radius: 24px;
     background: linear-gradient(145deg, #281b25, #191419);
-    border: 1px solid #49303e;
+    border: 1px solid var(--border);
     margin-bottom: 16px;
 }
 
 .muted {
     color: var(--muted);
     font-size: 13px;
+    line-height: 1.6;
 }
 
 .progress {
-    width: 170px;
-    height: 170px;
-    margin: 24px auto;
+    width: 180px;
+    height: 180px;
+    margin: 25px auto;
     border-radius: 50%;
     background: conic-gradient(
         var(--accent) var(--progress, 0%),
@@ -68,8 +81,8 @@ h1 {
 }
 
 .progress-inner {
-    width: 148px;
-    height: 148px;
+    width: 158px;
+    height: 158px;
     border-radius: 50%;
     background: #211820;
     display: flex;
@@ -79,7 +92,7 @@ h1 {
 }
 
 .number {
-    font-size: 42px;
+    font-size: 46px;
     font-weight: bold;
 }
 
@@ -95,6 +108,20 @@ button {
     padding: 17px;
     border-radius: 15px;
     background: linear-gradient(135deg, #a12e53, #c84972);
+    font-weight: bold;
+}
+
+.secondary {
+    width: 100%;
+    padding: 15px;
+    border-radius: 12px;
+    background: #392833;
+    margin-top: 10px;
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
 }
 
 nav {
@@ -105,8 +132,10 @@ nav {
     display: flex;
     justify-content: space-around;
     background: #1a141c;
-    border-top: 1px solid #49303e;
-    padding: 16px 5px;
+    border-top: 1px solid var(--border);
+    padding: 15px 5px;
+    padding-bottom: max(15px, env(safe-area-inset-bottom));
+    z-index: 100;
 }
 
 nav button {
@@ -117,7 +146,7 @@ nav button {
 
 nav span {
     display: block;
-    font-size: 22px;
+    font-size: 23px;
     margin-bottom: 5px;
 }
 
@@ -135,26 +164,136 @@ nav .active {
 }
 
 @keyframes appear {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+input, textarea, select {
+    width: 100%;
+    padding: 14px;
+    margin: 8px 0 16px;
+    background: #171218;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: white;
+    font-size: 16px;
+    outline: none;
+}
+
+input:focus, textarea:focus, select:focus {
+    border-color: var(--accent);
+}
+
+textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+label {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.metric {
+    padding: 18px;
+    background: #171218;
+    border-radius: 16px;
+}
+
+.metric strong {
+    display: block;
+    font-size: 30px;
+    margin-bottom: 8px;
+}
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+}
+
+.day {
+    padding: 14px 2px;
+    background: #171218;
+    border-radius: 8px;
+    text-align: center;
+    font-size: 12px;
+}
+
+.day.active-day {
+    background: #81334f;
+}
+
+.switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 0;
+    border-bottom: 1px solid #392833;
+}
+
+.switch-row input {
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    accent-color: var(--accent);
+}
+
+.chart {
+    height: 150px;
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    margin-top: 20px;
+}
+
+.bar {
+    flex: 1;
+    background: linear-gradient(#d2537b, #63233e);
+    border-radius: 5px 5px 0 0;
+}
+
+.timer {
+    font-size: 32px;
+    font-weight: bold;
+    letter-spacing: 3px;
+    margin: 15px 0;
+}
+
+[hidden] {
+    display: none !important;
 }
 </style>
 </head>
 
 <body>
 
+<main>
+
 <header>
     <div class="brand">PRIVATE COLLECTION</div>
     <h1>DESIRE FILES</h1>
-    <div id="welcome" class="muted">
-        Подключение...
-    </div>
+    <div id="welcome" class="muted">Подключение...</div>
 </header>
 
 <section id="home" class="page active">
 
     <div class="card">
-        <div class="muted">ДНЕВНОЙ ПРОГРЕСС</div>
+        <div class="brand">DAILY PROGRESS</div>
+        <h2>Дневной прогресс</h2>
 
         <div class="progress" id="progress">
             <div class="progress-inner">
@@ -171,58 +310,218 @@ nav .active {
     </div>
 
     <div class="card">
-        <div class="muted">СОСТОЯНИЕ СИСТЕМЫ</div>
+        <div class="brand">DAILY TIMER</div>
+        <h3>До нового дня</h3>
+        <div class="timer" id="timer">00:00:00</div>
+        <div class="muted">По минскому времени</div>
+    </div>
+
+    <div class="card">
+        <div class="brand">SYSTEM STATUS</div>
         <p id="status">Подключение к серверу...</p>
     </div>
 
 </section>
 
 <section id="add" class="page">
+
     <div class="card">
+        <div class="brand">NEW RECORD</div>
         <h2>Новая запись</h2>
-        <p class="muted">Раздел пока не подключён.</p>
+
+        <label for="recordTitle">Название</label>
+        <input id="recordTitle" maxlength="200"
+               placeholder="Название записи">
+
+        <label for="recordLink">Ссылка</label>
+        <input id="recordLink" type="url" maxlength="1000"
+               placeholder="https://...">
+
+        <label for="recordRating">Оценка</label>
+        <select id="recordRating">
+            <option value="1">1 / 10</option>
+            <option value="2">2 / 10</option>
+            <option value="3">3 / 10</option>
+            <option value="4">4 / 10</option>
+            <option value="5">5 / 10</option>
+            <option value="6">6 / 10</option>
+            <option value="7">7 / 10</option>
+            <option value="8">8 / 10</option>
+            <option value="9">9 / 10</option>
+            <option value="10">10 / 10</option>
+        </select>
+
+        <label for="recordComment">Комментарий</label>
+        <textarea id="recordComment" maxlength="1000"
+                  placeholder="Личные впечатления"></textarea>
+
+        <p class="muted">
+            Отправка добровольная. Запись увидят
+            участники общей группы Telegram.
+        </p>
+
+        <button class="primary" onclick="previewRecord()">
+            Предварительный просмотр
+        </button>
+
+        <p id="recordStatus" class="muted"></p>
     </div>
+
+    <div class="card" id="previewCard" hidden>
+        <h2>Предварительный просмотр</h2>
+
+        <p id="previewText"
+           style="white-space:pre-wrap;overflow-wrap:anywhere">
+        </p>
+
+        <button class="primary" id="sendButton"
+                onclick="submitRecord()">
+            Подтвердить отправку
+        </button>
+
+        <button class="secondary" onclick="cancelPreview()">
+            Отменить
+        </button>
+    </div>
+
 </section>
 
 <section id="calendar" class="page">
+
     <div class="card">
+        <div class="brand">ACTIVITY HISTORY</div>
         <h2>Календарь</h2>
-        <p class="muted">История активности пока недоступна.</p>
+
+        <p class="muted">Последние 30 дней</p>
+
+        <div class="calendar-grid" id="calendarGrid"></div>
+
+        <p id="calendarInfo" class="muted"></p>
     </div>
+
 </section>
 
 <section id="stats" class="page">
+
     <div class="card">
+        <div class="brand">PERSONAL ANALYTICS</div>
         <h2>Статистика</h2>
-        <p class="muted">Раздел в разработке.</p>
+
+        <div class="grid">
+
+            <div class="metric">
+                <strong id="statTotal">—</strong>
+                <span class="muted">За 30 дней</span>
+            </div>
+
+            <div class="metric">
+                <strong id="statWeek">—</strong>
+                <span class="muted">За 7 дней</span>
+            </div>
+
+            <div class="metric">
+                <strong id="statDays">—</strong>
+                <span class="muted">Активных дней</span>
+            </div>
+
+            <div class="metric">
+                <strong id="statAverage">—</strong>
+                <span class="muted">Среднее за день</span>
+            </div>
+
+        </div>
     </div>
+
+    <div class="card">
+        <h3>Активность за 30 дней</h3>
+        <div class="chart" id="activityChart"></div>
+        <p id="statsStatus" class="muted"></p>
+    </div>
+
 </section>
 
 <section id="settings" class="page">
+
     <div class="card">
+        <div class="brand">PERSONAL SETTINGS</div>
         <h2>Настройки</h2>
-        <p id="currentGoal"></p>
-        <p id="reminders"></p>
-        <p id="participation"></p>
+
+        <label for="goalSelect">Личная дневная цель</label>
+
+        <select id="goalSelect">
+            <option value="3">3 записи</option>
+            <option value="4">4 записи</option>
+            <option value="5">5 записей</option>
+            <option value="6">6 записей</option>
+            <option value="7">7 записей</option>
+            <option value="8">8 записей</option>
+            <option value="9">9 записей</option>
+            <option value="10">10 записей</option>
+        </select>
+
+        <label class="switch-row">
+            <span>Уведомления</span>
+            <input type="checkbox" id="reminderSwitch">
+        </label>
+
+        <label class="switch-row">
+            <span>Приостановить участие</span>
+            <input type="checkbox" id="pauseSwitch">
+        </label>
+
+        <br>
+
+        <button class="primary" id="settingsButton"
+                onclick="saveSettings()" disabled>
+            Сохранить настройки
+        </button>
+
+        <p class="muted" id="settingsStatus"></p>
     </div>
+
+    <div class="card">
+        <h3>Конфиденциальность</h3>
+
+        <p class="muted">
+            Сервер хранит настройки и счётчики активности.
+            Отправленные записи остаются в группе Telegram.
+            Группа не имеет сквозного шифрования.
+        </p>
+    </div>
+
+    <div class="card">
+        <div class="brand">ABOUT APPLICATION</div>
+        <h3>DESIRE FILES</h3>
+        <p class="muted">Версия 0.2.0</p>
+    </div>
+
 </section>
 
+</main>
+
 <nav>
-    <button onclick="openPage('home')" data-page="home" class="active">
+
+    <button onclick="openPage('home')"
+            data-page="home" class="active">
         <span>⌂</span>Главная
     </button>
+
     <button onclick="openPage('add')" data-page="add">
         <span>＋</span>Добавить
     </button>
+
     <button onclick="openPage('calendar')" data-page="calendar">
         <span>▦</span>Календарь
     </button>
+
     <button onclick="openPage('stats')" data-page="stats">
         <span>▥</span>Статистика
     </button>
+
     <button onclick="openPage('settings')" data-page="settings">
         <span>⚙</span>Настройки
     </button>
+
 </nav>
 
 <script>
@@ -233,20 +532,16 @@ const tg = window.Telegram?.WebApp;
 
 tg?.ready();
 tg?.expand();
+tg?.setHeaderColor("#100d12");
+tg?.setBackgroundColor("#100d12");
 
-function openPage(id) {
-    document.querySelectorAll(".page").forEach(page => {
-        page.classList.toggle("active", page.id === id);
-    });
+const $ = id => document.getElementById(id);
 
-    document.querySelectorAll("nav button").forEach(button => {
-        button.classList.toggle(
-            "active", button.dataset.page === id
-        );
-    });
-}
+let pendingRecord = null;
+let sending = false;
 
-async function api(action) {
+async function api(action, payload = {}) {
+
     if (!tg?.initData) {
         throw new Error("Откройте приложение через Telegram");
     }
@@ -257,63 +552,309 @@ async function api(action) {
             "Content-Type": "text/plain;charset=UTF-8"
         },
         body: JSON.stringify({
+            ...payload,
             action: action,
             initData: tg.initData
         })
     });
 
+    if (!response.ok) {
+        throw new Error("Ошибка подключения к серверу");
+    }
+
     const data = await response.json();
 
     if (!data.success) {
-        throw new Error(data.error);
+        throw new Error(data.error || "Ошибка сервера");
     }
 
     return data;
 }
 
+function openPage(id) {
+
+    document.querySelectorAll(".page").forEach(page => {
+        page.classList.toggle("active", page.id === id);
+    });
+
+    document.querySelectorAll("nav button").forEach(button => {
+        button.classList.toggle(
+            "active", button.dataset.page === id
+        );
+    });
+
+    window.scrollTo(0, 0);
+
+    if (id === "home" || id === "settings") {
+        loadDashboard();
+    }
+
+    if (id === "calendar" || id === "stats") {
+        loadStatistics();
+    }
+}
+
 async function loadDashboard() {
+
+    $("settingsButton").disabled = true;
+
     try {
         const data = await api("getDashboard");
 
-        document.getElementById("welcome").textContent =
+        $("welcome").textContent =
             "Привет, " + data.name + "!";
 
-        document.getElementById("count").textContent =
-            data.count;
+        $("count").textContent = data.count;
 
-        document.getElementById("goal").textContent =
+        $("goal").textContent =
             "из " + data.goal + " записей";
 
-        document.getElementById("progress").style.setProperty(
+        $("progress").style.setProperty(
             "--progress", data.progress + "%"
         );
 
-        document.getElementById("remaining").textContent =
-            "До выбранной цели: " +
-            Math.max(0, data.goal - data.count);
+        $("remaining").textContent = data.paused
+            ? "Участие приостановлено"
+            : "До выбранной цели: " +
+              Math.max(0, data.goal - data.count);
 
-        document.getElementById("status").textContent =
-            "● Сервер подключён";
+        $("status").textContent = "● Сервер подключён";
+        $("status").style.color = "#72d69a";
 
-        document.getElementById("currentGoal").textContent =
-            "Дневная цель: " + data.goal;
+        $("goalSelect").value = data.goal;
+        $("reminderSwitch").checked = data.reminders;
+        $("pauseSwitch").checked = data.paused;
 
-        document.getElementById("reminders").textContent =
-            "Напоминания: " +
-            (data.reminders ? "включены" : "выключены");
-
-        document.getElementById("participation").textContent =
-            "Участие: " +
-            (data.paused ? "приостановлено" : "активно");
+        $("settingsButton").disabled = false;
 
     } catch (error) {
-        document.getElementById("status").textContent =
-            error.message;
+        $("status").textContent = error.message;
+        $("status").style.color = "#ff7585";
+        $("settingsStatus").textContent = error.message;
     }
 }
+
+function previewRecord() {
+
+    if (sending) return;
+
+    cancelPreview();
+
+    const title = $("recordTitle").value.trim();
+    const link = $("recordLink").value.trim();
+    const rating = Number($("recordRating").value);
+    const comment = $("recordComment").value.trim();
+
+    if (!title || !link) {
+        $("recordStatus").textContent =
+            "Заполните название и ссылку";
+        return;
+    }
+
+    try {
+        const url = new URL(link);
+
+        if (!["http:", "https:"].includes(url.protocol)) {
+            throw new Error();
+        }
+
+    } catch {
+        $("recordStatus").textContent =
+            "Введите корректную ссылку";
+        return;
+    }
+
+    pendingRecord = {
+        title,
+        link,
+        rating,
+        comment
+    };
+
+    $("previewText").textContent =
+        "Название: " + title +
+        "\n\nСсылка: " + link +
+        "\n\nОценка: " + rating + "/10" +
+        "\n\nКомментарий: " + comment;
+
+    $("previewCard").hidden = false;
+    $("recordStatus").textContent = "";
+
+    $("previewCard").scrollIntoView({
+        behavior: "smooth"
+    });
+}
+
+function cancelPreview() {
+
+    if (sending) return;
+
+    pendingRecord = null;
+    $("previewCard").hidden = true;
+}
+
+async function submitRecord() {
+
+    if (!pendingRecord || sending) return;
+
+    sending = true;
+    $("sendButton").disabled = true;
+    $("recordStatus").textContent = "Отправка...";
+
+    try {
+        await api("addRecord", pendingRecord);
+
+        $("recordTitle").value = "";
+        $("recordLink").value = "";
+        $("recordComment").value = "";
+        $("recordRating").value = "1";
+
+        pendingRecord = null;
+        $("previewCard").hidden = true;
+
+        $("recordStatus").textContent =
+            "Запись успешно отправлена";
+
+        tg?.HapticFeedback?.notificationOccurred("success");
+
+        await loadDashboard();
+
+    } catch (error) {
+
+        $("recordStatus").textContent = error.message;
+
+    } finally {
+
+        sending = false;
+        $("sendButton").disabled = false;
+    }
+}
+
+async function saveSettings() {
+
+    $("settingsButton").disabled = true;
+
+    try {
+        await api("saveSettings", {
+            goal: Number($("goalSelect").value),
+            reminders: $("reminderSwitch").checked,
+            paused: $("pauseSwitch").checked
+        });
+
+        await loadDashboard();
+
+        $("settingsStatus").textContent =
+            "Настройки сохранены";
+
+    } catch (error) {
+
+        $("settingsStatus").textContent = error.message;
+        $("settingsButton").disabled = false;
+    }
+}
+
+async function loadStatistics() {
+
+    try {
+        const data = await api("getStatistics");
+
+        $("statTotal").textContent = data.total;
+        $("statWeek").textContent = data.week;
+        $("statDays").textContent = data.activeDays;
+        $("statAverage").textContent = data.average;
+
+        const calendar = $("calendarGrid");
+        const chart = $("activityChart");
+
+        calendar.replaceChildren();
+        chart.replaceChildren();
+
+        const max = Math.max(
+            1, ...data.history.map(day => day.count)
+        );
+
+        data.history.forEach(day => {
+
+            const cell = document.createElement("button");
+
+            cell.className = "day" +
+                (day.count > 0 ? " active-day" : "");
+
+            cell.textContent = day.date.slice(8);
+
+            cell.onclick = () => {
+                $("calendarInfo").textContent =
+                    day.date + ": " + day.count + " записей";
+            };
+
+            calendar.appendChild(cell);
+
+            const bar = document.createElement("div");
+
+            bar.className = "bar";
+
+            bar.style.height =
+                (day.count / max * 100) + "%";
+
+            bar.title = day.date + ": " + day.count;
+
+            chart.appendChild(bar);
+        });
+
+        $("statsStatus").textContent = "";
+        $("calendarInfo").textContent = "";
+
+    } catch (error) {
+
+        $("statsStatus").textContent = error.message;
+        $("calendarInfo").textContent = error.message;
+    }
+}
+
+function updateTimer() {
+
+    const now = new Date();
+
+    const parts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Europe/Minsk",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hourCycle: "h23"
+    }).formatToParts(now);
+
+    const getPart = type =>
+        Number(parts.find(p => p.type === type).value);
+
+    const seconds =
+        getPart("hour") * 3600 +
+        getPart("minute") * 60 +
+        getPart("second");
+
+    const remaining = 86400 - seconds;
+
+    const h = Math.floor(remaining / 3600);
+    const m = Math.floor((remaining % 3600) / 60);
+    const s = remaining % 60;
+
+    $("timer").textContent = [h, m, s]
+        .map(n => String(n).padStart(2, "0"))
+        .join(":");
+}
+
+$("pauseSwitch").addEventListener("change", () => {
+
+    if ($("pauseSwitch").checked) {
+        $("reminderSwitch").checked = false;
+    }
+});
+
+updateTimer();
+setInterval(updateTimer, 1000);
 
 loadDashboard();
 
 </script>
+
 </body>
 </html>
