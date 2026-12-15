@@ -2963,8 +2963,6 @@ async function submit() {
   );
 }
 
-const provider = "https://www.eporner.com";
-const videoID = /^[a-zA-Z0-9]{11}$/;
 const genreGroups = [
   [
     "По настроению",
@@ -3065,52 +3063,9 @@ function desktopPlayer() {
       matchMedia("(pointer:fine)").matches)
   );
 }
-function browserOnly() {
-  try {
-    return (
-      desktopPlayer() &&
-      localStorage.getItem("desire.browser." + state.id) === "1"
-    );
-  } catch {
-    return false;
-  }
-}
-function setBrowserOnly(value) {
-  try {
-    localStorage.setItem("desire.browser." + state.id, value ? "1" : "0");
-  } catch {
-    return toast("Настройку не удалось сохранить");
-  }
-  playVideo(currentMovie);
-}
-async function copyMovieUrl() {
-  const x = currentMovie;
-  if (!x) return;
-  try {
-    await navigator.clipboard.writeText(x.url);
-    if (currentMovie === x && $("#copyMovie"))
-      $("#copyMovie").textContent = "Ссылка скопирована";
-  } catch {
-    if (currentMovie === x && $("#playerError")) {
-      $("#playerError").innerHTML =
-        '<input aria-label="Ссылка для копирования" readonly value="' +
-        esc(x.url) +
-        '">';
-      $("#playerError input").select();
-    }
-  }
-}
-document.addEventListener("click", (e) => {
-  const a = e.target.closest("#externalMovie");
-  if (!a || !currentMovie || !tg?.openLink) return;
-  try {
-    tg.openLink(currentMovie.url, { try_instant_view: false });
-    e.preventDefault();
-  } catch {}
-});
+
 const redID = /^rt_\d{3,12}$/;
 const cat = {
-  source: "red",
   pages: 1,
   allowed: false,
   term: "",
@@ -3126,34 +3081,15 @@ let currentMovie, request;
 function movieId(url) {
   const rt = /^https:\/\/www\.redtube\.com\/(\d{3,12})\/?$/.exec(url);
   if (rt) return "rt_" + rt[1];
-  return /^https:\/\/www\.eporner\.com\/(?:video-|hd-porn\/)([a-zA-Z0-9]{11})\//.exec(
-    url,
-  )?.[1];
 }
-function movie(x) {
-  if (
-    typeof x?.id !== "string" ||
-    !videoID.test(x.id) ||
-    movieId(x.url) !== x.id ||
-    x.embed !== provider + "/embed/" + x.id + "/"
-  )
-    return null;
-  const thumb = x.default_thumb?.src;
-  return {
-    id: x.id,
-    title: String(x.title || "Видео").slice(0, 160),
-    url: x.url,
-    seconds: Number(x.length_sec) || 0,
-    image: /^https:\/\/[a-z0-9.-]+\.eporner\.com\//i.test(thumb) ? thumb : "",
-  };
-}
+
 function favKey() {
   return "desire.videos." + state.id;
 }
 function favorites() {
   try {
     return JSON.parse(localStorage.getItem(favKey()) || "[]").filter(
-      (id) => videoID.test(id) || redID.test(id),
+      (id) => /^[a-zA-Z0-9]{11}$/.test(id) || redID.test(id),
     );
   } catch {
     return [];
@@ -3169,22 +3105,59 @@ function clockLabel(t) {
     pad(n % 60)
   );
 }
-async function providerData(path, signal, ttl) {
-  const cached = cat.cache.get(path);
-  if (cached?.until > Date.now()) return cached.value;
-  const response = await fetch(provider + "/api/v2/video/" + path, {
-    credentials: "omit",
-    referrerPolicy: "no-referrer",
-    redirect: "error",
-    signal,
-  });
-  if (!response.ok) throw Error("NETWORK");
-  const value = await response.json();
-  if (cat.cache.size >= 30) cat.cache.delete(cat.cache.keys().next().value);
-  cat.cache.set(path, { value, until: Date.now() + ttl });
-  return value;
+let ahead;
+function catalogPage(query, page, order) {
+  const key = JSON.stringify([state.id, query, page, order]);
+  const last = cat.cache.get(key);
+  if (last?.expires > Date.now()) return last.promise;
+  const promise = api("redCatalog", { query, page, order, adult: true }).catch(
+    (e) => {
+      if (cat.cache.get(key)?.promise === promise) cat.cache.delete(key);
+      throw e;
+    },
+  );
+  if (cat.cache.size >= 12) cat.cache.delete(cat.cache.keys().next().value);
+  cat.cache.set(key, { promise, expires: Date.now() + 720000 });
+  return promise;
 }
+function warmNext() {
+  ahead?.disconnect();
+  if (
+    cat.fav ||
+    cat.next >= cat.pages ||
+    !window.IntersectionObserver ||
+    !cat.allowed
+  )
+    return;
+  const target = $("#nextMovies"),
+    pageNumber = cat.next + 1,
+    order = cat.order,
+    query = catalogQuery();
+  ahead = new IntersectionObserver(
+    ([entry], observer) => {
+      if (
+        !entry.isIntersecting ||
+        !target.isConnected ||
+        observer !== ahead ||
+        document.hidden ||
+        !state
+      )
+        return;
+      observer.disconnect();
+      catalogPage(query, pageNumber, order).catch(() => {});
+    },
+    { rootMargin: "800px" },
+  );
+  ahead.observe(target);
+}
+function catalogQuery() {
+  return [cat.genre === "all" ? "" : cat.genre, cat.term]
+    .filter(Boolean)
+    .join(" ");
+}
+
 function stopList() {
+  ahead?.disconnect();
   request?.abort();
   request = null;
 }
@@ -3331,31 +3304,22 @@ function showRed(x) {
 }
 function catalog() {
   if (!cat.allowed)
-    return `<div class="narrow intro panel">${icon("film", 34)}<small>DESIRE FILES  /  2.4</small><h1>Каталог 18+</h1>
-    <p>RedTube и EPORNER получают запросы при поиске и видят IP при загрузке превью или плеера. В нашу ленту попадёт только то, что ты добавишь сам.</p>
+    return `<div class="narrow intro panel">${icon("film", 34)}<small>DESIRE FILES  /  2.5</small><h1>Каталог 18+</h1>
+    <p>RedTube получает запросы при поиске и видит IP при загрузке превью или плеера. В нашу ленту попадёт только то, что ты добавишь сам.</p>
     ${btn("allowVideos", "Мне есть 18 · Открыть каталог", "primary")}${btn("go:home", "Перейти в нашу ленту", "soft")}</div>`;
   const f = cat.fav;
   return `<div class="library">
     <div class="between"><h1>${f ? "Избранное" : "Каталог"}</h1>${btn("shelf", f ? "Все видео" : icon("mark", 17) + " Избранное", "soft")}</div>
-    <div class="sources">${["red", "ep"].map((k) => btn("source:" + k, k === "red" ? "RedTube" : "EPORNER", k === cat.source ? "primary" : "soft", disabled(k === cat.source))).join("")}</div>
+
     ${
       f
         ? "<p>Сохранено только на этом устройстве</p>"
         : `<form id="lookup"><input type="search" maxlength="80" aria-label="Поиск видео" placeholder="Найти видео" value="${esc(cat.term)}"><button class="primary" aria-label="Найти">${icon("search")}</button></form>
-    <div class="filterBar">${btn("categories", esc(genres.find((g) => g[0] === cat.genre)[1]) + " ▾", "soft", 'aria-haspopup="dialog"')}<select id="sortVideos" aria-label="Сортировка">${(cat.source ===
-    "red"
-      ? [
-          ["mostviewed", "Популярные"],
-          ["newest", "Новые"],
-        ]
-      : [
-          ["top-weekly", "Топ недели"],
-          ["top-monthly", "Топ месяца"],
-          ["most-popular", "За всё время"],
-          ["latest", "Новые"],
-          ["top-rated", "По рейтингу"],
-        ]
-    )
+    <div class="filterBar">${btn("categories", esc(genres.find((g) => g[0] === cat.genre)[1]) + " ▾", "soft", 'aria-haspopup="dialog"')}<select id="sortVideos" aria-label="Сортировка">${[
+      ["mostviewed", "Популярные"],
+      ["newest", "Новые"],
+    ]
+
       .map(
         ([key, l]) =>
           `<option value="${key}" ${key === cat.order ? "selected" : ""}>${l}</option>`,
@@ -3407,6 +3371,7 @@ function startList() {
       : cat.fav
         ? "В избранном пока пусто"
         : "Ничего не найдено. Измени запрос или категорию.") + pager();
+  warmNext();
 }
 function redMovie(x) {
   return x && redID.test(x.id) && movieId(x.url) === x.id
@@ -3429,57 +3394,22 @@ async function loadMovies() {
   el.textContent = "Загружаем страницу " + cat.next + "…";
   try {
     let rows, pages;
-    const red = cat.source === "red";
-    const query = [cat.genre === "all" ? "" : cat.genre, cat.term]
-      .filter(Boolean)
-      .join(" ");
     if (cat.fav) {
-      const ids = favorites().filter((id) => redID.test(id) === red);
-      const size = red ? 20 : 6;
-      pages = Math.ceil(ids.length / size);
-      const part = ids.slice((cat.next - 1) * size, cat.next * size);
-      rows = red
-        ? part.map((id) =>
-            JSON.parse(localStorage.getItem(favKey() + id) || "null"),
-          )
-        : await Promise.all(
-            part.map((id) =>
-              providerData(
-                "id/?id=" + id + "&thumbs=default",
-                ctrl.signal,
-                60000,
-              ),
-            ),
-          );
-    } else if (red) {
-      const result = await api("redCatalog", {
-        query,
-        page: cat.next,
-        order: cat.order,
-        adult: true,
-      });
+      const ids = favorites().filter((id) => redID.test(id));
+      pages = Math.ceil(ids.length / 20);
+      rows = ids
+        .slice((cat.next - 1) * 20, cat.next * 20)
+        .map((id) => JSON.parse(localStorage.getItem(favKey() + id) || "null"));
+    } else {
+      const result = await catalogPage(catalogQuery(), cat.next, cat.order);
       rows = result.videos;
       pages = result.pages;
-    } else {
-      const result = await providerData(
-        "search/?" +
-          new URLSearchParams({
-            query: query || "all",
-            per_page: 16,
-            page: cat.next,
-            order: cat.order,
-            thumbs: "default",
-          }),
-        ctrl.signal,
-        300000,
-      );
-      rows = result.videos;
-      pages = result.total_pages;
     }
+
     if (ctrl !== request || !el.isConnected) return;
     const seen = new Set();
     cat.rows = rows
-      .map(red ? redMovie : movie)
+      .map(redMovie)
       .filter((x) => x && !seen.has(x.id) && seen.add(x.id));
     cat.pages = Math.max(1, Number(pages) || 1);
     cat.loadedAt = Date.now();
@@ -3488,7 +3418,7 @@ async function loadMovies() {
   } catch {
     if (ctrl === request && el.isConnected)
       el.innerHTML =
-        "<p>Не удалось загрузить страницу. Попробуй ещё раз или смени источник.</p>" +
+        "<p>Не удалось загрузить страницу. Попробуй ещё раз.</p>" +
         btn("nextVideos", "Повторить", "soft") +
         (cat.next > 1 ? btn("number:" + (cat.next - 1), "Назад", "soft") : "");
   } finally {
@@ -3529,12 +3459,7 @@ function starLabel(id) {
   return favorites().includes(id) ? "Убрать из избранного" : "В избранное";
 }
 function playVideo(x, alt = false) {
-  if (
-    !x ||
-    !(videoID.test(x.id) || redID.test(x.id)) ||
-    movieId(x.url) !== x.id
-  )
-    return;
+  if (!x || !redID.test(x.id) || movieId(x.url) !== x.id) return;
   currentMovie = x;
   if (!cat.allowed)
     return modal(
@@ -3544,27 +3469,8 @@ function playVideo(x, alt = false) {
     );
 
   if (redID.test(x.id)) return showRed(x);
-  const external = browserOnly(),
-    desktop = desktopPlayer();
-  const added = notes.some((n) => movieId(n.link) === x.id);
-  modal(
-    "Просмотр",
-    `<div class="stack cinema">
-    ${external ? "" : `<iframe id="player" title="Видеоплеер EPORNER" src="${provider}/embed/${x.id}/" allowfullscreen referrerpolicy="${alt ? "origin" : "no-referrer"}" allow="fullscreen; autoplay ${alt ? "'src'" : "'none'"}"></iframe>`}
-    <strong>${esc(x.title)}</strong>
-    <a id="${desktop ? "externalMovie" : "sourceMovie"}" class="openLink" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${desktop ? "Смотреть в браузере · EPORNER ↗" : "Открыть на EPORNER ↗"}</a>
-    ${desktop ? `<div class="pcChoices">${btn("copyMovie", "Копировать ссылку", "soft", "id=copyMovie")}${btn("browserMode", external ? "Вернуть плеер" : "Без плеера на ПК", "soft")}</div>${external ? "<p>Плеер отключён на этом устройстве. Проверка возраста проходит на сайте.</p>" : ""}` : ""}
-    ${added ? btn("goFeed", "Уже в нашей ленте →", "soft") : btn("publishVideo", "Добавить в общую ленту", "primary")}
-    ${btn("star:" + x.id, starLabel(x.id), "soft", 'id="playerStar"')}
-    ${
-      external
-        ? ""
-        : `<details><summary>Видео не запускается?</summary><p>Попробуй другой режим. В режиме для ПК сайт получит домен приложения и разрешение на автозапуск. Проверку возраста можно пройти на самом сайте. Telegram может не видеть её результат.</p>
-    ${btn(alt ? "normalPlayer" : "pcPlayer", alt ? "Обычный режим" : "Режим для ПК", "soft")}</details>`
-    }
-    <p id="playerError" role="status"></p></div>`,
-  );
 }
+
 async function publishMovie() {
   const x = currentMovie;
   if (!x || !cat.allowed || notes.some((n) => movieId(n.link) === x.id)) return;
@@ -3620,8 +3526,7 @@ async function videoAction(cmd, arg) {
     cat.allowed = true;
     playVideo(currentMovie);
   }
-  if (cmd === "pcPlayer" || cmd === "normalPlayer")
-    playVideo(currentMovie, cmd === "pcPlayer");
+
   if (cmd === "watch") playVideo(cat.rows.find((x) => x.id === arg));
   if (cmd === "watchNote") {
     const n = notes.find((x) => x.id === arg);
@@ -3634,8 +3539,7 @@ async function videoAction(cmd, arg) {
     navigate("home");
   }
   if (cmd === "categories") return chooseCategory();
-  if (cmd === "copyMovie") return copyMovieUrl();
-  if (cmd === "browserMode") return setBrowserOnly(!browserOnly());
+
   if (cmd === "genre") {
     if (!genres.some((g) => g[0] === arg)) return;
     dialog.close();
@@ -3655,15 +3559,9 @@ async function videoAction(cmd, arg) {
     +arg <= cat.pages
   )
     restartList(+arg);
-  if (cmd === "source" && ["ep", "red"].includes(arg)) {
-    cat.source = arg;
-    cat.back = 1;
-    cat.order = arg === "red" ? "mostviewed" : "top-weekly";
-    cat.genre = arg === "red" && !cat.term ? "russian amateur" : "all";
-    restartList();
-  }
+
   if (cmd === "nextVideos") await loadMovies();
-  if (cmd === "star" && (videoID.test(arg) || redID.test(arg))) {
+  if (cmd === "star" && redID.test(arg)) {
     const ids = favorites(),
       was = ids.includes(arg);
     try {
@@ -3705,18 +3603,16 @@ async function action(act) {
     [
       "allowVideos",
       "allowPlayer",
-      "pcPlayer",
-      "normalPlayer",
+
       "watch",
       "watchNote",
       "publishVideo",
       "goFeed",
       "categories",
-      "copyMovie",
-      "browserMode",
+
       "genre",
       "shelf",
-      "source",
+
       "number",
       "nextVideos",
       "star",
