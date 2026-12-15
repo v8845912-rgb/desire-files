@@ -2014,34 +2014,6 @@ dialog .compactRed #player {
     transition: none;
   }
 }
-
-.trialLaunch {
-  width: 100%;
-  margin-bottom: 16px;
-}
-.trialTabs {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 5px;
-}
-.trialTabs button {
-  padding: 0 3px;
-  font-size: 13px;
-  min-height: 38px;
-}
-.trialTabs .primary:disabled {
-  opacity: 1;
-}
-.trialBody {
-  gap: 10px;
-  grid-template-columns: minmax(0, 1fr);
-}
-.trialBody p {
-  font-size: 14px;
-}
-.trialBody #player {
-  max-height: 62dvh;
-}
 </style>
     
   </head>
@@ -2875,9 +2847,6 @@ function settings() {
   const s = state.settings;
   return (
     heading("Настройки") +
-    (canTrial()
-      ? btn("xhTrial", "Тест xHamster · 18+", "soft trialLaunch")
-      : "") +
     `<div class="columns"><div class="stack"><div class="panel">
  <label class="field">Дневная цель<input id="goal" type="number" min="3" step="1" inputmode="numeric" value="${s.goal}"></label><p>Минимальное значение — 3. По умолчанию — 5. Новый день начинается в 00:00 по Минску.</p>
  ${toggle("paused", "Пауза", "Временно отключает добавление записей", s.paused)}
@@ -3740,77 +3709,9 @@ async function videoAction(cmd, arg) {
   }
 }
 
-function canTrial() {
-  return !offline && state?.role === "admin";
-}
-function xhTrial(index) {
-  if (!canTrial()) return;
-  const ids = ["xhE2Ml3", "8339690", "xhny3N0"];
-  if (index === undefined)
-    return modal(
-      "Тест xHamster · 18+",
-      '<div class="stack"><p>Только для владельца. При запуске xHamster увидит IP и домен приложения. В ленту ничего не добавится.</p><p>Видео может запуститься со звуком. Для сравнения открой один и тот же ролик на ПК и телефоне.</p>' +
-        btn(
-          "xhPlay:0",
-          cat.allowed ? "Запустить плеер" : "Мне есть 18 · Открыть плеер",
-          "primary",
-        ) +
-        "</div>",
-    );
-  if (!Number.isInteger(index) || !ids[index]) return;
-  if (!cat.allowed) acceptAge();
-  if (dialog.querySelector(".xhScreen"))
-    dialog.dispatchEvent(new Event("xhReplace"));
-  const controls = ids
-    .map((_, n) =>
-      btn(
-        "xhPlay:" + n,
-        "Ролик " + (n + 1),
-        n === index ? "primary" : "soft",
-        disabled(n === index),
-      ),
-    )
-    .join("");
-  modal(
-    "Тест xHamster · 2",
-    '<div class="stack trialBody"><div class="trialTabs">' +
-      controls +
-      '</div><div class="xhScreen" style="position:relative;overflow:hidden;aspect-ratio:16/9;border-radius:12px;background:black"><iframe id="player" style="position:absolute;inset:0;transform-origin:top left" title="Тест xHamster" allow="fullscreen; autoplay \'src\'; encrypted-media \'src\'; picture-in-picture \'src\'" allowfullscreen sandbox="allow-scripts allow-same-origin allow-presentation" referrerpolicy="origin" src="https://xhamster.com/embed/' +
-      ids[index] +
-      '"></iframe></div><p>Нажми ▶ и проверь меню качества. Если есть 720p или 1080p, выбери его и проверь, идёт ли видео. Режим Auto сам по себе не подтверждает HD.</p><small>Если видишь только обложку со ссылкой, попробуй другой ролик. Переходы во внешние окна отключены.</small></div>',
-  );
-
-  const box = dialog.querySelector(".xhScreen"),
-    frame = box.querySelector("iframe");
-  const fit = () => {
-    if (!box.isConnected || !box.clientWidth) return;
-    const width = Math.max(800, box.clientWidth);
-    frame.style.width = width + "px";
-    frame.style.height = Math.round((width * 9) / 16) + "px";
-    frame.style.transform = "scale(" + box.clientWidth / width + ")";
-  };
-  fit();
-  const observer = new ResizeObserver(fit);
-  observer.observe(box);
-  const cleanup = () => {
-    observer.disconnect();
-    dialog.removeEventListener("xhReplace", cleanup);
-    dialog.removeEventListener("close", cleanup);
-    frame.remove();
-  };
-  dialog.addEventListener("xhReplace", cleanup, { once: true });
-  dialog.addEventListener("close", cleanup, { once: true });
-}
 async function action(act) {
   if (busy) return;
   const [cmd, arg] = act.split(":");
-  if (cmd === "xhTrial") return xhTrial();
-  if (
-    cmd === "xhPlay" &&
-    dialog.open &&
-    dialog.querySelector('[data-act^="xhPlay:"]')
-  )
-    return xhTrial(Number(arg));
   if (
     state &&
     !offline &&
