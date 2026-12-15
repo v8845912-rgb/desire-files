@@ -2138,7 +2138,7 @@ async function setVote(field, value) {
 }
 function home() {
   const { count, settings: s } = state;
-  return `<div class="stream"><div class="hero compact">${flowArt()}<div class="grow"><div class="count"><strong>${count}</strong> из ${s.goal} · ${s.paused ? "Пауза" : "Сегодня"}</div><div class="goal"><i style="width:${Math.min(100, (count / s.goal) * 100)}%"></i></div></div>${s.paused ? btn("go:settings", "Настройки", "primary") : btn("go:add", icon("add", 17) + "Анкета", "primary")}</div>${feedBlock()}</div>`;
+  return `<div class="stream"><div class="hero compact">${flowArt()}<div class="grow"><div class="count"><strong>${count}</strong> из ${s.goal} · ${s.paused ? "Пауза" : "Сегодня"}</div><div class="goal"><i style="width:${Math.min(100, (count / s.goal) * 100)}%"></i></div></div>${s.paused ? btn("go:settings", "Настройки", "primary") : btn("go:add", icon("add", 17) + "Анкета", "primary")}</div>${canPilot() ? btn("pilot", "Тест плеера · 18+", "soft") : ""}${feedBlock()}</div>`;
 }
 function statsTabs() {
   return (
@@ -2513,9 +2513,60 @@ async function submit() {
   );
 }
 
+const canPilot = () => !offline && state?.role === "admin";
+let pilotList = [], pilotRequest;
+function stopPilot() {
+  pilotRequest?.abort();
+  pilotRequest = null;
+  pilotList = [];
+  dialog.querySelector("#pilotFrame")?.remove();
+}
+dialog.addEventListener("close", () => { if (!dialog.open) stopPilot(); });
+function pilotItem(x) {
+  const base = "https://www.eporner.com";
+  return typeof x?.id === "string" && /^[a-zA-Z0-9]{11}$/.test(x.id)
+    && x.embed === base + "/embed/" + x.id + "/"
+    && typeof x.url === "string" && x.url.startsWith(base + "/video") && x.url.includes(x.id);
+}
+async function loadPilot() {
+  stopPilot();
+  const req = pilotRequest = new AbortController();
+  const timer = setTimeout(() => req.abort(), 12000);
+  modal("Тест плеера", '<p id="pilotWait" role="status">Загружаем список…</p>');
+  let items = [];
+  try {
+    const r = await fetch("https://www.eporner.com/api/v2/video/search/?query=yoga&per_page=3&order=most-popular&thumbs=default", {
+      signal: req.signal, credentials: "omit", referrerPolicy: "no-referrer", redirect: "error", cache: "no-store"
+    });
+    if (r.ok) items = (await r.json()).videos.filter(pilotItem).slice(0, 3);
+  } catch {} finally { clearTimeout(timer); }
+  if (req !== pilotRequest || !dialog.open || !$("#pilotWait") || !canPilot()) return;
+  if (!items.length) return modal("Список недоступен", "<p>Не удалось получить ролики EPORNER. Плеер ещё не проверен.</p>", btn("pilotLoad", "Повторить", "primary"));
+  pilotList = items;
+  showPilot(0);
+}
+function showPilot(i) {
+  const item = pilotList[i];
+  if (!item || !Number.isInteger(i)) return;
+  const tabs = pilotList.map((_, n) => btn("pilotPick:" + n, "Ролик " + (n + 1), i === n ? "primary" : "soft", i === n ? "disabled" : "")).join("");
+  modal("Тест плеера · 18+", `<div class="stack">
+    <div style="display:grid;grid-template-columns:repeat(${pilotList.length},1fr);gap:4px">${tabs}</div>
+    <iframe id="pilotFrame" title="Ролик ${i+1}" style="width:100%;aspect-ratio:16/9;border:0;background:#000" src="${esc(item.embed)}" referrerpolicy="no-referrer" allow="fullscreen; autoplay 'none'" allowfullscreen></iframe>
+    <a class="openLink" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">Открыть на EPORNER ↗</a>
+    <p>Нажми ▶ и проверь звук и перемотку. Если экран пустой, попробуй следующий ролик.</p>
+  </div>`);
+}
 async function action(act) {
   if (busy) return;
   const [cmd, arg] = act.split(":");
+  if (canPilot()) {
+    if (cmd === "pilot") {
+      stopPilot();
+      return modal("Тест плеера · 18+", "<p>После подтверждения приложение подключится к EPORNER. Сайт увидит твой IP-адрес. В ленту ничего не попадёт.</p>", btn("pilotLoad", "Мне есть 18 · Загрузить", "primary"));
+    }
+    if (cmd === "pilotLoad") return loadPilot();
+    if (cmd === "pilotPick") return showPilot(Number(arg));
+  }
   if (cmd === "score" || cmd === "reaction") return setVote(cmd, +arg);
   if (
     [
