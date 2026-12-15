@@ -3047,11 +3047,78 @@ function card(x, fav) {
   ${btn("star:" + x.id, icon("mark", 18), "keep", `aria-label="Избранное" aria-pressed="${fav}"`)}
   </article>`;
 }
+let redSamples = [],
+  redRun = 0;
+function redEnabled() {
+  return !offline && state?.role === "admin";
+}
+function redButton() {
+  return redEnabled() ? btn("redTest", "Тест RedTube · 18+", "soft") : "";
+}
+function showRed(i) {
+  if (!redEnabled() || !Number.isInteger(i) || !redSamples[i]) return;
+  const id = redSamples[i];
+  const choices = redSamples
+    .map((_, n) =>
+      btn(
+        "redPick:" + n,
+        "Ролик " + (n + 1),
+        n === i ? "primary" : "soft",
+        disabled(n === i),
+      ),
+    )
+    .join("");
+  modal(
+    "RedTube · 18+",
+    `<div class="stack cinema">
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px">${choices}</div>
+    <iframe id="player" title="RedTube · Ролик ${i + 1}" src="https://embed.redtube.com/?id=${id}" allow="fullscreen; autoplay 'none'" allowfullscreen referrerpolicy="origin"></iframe>
+    <p>Нажми ▶. Проверь, идёт ли видео со звуком прямо здесь. Если плеер завис, переключи ролик.</p>
+    <a class="openLink" href="https://www.redtube.com/${id}" target="_blank" rel="noopener noreferrer">Открыть на RedTube ↗</a>
+  </div>`,
+  );
+}
+async function redAction(cmd, arg) {
+  if (cmd === "redPick") return showRed(Number(arg));
+  closeVideo();
+  if (cmd === "redTest")
+    return modal(
+      "Тест RedTube · 18+",
+      "<p>Три ролика для проверки плеера. После подтверждения RedTube увидит твой IP-адрес и домен приложения. В нашу ленту ничего не добавится.</p>",
+      btn("redLoad", "Мне есть 18 · Загрузить", "primary"),
+    );
+  const run = redRun;
+  modal(
+    "RedTube",
+    '<p id="redWait" role="status">Получаем список роликов…</p>',
+  );
+  try {
+    const { samples } = await api("redSample", { adult: true });
+    if (!redEnabled() || run !== redRun || !dialog.open || !$("#redWait"))
+      return;
+    if (
+      !Array.isArray(samples) ||
+      samples.length !== 3 ||
+      !samples.every((s) => typeof s === "string" && /^\d{3,12}$/.test(s))
+    )
+      throw Error("NETWORK");
+    redSamples = samples;
+    showRed(0);
+  } catch (e) {
+    if (run === redRun && dialog.open && $("#redWait"))
+      modal(
+        "Список недоступен",
+        "<p>" + esc(message(e)) + "</p>",
+        btn("redLoad", "Повторить", "primary"),
+      );
+  }
+}
+
 function catalog() {
   if (!cat.allowed)
-    return `<div class="narrow intro panel">${icon("film", 34)}<small>DESIRE FILES  /  2.1</small><h1>Каталог 18+</h1>
+    return `<div class="narrow intro panel">${icon("film", 34)}<small>DESIRE FILES  /  2.2</small><h1>Каталог 18+</h1>
     <p>Видео и превью загружаются с EPORNER. Сайт увидит твой IP-адрес и поисковые запросы. В нашу ленту попадёт только то, что ты добавишь сам.</p>
-    ${btn("allowVideos", "Мне есть 18 · Открыть каталог", "primary")}${btn("go:home", "Перейти в нашу ленту", "soft")}</div>`;
+    ${btn("allowVideos", "Мне есть 18 · Открыть каталог", "primary")}${redButton()}${btn("go:home", "Перейти в нашу ленту", "soft")}</div>`;
   const f = cat.fav;
   return `<div class="library">
     <div class="between"><h1>${f ? "Избранное" : "Каталог"}</h1>${btn("shelf", f ? "Все видео" : icon("mark", 17) + " Избранное", "soft")}</div>
@@ -3072,7 +3139,7 @@ function catalog() {
       )
       .join("")}</select></div>`
     }
-    <div class="movies"></div><div id="nextMovies" role="status"></div></div>`;
+    ${f ? "" : redButton()}<div class="movies"></div><div id="nextMovies" role="status"></div></div>`;
 }
 function startList() {
   if (!$(".movies")) return;
@@ -3187,6 +3254,8 @@ document.addEventListener("change", (e) => {
   }
 });
 function closeVideo() {
+  redRun++;
+  redSamples = [];
   dialog.querySelector("#player")?.remove();
   currentMovie = null;
 }
@@ -3333,6 +3402,11 @@ async function videoAction(cmd, arg) {
 
 async function action(act) {
   if (busy) return;
+  if (
+    redEnabled() &&
+    ["redTest", "redLoad", "redPick"].includes(act.split(":")[0])
+  )
+    return redAction(...act.split(":"));
   const [cmd, arg] = act.split(":");
   if (
     state &&
