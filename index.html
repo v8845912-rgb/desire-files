@@ -3749,16 +3749,18 @@ function xhTrial(index) {
   if (index === undefined)
     return modal(
       "Тест xHamster · 18+",
-      '<div class="stack"><p>Только для владельца. При запуске xHamster увидит IP и домен приложения. В ленту ничего не добавится.</p><p>Для сравнения открой один и тот же ролик на ПК и телефоне.</p>' +
+      '<div class="stack"><p>Только для владельца. При запуске xHamster увидит IP и домен приложения. В ленту ничего не добавится.</p><p>Видео может запуститься со звуком. Для сравнения открой один и тот же ролик на ПК и телефоне.</p>' +
         btn(
           "xhPlay:0",
-          cat.allowed ? "Открыть плеер" : "Мне есть 18 · Открыть плеер",
+          cat.allowed ? "Запустить плеер" : "Мне есть 18 · Открыть плеер",
           "primary",
         ) +
         "</div>",
     );
   if (!Number.isInteger(index) || !ids[index]) return;
   if (!cat.allowed) acceptAge();
+  if (dialog.querySelector(".xhScreen"))
+    dialog.dispatchEvent(new Event("xhReplace"));
   const controls = ids
     .map((_, n) =>
       btn(
@@ -3770,13 +3772,34 @@ function xhTrial(index) {
     )
     .join("");
   modal(
-    "Тест xHamster",
+    "Тест xHamster · 2",
     '<div class="stack trialBody"><div class="trialTabs">' +
       controls +
-      '</div><iframe id="player" title="Тест xHamster" allow="fullscreen; autoplay \'none\'" allowfullscreen sandbox="allow-scripts allow-same-origin allow-presentation" referrerpolicy="origin" src="https://xhamster.com/embed/' +
+      '</div><div class="xhScreen" style="position:relative;overflow:hidden;aspect-ratio:16/9;border-radius:12px;background:black"><iframe id="player" style="position:absolute;inset:0;transform-origin:top left" title="Тест xHamster" allow="fullscreen; autoplay \'src\'; encrypted-media \'src\'; picture-in-picture \'src\'" allowfullscreen sandbox="allow-scripts allow-same-origin allow-presentation" referrerpolicy="origin" src="https://xhamster.com/embed/' +
       ids[index] +
-      '"></iframe><p>Нажми ▶ и проверь меню качества. Если есть 720p или 1080p, выбери его и проверь, идёт ли видео. Режим Auto сам по себе не подтверждает HD.</p><small>Если видишь «Embedding disabled», сайт запретил встраивание. Попробуй другой ролик.</small></div>',
+      '"></iframe></div><p>Нажми ▶ и проверь меню качества. Если есть 720p или 1080p, выбери его и проверь, идёт ли видео. Режим Auto сам по себе не подтверждает HD.</p><small>Если видишь только обложку со ссылкой, попробуй другой ролик. Переходы во внешние окна отключены.</small></div>',
   );
+
+  const box = dialog.querySelector(".xhScreen"),
+    frame = box.querySelector("iframe");
+  const fit = () => {
+    if (!box.isConnected || !box.clientWidth) return;
+    const width = Math.max(800, box.clientWidth);
+    frame.style.width = width + "px";
+    frame.style.height = Math.round((width * 9) / 16) + "px";
+    frame.style.transform = "scale(" + box.clientWidth / width + ")";
+  };
+  fit();
+  const observer = new ResizeObserver(fit);
+  observer.observe(box);
+  const cleanup = () => {
+    observer.disconnect();
+    dialog.removeEventListener("xhReplace", cleanup);
+    dialog.removeEventListener("close", cleanup);
+    frame.remove();
+  };
+  dialog.addEventListener("xhReplace", cleanup, { once: true });
+  dialog.addEventListener("close", cleanup, { once: true });
 }
 async function action(act) {
   if (busy) return;
