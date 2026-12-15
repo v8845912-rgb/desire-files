@@ -1946,8 +1946,76 @@ dialog .compactRed #player {
   display: block;
   text-align: center;
 }
+
+.dfLoad {
+  display: grid;
+  place-items: center;
+  min-height: calc(86dvh - 74px);
+}
+.dfMark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: radial-gradient(#391d28, #160e13);
+  box-shadow: 0 0 58px #b739602b;
+}
+.dfMark:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid #50202e;
+  border-top-color: #ffb3c9;
+  border-right-color: #bd4466;
+  animation: orbit 1.05s linear infinite;
+}
+.dfMark svg {
+  animation: floatMark 1.8s ease-in-out infinite;
+}
+@keyframes orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes floatMark {
+  50% {
+    transform: translateY(-3px) scale(1.08);
+  }
+}
+.poster img {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.poster img.ready {
+  opacity: 1;
+}
+.dfGhost {
+  aspect-ratio: 1.6;
+  border-radius: 14px;
+  background: linear-gradient(110deg, #19191e 20%, #2d2129 45%, #19191e 70%);
+  background-size: 230% 100%;
+  animation: sheen 1.4s linear infinite;
+}
+@keyframes sheen {
+  to {
+    background-position: -230% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dfMark:before,
+  .dfMark svg,
+  .dfGhost {
+    animation: none;
+  }
+  .poster img {
+    transition: none;
+  }
+}
 </style>
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    
   </head>
   <body>
     <header>
@@ -1964,11 +2032,12 @@ dialog .compactRed #player {
       </div>
     </header>
     <main id="view" tabindex="-1">
-      <div class="skeleton" role="status">Загружаем журнал…</div>
+      <div class="dfLoad" role="status" aria-label="Загрузка"><div class="dfMark"><svg viewBox="0 0 32 32" width="46" height="46" aria-hidden="true"><path fill="#9e304f" d="M2 5h11l4 4h13v17H2z"/><path fill="#e69aab" d="M2 13h28l-5 14H2z"/><path fill="#c94d70" d="M2 13h17L2 27z"/></svg></div></div>
     </main>
     <dialog aria-labelledby="modalTitle"></dialog>
     <div id="toast" role="status"></div>
-    <script>const API_URL = "https://script.google.com/macros/s/AKfycbygK6r2pZTzgTIn4gKnpUtJKR4ckwWpQRsFqNZ9puqzNwUQZTV1HzX8H8mzUmHoOf203Q/exec";
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>const API_URL = "https://script.google.com/macros/s/AKfycbygK6r2pZTzgTIn4gKnpUtJKR4ckwWpQRsFqNZ9puqzNwUQZTV1HzX8H8mzUmHoOf203Q/exec";
 </script>
     <script>"use strict";
 const $ = (selector) => document.querySelector(selector);
@@ -3069,7 +3138,7 @@ const cat = {
   pages: 1,
   allowed: false,
   term: "",
-  genre: "russian amateur",
+  genre: "all",
   order: "mostviewed",
   fav: false,
   rows: [],
@@ -3106,16 +3175,19 @@ function clockLabel(t) {
   );
 }
 let ahead;
-function catalogPage(query, page, order) {
-  const key = JSON.stringify([state.id, query, page, order]);
+function catalogPage(query, page, order, uid = state.id) {
+  const key = JSON.stringify([String(uid), query, page, order]);
   const last = cat.cache.get(key);
   if (last?.expires > Date.now()) return last.promise;
-  const promise = api("redCatalog", { query, page, order, adult: true }).catch(
-    (e) => {
-      if (cat.cache.get(key)?.promise === promise) cat.cache.delete(key);
-      throw e;
-    },
-  );
+  const promise = api("redCatalog", {
+    query: query || "sex",
+    page,
+    order,
+    adult: true,
+  }).catch((e) => {
+    if (cat.cache.get(key)?.promise === promise) cat.cache.delete(key);
+    throw e;
+  });
   if (cat.cache.size >= 12) cat.cache.delete(cat.cache.keys().next().value);
   cat.cache.set(key, { promise, expires: Date.now() + 720000 });
   return promise;
@@ -3146,7 +3218,7 @@ function warmNext() {
       observer.disconnect();
       catalogPage(query, pageNumber, order).catch(() => {});
     },
-    { rootMargin: "800px" },
+    { rootMargin: "1400px" },
   );
   ahead.observe(target);
 }
@@ -3161,10 +3233,46 @@ function stopList() {
   request?.abort();
   request = null;
 }
-function card(x, fav) {
+function ageSaved(id) {
+  try {
+    return !!id && localStorage.getItem("df.age.v1." + id) === "yes";
+  } catch {
+    return false;
+  }
+}
+function acceptAge() {
+  cat.allowed = true;
+  try {
+    localStorage.setItem("df.age.v1." + state.id, "yes");
+  } catch {
+    toast("Не удалось запомнить подтверждение на устройстве");
+  }
+}
+document.addEventListener(
+  "load",
+  (e) => {
+    if (e.target.matches?.(".poster img")) e.target.classList.add("ready");
+  },
+  true,
+);
+document.addEventListener(
+  "error",
+  (e) => {
+    const img = e.target;
+    if (!img.matches?.(".poster img")) return;
+    if (!img.dataset.retried) {
+      img.dataset.retried = "1";
+      setTimeout(() => {
+        if (img.isConnected) img.src = img.src;
+      }, 650);
+    } else img.remove();
+  },
+  true,
+);
+function card(x, fav, index) {
   return `<article class="movie">
   <button class="watch" data-act="watch:${x.id}">
-    <span class="poster">${icon("film", 26)}${x.image ? `<img loading="lazy" decoding="async" alt="" referrerpolicy="no-referrer" src="${esc(x.image)}">` : ""}<b>${clockLabel(x.seconds)}</b></span>
+    <span class="poster">${icon("film", 26)}${x.image ? `<img loading="${index < 6 ? "eager" : "lazy"}" decoding="async" alt="" referrerpolicy="no-referrer" src="${esc(x.image)}">` : ""}<b>${clockLabel(x.seconds)}</b></span>
     <strong>${esc(x.title)}</strong></button>
   ${btn("star:" + x.id, icon("mark", 18), "keep", `aria-label="Избранное" aria-pressed="${fav}"`)}
   </article>`;
@@ -3304,7 +3412,7 @@ function showRed(x) {
 }
 function catalog() {
   if (!cat.allowed)
-    return `<div class="narrow intro panel">${icon("film", 34)}<small>DESIRE FILES  /  2.5</small><h1>Каталог 18+</h1>
+    return `<div class="narrow intro panel">${icon("film", 34)}<small>DESIRE FILES  /  2.6</small><h1>Каталог 18+</h1>
     <p>RedTube получает запросы при поиске и видит IP при загрузке превью или плеера. В нашу ленту попадёт только то, что ты добавишь сам.</p>
     ${btn("allowVideos", "Мне есть 18 · Открыть каталог", "primary")}${btn("go:home", "Перейти в нашу ленту", "soft")}</div>`;
   const f = cat.fav;
@@ -3364,7 +3472,9 @@ function startList() {
   if (!$(".movies")) return;
   if (cat.more || Date.now() - cat.loadedAt > 720000) return loadMovies();
   const fav = new Set(favorites());
-  $(".movies").innerHTML = cat.rows.map((x) => card(x, fav.has(x.id))).join("");
+  $(".movies").innerHTML = cat.rows
+    .map((x, i) => card(x, fav.has(x.id), i))
+    .join("");
   $("#nextMovies").innerHTML =
     (cat.rows.length
       ? ""
@@ -3381,7 +3491,9 @@ function redMovie(x) {
         title: String(x.title || "Видео"),
         seconds: Number(x.seconds) || 0,
         image: /^https:\/\/[a-z0-9.-]+\.rdtcdn\.com\//i.test(x.image)
-          ? x.image
+          ? x.image.includes("videos//")
+            ? ""
+            : x.image
           : "",
       }
     : null;
@@ -3391,6 +3503,8 @@ async function loadMovies() {
   if (!el || request || !cat.allowed) return;
   const ctrl = (request = new AbortController()),
     timer = setTimeout(() => ctrl.abort(), 20000);
+  $(".movies").innerHTML =
+    '<div class="dfGhost" aria-hidden="true"></div>'.repeat(6);
   el.textContent = "Загружаем страницу " + cat.next + "…";
   try {
     let rows, pages;
@@ -3416,6 +3530,7 @@ async function loadMovies() {
     cat.more = false;
     startList();
   } catch {
+    if (ctrl === request && el.isConnected) $(".movies").innerHTML = "";
     if (ctrl === request && el.isConnected)
       el.innerHTML =
         "<p>Не удалось загрузить страницу. Попробуй ещё раз.</p>" +
@@ -3437,7 +3552,7 @@ document.addEventListener("submit", (e) => {
   if (e.target.id !== "lookup") return;
   e.preventDefault();
   cat.term = e.target.querySelector("input").value.trim();
-  if (cat.term && cat.genre === "russian amateur") cat.genre = "all";
+
   restartList();
 });
 document.addEventListener("change", (e) => {
@@ -3519,11 +3634,11 @@ async function publishMovie() {
 }
 async function videoAction(cmd, arg) {
   if (cmd === "allowVideos") {
-    cat.allowed = true;
+    acceptAge();
     restartList();
   }
   if (cmd === "allowPlayer") {
-    cat.allowed = true;
+    acceptAge();
     playVideo(currentMovie);
   }
 
@@ -3917,11 +4032,17 @@ document.addEventListener("click", (e) => {
   if (act) action(act).catch((e) => toast(message(e)));
 });
 async function start() {
+  const uid = tg?.initDataUnsafe?.user?.id;
+  if (!offline && ageSaved(uid))
+    catalogPage("", 1, "mostviewed", uid).catch(() => {});
   view.innerHTML =
-    '<div class="skeleton" role="status">Загружаем журнал…</div>';
+    '<div class="dfLoad" role="status" aria-label="Загрузка"><div class="dfMark"><svg viewBox="0 0 32 32" width="46" height="46" aria-hidden="true"><path fill="#9e304f" d="M2 5h11l4 4h13v17H2z"/><path fill="#e69aab" d="M2 13h28l-5 14H2z"/><path fill="#c94d70" d="M2 13h17L2 27z"/></svg></div></div>';
   try {
     await sync(await api("getDashboard"));
-    if (!offline) page = "catalog";
+    if (!offline) {
+      cat.allowed = ageSaved(state.id);
+      page = "catalog";
+    }
     render();
   } catch (e) {
     if (["INVITE", "WAITING"].includes(e.message)) return;
