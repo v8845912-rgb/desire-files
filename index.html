@@ -3039,6 +3039,23 @@ async function submit() {
 }
 
 const genreGroups = [
+  ["Страны и регионы", [
+    ["russian","Русское"],
+    ["european","Европа"],
+    ["czech","Чехия"],
+    ["french","Франция"],
+    ["italian","Италия"],
+    ["spanish","Испания"],
+    ["british","Британия"],
+    ["german","Германия"],
+    ["american","США"],
+    ["australian","Австралия"],
+    ["asian","Азия"],
+    ["japanese","Япония"],
+    ["latina","Латина"],
+    ["mexican","Мексика"],
+    ["brazilian","Бразилия"],
+  ]],
   [
     "По настроению",
     [
@@ -3104,6 +3121,44 @@ const genreGroups = [
       ["car", "Автомобиль"],
     ],
   ],
+  ["Внешность", [
+    ["brunette","Брюнетки"],
+    ["blonde","Блондинки"],
+    ["redhead","Рыжие"],
+    ["brown-hair","Шатенки"],
+    ["short-hair","Короткие волосы"],
+    ["long-hair","Длинные волосы"],
+    ["athletic","Спортивные"],
+    ["curvy","Пышные формы"],
+    ["tall-girls","Высокие"],
+    ["piercing","Пирсинг"],
+    ["glasses","В очках"],
+  ]],
+  ["Стиль", [
+    ["bikini","Бикини"],
+    ["dress","Платье"],
+    ["skirt","Юбка"],
+    ["miniskirt","Мини-юбка"],
+    ["uniform","Форма"],
+    ["pantyhose","Колготки"],
+    ["latex","Латекс"],
+    ["high-heels","На каблуках"],
+  ]],
+  ["Съёмка", [
+    ["hd","HD"],
+    ["close-up","Крупный план"],
+    ["female-pov","Женский POV"],
+    ["male-pov","Мужской POV"],
+    ["cinematic-story","С сюжетом"],
+    ["professional-production","Студийная съёмка"],
+    ["casting","Кастинг"],
+    ["behind-the-scenes","За кадром"],
+    ["reality","Реалити"],
+    ["party","Вечеринка"],
+    ["striptease","Стриптиз"],
+    ["sport","Спорт"],
+    ["home","Дома"],
+  ]],
 ];
 const genres = [["all", "Все категории"], ...genreGroups.flatMap((g) => g[1])];
 function genreChoices(term = "") {
@@ -3131,6 +3186,14 @@ function chooseCategory() {
     el.scrollTop = 0;
   };
 }
+function expandDesktop(app) {
+  if (!["tdesktop","macos"].includes(app?.platform)) return;
+  try {
+    if (!app.isFullscreen && app.isVersionAtLeast?.("8.0")) app.requestFullscreen?.();
+  } catch {
+    // Older desktop clients can reject the request. Keep the normal window.
+  }
+}
 function desktopPlayer() {
   return (
     ["tdesktop", "macos", "weba", "webk", "web"].includes(tg?.platform) ||
@@ -3142,7 +3205,7 @@ function desktopPlayer() {
 const redID = /^rt_\d{3,12}$/;
 const paID = /^pa_[1-9]\d{0,11}$/;
 const videoID = id => typeof id === "string" && (redID.test(id) || paID.test(id));
-const paTags = new Set("all 4k tattoo pov amateur stockings lingerie solo outdoor couple".split(" "));
+const paTags = new Set("all russian european czech french italian spanish british german american australian asian japanese latina mexican brazilian sensual passionate couple solo amateur pov 4k compilation interview massage lingerie stockings tattoo fitness yoga outdoor beach pool shower bathroom hotel bedroom kitchen office gym car brunette blonde redhead brown-hair short-hair long-hair athletic curvy tall-girls piercing glasses bikini dress skirt miniskirt uniform pantyhose latex high-heels hd close-up female-pov male-pov cinematic-story professional-production casting behind-the-scenes reality party striptease sport home".split(" "));
 const cat = {
   source: "rt",
   pages: 1,
@@ -3189,8 +3252,15 @@ function clockLabel(t) {
 let ahead;
 async function paPage(query, page, order, genre) {
   const params = new URLSearchParams({page:String(page), per_page:"20", orderby:order==="mostviewed"?"views":"release_date", order:"desc"});
-  if (genre !== "all") params.set("tag",genre);
-  if (query) params.set("q",query);
+  const tags = new Set(genre === "all" ? [] : [genre]);
+  const words = [];
+  for (const word of query.split(/\s+/).filter(Boolean)) {
+    const slug = word.toLowerCase();
+    if (slug !== "all" && paTags.has(slug) && tags.size < 5) tags.add(slug);
+    else words.push(word);
+  }
+  if (tags.size) params.set("tag", [...tags].join(","));
+  if (words.length) params.set("q", words.join(" "));
   const control = new AbortController();
   const timer = setTimeout(()=>control.abort(), 16000);
   try {
@@ -3252,9 +3322,64 @@ function warmNext() {
   );
   ahead.observe(target);
 }
+const searchTerms = new Map();
+const normalizeTerm = text => text.toLowerCase().replaceAll("ё","е").trim();
+for (const [key,label] of genres.slice(1)) searchTerms.set(normalizeTerm(label),key);
+const synonyms = {
+  russian:"русский русская русские русское русского русских русскую россия рф рус русскоязычные русскоязычное",
+  amateur:"любительское любительские любители любительская любительский",
+  homemade:"домашнее домашние домашняя домашний домашку домашка",
+  couple:"пара пары парой вдвоем", solo:"одна соло одиночное",
+  blonde:"блондинка блондинку блондинки светловолосая", brunette:"брюнетка брюнетку брюнетки",
+  redhead:"рыжая рыжую рыжие", "brown-hair":"шатенка шатенки",
+  german:"немецкое немецкая немки немка",french:"французское француженка французские",
+  italian:"итальянское итальянки итальянка", japanese:"японское японки японка японские",
+  asian:"азиатка азиатки азиатское",european:"европейское европейки",
+  czech:"чешское чешки чешка",american:"американское америка американские",
+  spanish:"испанское испанки",latina:"латино латинки",brazilian:"бразильское бразильянка",
+  british:"английское британское англия",ukrainian:"украина украинское украинки украинка",
+  romantic:"романтика романтическое романтичное нежное",passionate:"страстное страстный страстная",
+  massage:"массаж массажем массажа",outdoor:"природа улице улица природе",
+  office:"офисе",kitchen:"кухне",bedroom:"спальне",car:"машина машине авто",
+  shower:"душе",bathroom:"ванной ванная",hotel:"отеле гостиница",pool:"бассейне",
+  beach:"пляже",gym:"спортзале спортзал",pov:"пов пoв",glasses:"очках очки",
+  stockings:"чулках",lingerie:"белье",tattoo:"тату татуировка татуировками",
+  athletic:"спортивная спортивный",compilation:"подборка сборник нарезка",
+  "cinematic-story":"сюжет сюжетом", "4k":"4к", hd:"хд", full:"полное полный",
+  video:"видео ролик ролики",sex:"секс",porn:"порно", movie:"фильм фильмы"
+};
+for (const [key,words] of Object.entries(synonyms))
+  for (const word of words.split(" ")) if (word) searchTerms.set(word,key);
+function translateQuery(text) {
+  const clean = text.trim().replace(/\s+/g," ");
+  if (!/[а-яё]/i.test(clean)) return clean;
+  const tokens=clean.split(" "), result=[];
+  for (let i=0;i<tokens.length;) {
+    let found=false;
+    for (let n=Math.min(4,tokens.length-i); n>0; n--) {
+      const phrase=normalizeTerm(tokens.slice(i,i+n).join(" "));
+      if (!searchTerms.has(phrase)) continue;
+      const key=searchTerms.get(phrase);
+      if (!(tokens.length>1 && ["video","porn","sex"].includes(key))) result.push(key);
+      i+=n;
+      found=true;
+      break;
+    }
+    if (!found) {
+      if (!/^(в|на|с|и|из|от|во)$/i.test(tokens[i])) result.push(tokens[i]);
+      i++;
+    }
+  }
+  const value=result.join(" ") || searchTerms.get(normalizeTerm(tokens[0])) || clean;
+  if (cat.source==="pa") return value.replace(/\bhomemade\b/g,"amateur");
+  return value.replaceAll("-"," ").slice(0,80);
+}
+
+
 function catalogQuery() {
-  if (cat.source === "pa") return cat.term;
-  return [cat.genre === "all" ? "" : cat.genre, cat.term]
+  const translated = translateQuery(cat.term);
+  if (cat.source === "pa") return translated;
+  return [cat.genre === "all" ? "" : cat.genre, translated]
     .filter(Boolean)
     .join(" ");
 }
@@ -4114,6 +4239,7 @@ async function rollover() {
 if (tg) {
   tg.ready();
   tg.expand();
+  expandDesktop(tg);
   tg.BackButton?.onClick(() => {
     if (dialog.open) {
       closeVideo();
