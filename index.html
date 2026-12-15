@@ -1886,7 +1886,7 @@ dialog:has(#player):has(.compactRed):not(.wideVideo) {
   max-height: 98dvh;
   padding: 10px;
   border: 1px solid var(--line);
-  overflow: auto;
+  overflow: hidden;
 }
 dialog:has(.compactRed):not(.wideVideo) #modalTitle {
   position: absolute;
@@ -1969,6 +1969,10 @@ dialog:not(.wideVideo) .compactRed #player {
     top: 54px;
   }
 }
+
+.redViewport{width:100%;aspect-ratio:16/9;position:relative;overflow:clip;overscroll-behavior:none;border-radius:12px;background:black}
+.redViewport #player{position:absolute;inset:0;transform-origin:top left;max-width:none;max-height:none;overflow:hidden;border-radius:0}
+.wideVideo .redViewport,.videoStage:fullscreen .redViewport{height:100%;aspect-ratio:auto;border-radius:0}
 </style>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
   </head>
@@ -3299,6 +3303,25 @@ dialog.addEventListener("cancel", (e) => {
   }
 });
 
+
+let redResize;
+function fitDesktopVideo(){
+  redResize?.disconnect();
+  const viewport=dialog.querySelector(".redViewport"),player=viewport?.querySelector("iframe");
+  if(!player)return;
+  function fit(){
+    const {width,height}=viewport.getBoundingClientRect();
+    if(!width||!height)return;
+    const scale=Math.min(1,width/560);
+    player.style.width=Math.round(width/scale)+"px";
+    player.style.height=Math.round(height/scale)+"px";
+    player.style.transform="scale("+scale+")";
+  }
+  fit();
+  redResize=new ResizeObserver(fit);
+  redResize.observe(viewport);
+}
+
 function showRed(i) {
   if (!redEnabled() || !Number.isInteger(i) || !redSamples[i]) return;
   const id = redSamples[i];
@@ -3313,16 +3336,17 @@ function showRed(i) {
     )
     .join("");
   if (desktopPlayer()) {
-    return modal(
+    modal(
       "RedTube · 18+",
       `<div class="stack cinema compactRed">
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px">${choices}</div>
-    <div class="videoStage"><iframe id="player" title="RedTube · Ролик ${i + 1}" src="https://embed.redtube.com/?id=${id}" allow="fullscreen; autoplay 'none'" allowfullscreen referrerpolicy="origin"></iframe>
+    <div class="videoStage"><div class="redViewport"><iframe scrolling="no" id="player" title="RedTube · Ролик ${i + 1}" src="https://embed.redtube.com/?id=${id}#player" allow="fullscreen; autoplay 'none'" allowfullscreen referrerpolicy="origin"></iframe></div>
     ${btn("wideVideo", "⛶  На весь экран", "soft", 'aria-pressed="false"')}</div>
 
     <a class="openLink" href="https://www.redtube.com/${id}" target="_blank" rel="noopener noreferrer">RedTube ↗</a>
   </div>`,
     );
+    fitDesktopVideo();return;
   }
   modal(
     "RedTube · 18+",
@@ -3372,7 +3396,7 @@ async function redAction(cmd, arg) {
 
 function catalog() {
   if (!cat.allowed)
-    return `<div class="narrow intro panel">${icon("film", 34)}<small>DESIRE FILES  /  2.2.1</small><h1>Каталог 18+</h1>
+    return `<div class="narrow intro panel">${icon("film", 34)}<small>DESIRE FILES  /  2.2.2</small><h1>Каталог 18+</h1>
     <p>Видео и превью загружаются с EPORNER. Сайт увидит твой IP-адрес и поисковые запросы. В нашу ленту попадёт только то, что ты добавишь сам.</p>
     ${btn("allowVideos", "Мне есть 18 · Открыть каталог", "primary")}${redButton()}${btn("go:home", "Перейти в нашу ленту", "soft")}</div>`;
   const f = cat.fav;
@@ -3510,6 +3534,7 @@ document.addEventListener("change", (e) => {
   }
 });
 function closeVideo() {
+  redResize?.disconnect();
   leaveWide();
   redRun++;
   redSamples = [];
