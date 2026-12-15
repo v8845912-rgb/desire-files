@@ -2014,6 +2014,34 @@ dialog .compactRed #player {
     transition: none;
   }
 }
+
+.trialLaunch {
+  width: 100%;
+  margin-bottom: 16px;
+}
+.trialTabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+.trialTabs button {
+  padding: 0 3px;
+  font-size: 13px;
+  min-height: 38px;
+}
+.trialTabs .primary:disabled {
+  opacity: 1;
+}
+.trialBody {
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.trialBody p {
+  font-size: 14px;
+}
+.trialBody #player {
+  max-height: 62dvh;
+}
 </style>
     
   </head>
@@ -2847,6 +2875,9 @@ function settings() {
   const s = state.settings;
   return (
     heading("Настройки") +
+    (canTrial()
+      ? btn("xhTrial", "Тест xHamster · 18+", "soft trialLaunch")
+      : "") +
     `<div class="columns"><div class="stack"><div class="panel">
  <label class="field">Дневная цель<input id="goal" type="number" min="3" step="1" inputmode="numeric" value="${s.goal}"></label><p>Минимальное значение — 3. По умолчанию — 5. Новый день начинается в 00:00 по Минску.</p>
  ${toggle("paused", "Пауза", "Временно отключает добавление записей", s.paused)}
@@ -3709,9 +3740,54 @@ async function videoAction(cmd, arg) {
   }
 }
 
+function canTrial() {
+  return !offline && state?.role === "admin";
+}
+function xhTrial(index) {
+  if (!canTrial()) return;
+  const ids = ["xhE2Ml3", "8339690", "xhny3N0"];
+  if (index === undefined)
+    return modal(
+      "Тест xHamster · 18+",
+      '<div class="stack"><p>Только для владельца. При запуске xHamster увидит IP и домен приложения. В ленту ничего не добавится.</p><p>Для сравнения открой один и тот же ролик на ПК и телефоне.</p>' +
+        btn(
+          "xhPlay:0",
+          cat.allowed ? "Открыть плеер" : "Мне есть 18 · Открыть плеер",
+          "primary",
+        ) +
+        "</div>",
+    );
+  if (!Number.isInteger(index) || !ids[index]) return;
+  if (!cat.allowed) acceptAge();
+  const controls = ids
+    .map((_, n) =>
+      btn(
+        "xhPlay:" + n,
+        "Ролик " + (n + 1),
+        n === index ? "primary" : "soft",
+        disabled(n === index),
+      ),
+    )
+    .join("");
+  modal(
+    "Тест xHamster",
+    '<div class="stack trialBody"><div class="trialTabs">' +
+      controls +
+      '</div><iframe id="player" title="Тест xHamster" allow="fullscreen; autoplay \'none\'" allowfullscreen sandbox="allow-scripts allow-same-origin allow-presentation" referrerpolicy="origin" src="https://xhamster.com/embed/' +
+      ids[index] +
+      '"></iframe><p>Нажми ▶ и проверь меню качества. Если есть 720p или 1080p, выбери его и проверь, идёт ли видео. Режим Auto сам по себе не подтверждает HD.</p><small>Если видишь «Embedding disabled», сайт запретил встраивание. Попробуй другой ролик.</small></div>',
+  );
+}
 async function action(act) {
   if (busy) return;
   const [cmd, arg] = act.split(":");
+  if (cmd === "xhTrial") return xhTrial();
+  if (
+    cmd === "xhPlay" &&
+    dialog.open &&
+    dialog.querySelector('[data-act^="xhPlay:"]')
+  )
+    return xhTrial(Number(arg));
   if (
     state &&
     !offline &&
