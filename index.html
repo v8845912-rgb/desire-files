@@ -1512,10 +1512,224 @@ dialog {
     grid-template-columns: repeat(5, 1fr);
   }
 }
-.stream #feed .list{grid-template-columns:minmax(0,1fr)}
-.stream #feed .item{min-width:0}
-.stream #feed .excerpt{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
-@media(min-width:920px){.single{max-width:780px}.single .fields{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.single .fields>:nth-child(n+5){grid-column:1/-1}}
+.stream #feed .list {
+  grid-template-columns: minmax(0, 1fr);
+}
+.stream #feed .item {
+  min-width: 0;
+}
+.stream #feed .excerpt {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 920px) {
+  .single {
+    max-width: 780px;
+  }
+  .single .fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .single .fields > :nth-child(n + 5) {
+    grid-column: 1/-1;
+  }
+}
+.intro,
+.library {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.intro {
+  margin: 5vh auto;
+  padding: clamp(20px, 5vw, 36px);
+  background:
+    radial-gradient(ellipse at top right, #58223855, transparent 70%),
+    var(--card);
+}
+.intro svg,
+.intro small,
+.cinema summary {
+  color: var(--rose);
+}
+.intro small,
+.library small {
+  font-size: 11px;
+  letter-spacing: 0.13em;
+  font-weight: 650;
+}
+.library .between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.library .soft,
+.genres button {
+  font-size: 13px;
+  padding: 0 12px;
+  min-height: 38px;
+  white-space: nowrap;
+}
+.genres {
+  display: flex;
+  gap: 7px;
+  overflow: auto;
+  scrollbar-width: none;
+}
+.genres button {
+  border-radius: 24px;
+  flex-shrink: 0;
+}
+#lookup {
+  display: flex;
+  gap: 8px;
+}
+#lookup input {
+  min-width: 0;
+  flex: 1;
+  background: var(--card);
+}
+#lookup button {
+  width: 50px;
+}
+#sortVideos {
+  width: auto;
+  color: var(--rose);
+  font-size: 14px;
+  background: var(--base);
+  padding: 4px;
+  border: 0;
+}
+.movies {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 12px;
+}
+.movie {
+  position: relative;
+  min-width: 0;
+}
+.watch {
+  display: block;
+  width: 100%;
+  text-align: left;
+}
+.watch strong {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+  font-size: 14px;
+  margin-top: 8px;
+  font-weight: 550;
+}
+.poster {
+  display: grid;
+  position: relative;
+  aspect-ratio: 16/10;
+  border-radius: 14px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #40202c, #17171a);
+  place-items: center;
+  color: #e999b4;
+}
+.poster img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  inset: 0;
+}
+.poster b,
+.keep {
+  position: absolute;
+  background: #09090dc9;
+  color: white;
+  font-variant-numeric: tabular-nums;
+}
+.poster b {
+  bottom: 6px;
+  right: 6px;
+  padding: 2px 6px;
+  font-size: 11px;
+  border-radius: 6px;
+}
+.keep {
+  right: 6px;
+  top: 6px;
+  width: 36px;
+  min-height: 36px;
+  border-radius: 50%;
+}
+.keep[aria-pressed="true"] {
+  background: var(--accent);
+}
+.keep[aria-pressed="true"] svg {
+  fill: white;
+}
+#nextMovies {
+  text-align: center;
+  color: var(--muted);
+  padding: 14px 0;
+}
+dialog:has(#player) {
+  width: min(740px, 96vw);
+  max-width: 96vw;
+  padding: 16px;
+}
+#player {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/9;
+  border: 0;
+  background: #000;
+  border-radius: 12px;
+}
+.cinema strong {
+  overflow-wrap: anywhere;
+}
+.cinema summary {
+  cursor: pointer;
+  font-size: 14px;
+}
+.cinema p {
+  font-size: 14px;
+  margin: 9px 0;
+}
+#playerError:empty {
+  display: none;
+}
+@media (min-width: 840px) {
+  main:has(.library) {
+    max-width: 1150px;
+  }
+  .movies {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 26px 18px;
+  }
+  .poster {
+    aspect-ratio: 16/9;
+  }
+  nav button {
+    padding: 0 8px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 420px) {
+  nav button {
+    font-size: 10px;
+    min-width: 0;
+  }
+  .library h1 {
+    font-size: 24px;
+  }
+}
 </style>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
   </head>
@@ -1576,9 +1790,11 @@ const paths = {
 function icon(k, size = 22) {
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[k]}"/></svg>`;
 }
+paths.catalog = paths.film;
 const pages = {
-  home: "Главная",
-  add: "Добавить",
+  ...(!offline ? { catalog: "Каталог" } : {}),
+  home: "Лента",
+  add: "Анкета",
 
   stats: "Статистика",
   settings: "Настройки",
@@ -1644,6 +1860,7 @@ const errorText = {
   CONFLICT: "Анкета уже изменилась. Обновите ленту и проверьте её.",
   FULL: "В хранилище нет места. Сообщите владельцу приложения.",
   SIZE: "Анкета слишком большая. Сократите текст или ссылку.",
+  PAIR_FULL: "Доступ на двоих. Владелец может изменить состав в настройках.",
   FORBIDDEN: "Действие недоступно для этого аккаунта.",
   KEY: "Ключ ленты недоступен. Обратитесь к владельцу.",
   AUTH: "Откройте приложение заново через Telegram. Для доступа нужна действующая сессия.",
@@ -1868,7 +2085,7 @@ async function refreshFeed() {
     busy ||
     dialog.open ||
     document.hidden ||
-    !["home", "calendar", "stats"].includes(page) ||
+    !["home", "calendar", "stats", "catalog"].includes(page) ||
     state.date !== today() ||
     Date.now() - lastSync < 12000
   )
@@ -1881,7 +2098,7 @@ async function refreshFeed() {
       prev !== state ||
       busy ||
       dialog.open ||
-      !["home", "calendar", "stats"].includes(page)
+      !["home", "calendar", "stats", "catalog"].includes(page)
     )
       return;
     const prevTag = feedTag,
@@ -1899,6 +2116,10 @@ async function refreshFeed() {
   }
 }
 function lockExpired() {
+  stopList();
+  cat.allowed = false;
+  cat.rows = [];
+  cat.cache.clear();
   state = null;
   notes = [];
   archive = [];
@@ -2044,6 +2265,9 @@ function coverImage(n) {
 function linkPanel(n) {
   const s = sourceInfo(n.link);
   return (
+    (!offline && movieId(n.link)
+      ? btn("watchNote:" + n.id, "Смотреть в приложении", "primary wide")
+      : "") +
     coverImage(n) +
     (s
       ? `<a class="openLink" href="${esc(s.href)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Открыть на ${esc(s.host)} ↗</a>`
@@ -2075,7 +2299,7 @@ function feedBlock() {
       ? btn("all", icon("search", 19), "text", 'aria-label="Поиск по ленте"')
       : "") +
     btn("refresh", icon("refresh", 18), "text", 'aria-label="Обновить ленту"');
-  return `<div id="feed">${section("Лента", '<div class="row">' + actions + "</div>")}
+  return `<div id="feed">${section("Наша лента", '<div class="row">' + actions + "</div>")}
   ${notes.length ? `<div class="switcher feedTabs">${tabs.map(([key, label]) => btn("filter:" + key, label, feedFilter === key ? "active" : "", `aria-pressed="${key === feedFilter}"`)).join("")}</div>` : ""}
   ${list.length || !notes.length ? noteList(list.slice(0, 10)) : `<div class="panel empty">${icon(feedFilter === "saved" ? "mark" : "file", 26)}<h3>${feedFilter === "saved" ? "Закладок пока нет" : feedFilter === "top" ? "Пока нет оценок" : "У вас пока нет анкет"}</h3>${feedFilter === "saved" ? "<p>Откройте анкету и нажмите «В закладки».</p>" : ""}</div>`}
   ${list.length > 10 ? btn("more", "Показать все · " + list.length, "soft wide") : ""}
@@ -2138,7 +2362,7 @@ async function setVote(field, value) {
 }
 function home() {
   const { count, settings: s } = state;
-  return `<div class="stream"><div class="hero compact">${flowArt()}<div class="grow"><div class="count"><strong>${count}</strong> из ${s.goal} · ${s.paused ? "Пауза" : "Сегодня"}</div><div class="goal"><i style="width:${Math.min(100, (count / s.goal) * 100)}%"></i></div></div>${s.paused ? btn("go:settings", "Настройки", "primary") : btn("go:add", icon("add", 17) + "Анкета", "primary")}</div>${canPilot() ? btn("pilot", "Тест плеера · 18+", "soft") : ""}${feedBlock()}</div>`;
+  return `<div class="stream"><div class="hero compact">${flowArt()}<div class="grow"><div class="count"><strong>${count}</strong> из ${s.goal} · ${s.paused ? "Пауза" : "Сегодня"}</div><div class="goal"><i style="width:${Math.min(100, (count / s.goal) * 100)}%"></i></div></div>${s.paused ? btn("go:settings", "Настройки", "primary") : btn("go:add", icon("add", 17) + "Анкета", "primary")}</div>${feedBlock()}</div>`;
 }
 function statsTabs() {
   return (
@@ -2243,6 +2467,10 @@ function stats() {
   );
 }
 function accessView(status) {
+  stopList();
+  cat.allowed = false;
+  cat.rows = [];
+  cat.cache.clear();
   const waiting = status === "WAITING";
   state = null;
   feedKey = null;
@@ -2270,10 +2498,10 @@ function accessPanel() {
   const { members, pending } = state.access;
   return `<div class="panel stack"><div class="between"><h2>Доступ</h2>${btn("listAccess", "Обновить")}</div>
  <p>Заявки · ${pending.length}</p>
- ${pending.map((p) => `<div class="person">${identity(p)}<div class="actions">${btn("askApprove:" + p.id, "Принять", "primary")}${btn("askReject:" + p.id, "Отклонить", "soft")}</div></div>`).join("")}
+ ${pending.map((p) => `<div class="person">${identity(p)}<div class="actions">${btn("askApprove:" + p.id, "Принять", "primary", disabled(members.length>0))}${btn("askReject:" + p.id, "Отклонить", "soft")}</div></div>`).join("")}
  <p>Участники · ${members.length}</p>
  ${members.map((p) => `<div class="person">${identity(p)}${btn("askRevoke:" + p.id, "Отозвать доступ")}</div>`).join("")}
- <small>Заявки действуют 24 часа. Участники видят все анкеты, включая предыдущие публикации.</small></div>`;
+ <small>Одно место для друга. Чтобы сменить участника, сначала отзови доступ. Заявки действуют 24 часа. Участники видят все анкеты, включая предыдущие публикации.</small></div>`;
 }
 async function membership(cmd, arg) {
   if (cmd.startsWith("ask")) {
@@ -2400,6 +2628,7 @@ function form() {
 }
 
 function render(scroll = true) {
+  stopList();
   const agreed = page === "add" && $("#consent")?.checked;
   renderAccount();
   $("nav").innerHTML = Object.entries(pages)
@@ -2414,7 +2643,10 @@ function render(scroll = true) {
       ),
     )
     .join("");
-  view.innerHTML = { home, calendar, stats, settings, add: form }[page]();
+  view.innerHTML = { home, catalog, calendar, stats, settings, add: form }[
+    page
+  ]();
+  if (page === "catalog") startList();
   if (agreed && $("#consent")) {
     $("#consent").checked = true;
     $('[data-act="submit"]').disabled = false;
@@ -2450,6 +2682,7 @@ function navigate(to) {
     );
     return;
   }
+  if (page === "catalog") cat.scroll = window.scrollY;
   if (page === "add" && to !== "add") reset();
   if (to === "add" && !draft)
     draft = {
@@ -2467,6 +2700,7 @@ function navigate(to) {
     };
   page = to;
   render();
+  if (to === "catalog" && cat.scroll) window.scrollTo(0, cat.scroll);
 }
 function feedback() {
   try {
@@ -2513,60 +2747,393 @@ async function submit() {
   );
 }
 
-const canPilot = () => !offline && state?.role === "admin";
-let pilotList = [], pilotRequest;
-function stopPilot() {
-  pilotRequest?.abort();
-  pilotRequest = null;
-  pilotList = [];
-  dialog.querySelector("#pilotFrame")?.remove();
+const provider = "https://www.eporner.com";
+const videoID = /^[a-zA-Z0-9]{11}$/;
+const genres = [
+  ["all", "Все"],
+  ["romantic", "Романтика"],
+  ["couple", "Пары"],
+  ["massage", "Массаж"],
+  ["pov", "POV"],
+  ["cosplay", "Косплей"],
+  ["outdoor", "На природе"],
+];
+const cat = {
+  allowed: false,
+  term: "",
+  genre: "all",
+  order: "most-popular",
+  fav: false,
+  rows: [],
+  next: 1,
+  more: true,
+  cache: new Map(),
+};
+let observer, currentMovie, request;
+function movieId(url) {
+  return /^https:\/\/www\.eporner\.com\/(?:video-|hd-porn\/)([a-zA-Z0-9]{11})\//.exec(
+    url,
+  )?.[1];
 }
-dialog.addEventListener("close", () => { if (!dialog.open) stopPilot(); });
-function pilotItem(x) {
-  const base = "https://www.eporner.com";
-  return typeof x?.id === "string" && /^[a-zA-Z0-9]{11}$/.test(x.id)
-    && x.embed === base + "/embed/" + x.id + "/"
-    && typeof x.url === "string" && x.url.startsWith(base + "/video") && x.url.includes(x.id);
+function movie(x) {
+  if (
+    typeof x?.id !== "string" ||
+    !videoID.test(x.id) ||
+    movieId(x.url) !== x.id ||
+    x.embed !== provider + "/embed/" + x.id + "/"
+  )
+    return null;
+  const thumb = x.default_thumb?.src;
+  return {
+    id: x.id,
+    title: String(x.title || "Видео").slice(0, 160),
+    url: x.url,
+    seconds: Number(x.length_sec) || 0,
+    image: /^https:\/\/[a-z0-9.-]+\.eporner\.com\//i.test(thumb) ? thumb : "",
+  };
 }
-async function loadPilot() {
-  stopPilot();
-  const req = pilotRequest = new AbortController();
-  const timer = setTimeout(() => req.abort(), 12000);
-  modal("Тест плеера", '<p id="pilotWait" role="status">Загружаем список…</p>');
-  let items = [];
+function favKey() {
+  return "desire.videos." + state.id;
+}
+function favorites() {
   try {
-    const r = await fetch("https://www.eporner.com/api/v2/video/search/?query=yoga&per_page=3&order=most-popular&thumbs=default", {
-      signal: req.signal, credentials: "omit", referrerPolicy: "no-referrer", redirect: "error", cache: "no-store"
-    });
-    if (r.ok) items = (await r.json()).videos.filter(pilotItem).slice(0, 3);
-  } catch {} finally { clearTimeout(timer); }
-  if (req !== pilotRequest || !dialog.open || !$("#pilotWait") || !canPilot()) return;
-  if (!items.length) return modal("Список недоступен", "<p>Не удалось получить ролики EPORNER. Плеер ещё не проверен.</p>", btn("pilotLoad", "Повторить", "primary"));
-  pilotList = items;
-  showPilot(0);
+    return JSON.parse(localStorage.getItem(favKey()) || "[]").filter((id) =>
+      videoID.test(id),
+    );
+  } catch {
+    return [];
+  }
 }
-function showPilot(i) {
-  const item = pilotList[i];
-  if (!item || !Number.isInteger(i)) return;
-  const tabs = pilotList.map((_, n) => btn("pilotPick:" + n, "Ролик " + (n + 1), i === n ? "primary" : "soft", i === n ? "disabled" : "")).join("");
-  modal("Тест плеера · 18+", `<div class="stack">
-    <div style="display:grid;grid-template-columns:repeat(${pilotList.length},1fr);gap:4px">${tabs}</div>
-    <iframe id="pilotFrame" title="Ролик ${i+1}" style="width:100%;aspect-ratio:16/9;border:0;background:#000" src="${esc(item.embed)}" referrerpolicy="no-referrer" allow="fullscreen; autoplay 'none'" allowfullscreen></iframe>
-    <a class="openLink" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">Открыть на EPORNER ↗</a>
-    <p>Нажми ▶ и проверь звук и перемотку. Если экран пустой, попробуй следующий ролик.</p>
-  </div>`);
+function clockLabel(t) {
+  const n = Math.max(0, Math.floor(t)),
+    pad = (v) => String(v).padStart(2, "0");
+  return (
+    (n >= 3600 ? Math.floor(n / 3600) + ":" : "") +
+    pad(Math.floor(n / 60) % 60) +
+    ":" +
+    pad(n % 60)
+  );
 }
+async function providerData(path, signal, ttl) {
+  const cached = cat.cache.get(path);
+  if (cached?.until > Date.now()) return cached.value;
+  const response = await fetch(provider + "/api/v2/video/" + path, {
+    credentials: "omit",
+    referrerPolicy: "no-referrer",
+    redirect: "error",
+    signal,
+  });
+  if (!response.ok) throw Error("NETWORK");
+  const value = await response.json();
+  if (cat.cache.size >= 30) cat.cache.delete(cat.cache.keys().next().value);
+  cat.cache.set(path, { value, until: Date.now() + ttl });
+  return value;
+}
+function stopList() {
+  observer?.disconnect();
+  request?.abort();
+  request = null;
+}
+function card(x, fav) {
+  return `<article class="movie">
+  <button class="watch" data-act="watch:${x.id}">
+    <span class="poster">${icon("film", 26)}${x.image ? `<img loading="lazy" decoding="async" alt="" referrerpolicy="no-referrer" src="${esc(x.image)}">` : ""}<b>${clockLabel(x.seconds)}</b></span>
+    <strong>${esc(x.title)}</strong></button>
+  ${btn("star:" + x.id, icon("mark", 18), "keep", `aria-label="Избранное" aria-pressed="${fav}"`)}
+  </article>`;
+}
+function catalog() {
+  if (!cat.allowed)
+    return `<div class="narrow intro panel">${icon("film", 34)}<small>DESIRE FILES  /  2.0</small><h1>Каталог 18+</h1>
+    <p>Видео и превью загружаются с EPORNER. Сайт увидит твой IP-адрес и поисковые запросы. В нашу ленту попадёт только то, что ты добавишь сам.</p>
+    ${btn("allowVideos", "Мне есть 18 · Открыть каталог", "primary")}${btn("go:home", "Перейти в нашу ленту", "soft")}</div>`;
+  const f = cat.fav;
+  return `<div class="library">
+    <div class="between"><h1>${f ? "Избранное" : "Каталог"}</h1>${btn("shelf", f ? "Все видео" : icon("mark", 17) + " Избранное", "soft")}</div>
+    ${
+      f
+        ? "<p>Сохранено только на этом устройстве</p>"
+        : `<form id="lookup"><input type="search" maxlength="80" aria-label="Поиск видео" placeholder="Найти видео" value="${esc(cat.term)}"><button class="primary" aria-label="Найти">${icon("search")}</button></form>
+    <div class="genres">${genres.map(([k, label]) => btn("genre:" + k, label, cat.genre === k ? "primary" : "soft")).join("")}</div>
+    <div class="between"><small>EPORNER · 18+</small><select id="sortVideos" aria-label="Сортировка">${[
+      ["most-popular", "Популярные"],
+      ["latest", "Новые"],
+      ["top-rated", "По рейтингу"],
+    ]
+      .map(
+        ([key, l]) =>
+          `<option value="${key}" ${key === cat.order ? "selected" : ""}>${l}</option>`,
+      )
+      .join("")}</select></div>`
+    }
+    <div class="movies"></div><div id="nextMovies" role="status"></div></div>`;
+}
+function startList() {
+  if (!$(".movies")) return;
+  if (cat.rows.length && Date.now() - cat.loadedAt > 300000)
+    Object.assign(cat, { rows: [], next: 1, more: true, scroll: 0 });
+  $(".genres .primary")?.scrollIntoView({
+    block: "nearest",
+    inline: "nearest",
+  });
+  const fav = new Set(favorites());
+  $(".movies").innerHTML = cat.rows.map((x) => card(x, fav.has(x.id))).join("");
+  if (!cat.rows.length && cat.more) loadMovies();
+  else moreMovies();
+}
+function moreMovies() {
+  observer?.disconnect();
+  const el = $("#nextMovies");
+  if (!el) return;
+  el.innerHTML = cat.more
+    ? btn("nextVideos", "Показать ещё", "soft")
+    : cat.rows.length
+      ? "Все ролики загружены"
+      : cat.fav
+        ? "Нет доступных роликов в избранном"
+        : "Ничего не найдено. Измени запрос или категорию.";
+  if (cat.more && window.IntersectionObserver) {
+    observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && el.isConnected) loadMovies();
+      },
+      { rootMargin: "240px" },
+    );
+    observer.observe(el);
+  }
+}
+async function loadMovies() {
+  const el = $("#nextMovies");
+  if (!el || request || !cat.more || !cat.allowed) return;
+  observer?.disconnect();
+  const ctrl = (request = new AbortController()),
+    timer = setTimeout(() => ctrl.abort(), 14000);
+  el.textContent = "Загружаем видео…";
+  try {
+    let rows, more;
+    const fav = favorites();
+    if (cat.fav) {
+      const ids = fav.slice((cat.next - 1) * 6, cat.next * 6);
+      rows = await Promise.all(
+        ids.map((id) =>
+          providerData("id/?id=" + id + "&thumbs=default", ctrl.signal, 60000),
+        ),
+      );
+      more = cat.next * 6 < fav.length;
+    } else {
+      const query =
+        [cat.genre === "all" ? "" : cat.genre, cat.term]
+          .filter(Boolean)
+          .join(" ") || "all";
+      const result = await providerData(
+        "search/?" +
+          new URLSearchParams({
+            query,
+            per_page: 16,
+            page: cat.next,
+            order: cat.order,
+            thumbs: "default",
+          }),
+        ctrl.signal,
+        300000,
+      );
+      rows = result.videos;
+      more = cat.next < Number(result.total_pages) && rows.length > 0;
+    }
+    if (ctrl !== request || !el.isConnected) return;
+    const seen = new Set(cat.rows.map((x) => x.id));
+    const fresh = rows
+      .map(movie)
+      .filter((x) => x && !seen.has(x.id) && seen.add(x.id));
+    if (cat.next === 1) cat.loadedAt = Date.now();
+    cat.rows.push(...fresh);
+    cat.next++;
+    cat.more = more;
+    $(".movies").insertAdjacentHTML(
+      "beforeend",
+      fresh.map((x) => card(x, fav.includes(x.id))).join(""),
+    );
+    if (!fresh.length && more)
+      el.innerHTML = btn("nextVideos", "Загрузить следующую страницу", "soft");
+    else moreMovies();
+  } catch {
+    if (ctrl === request && el.isConnected)
+      el.innerHTML =
+        "<p>EPORNER не ответил. Проверь подключение.</p>" +
+        btn("nextVideos", "Повторить", "soft");
+  } finally {
+    clearTimeout(timer);
+    if (request === ctrl) request = null;
+  }
+}
+function restartList() {
+  stopList();
+  Object.assign(cat, { next: 1, more: true, rows: [] });
+  render();
+}
+document.addEventListener("submit", (e) => {
+  if (e.target.id !== "lookup") return;
+  e.preventDefault();
+  cat.term = e.target.querySelector("input").value.trim();
+  restartList();
+});
+document.addEventListener("change", (e) => {
+  if (e.target.id === "sortVideos") {
+    cat.order = e.target.value;
+    restartList();
+  }
+});
+function closeVideo() {
+  dialog.querySelector("#player")?.remove();
+  currentMovie = null;
+}
+dialog.addEventListener("close", () => {
+  if (!dialog.open) closeVideo();
+});
+function starLabel(id) {
+  return favorites().includes(id) ? "Убрать из избранного" : "В избранное";
+}
+function playVideo(x, alt = false) {
+  if (!x || !videoID.test(x.id) || movieId(x.url) !== x.id) return;
+  currentMovie = x;
+  if (!cat.allowed)
+    return modal(
+      "Просмотр 18+",
+      "<p>Плеер EPORNER получит твой IP-адрес. Внешний сайт может запросить проверку возраста.</p>",
+      btn("allowPlayer", "Мне есть 18 · Продолжить", "primary"),
+    );
+
+  const added = notes.some((n) => movieId(n.link) === x.id);
+  modal(
+    "Просмотр",
+    `<div class="stack cinema">
+    <iframe id="player" title="Видеоплеер EPORNER" src="${provider}/embed/${x.id}/" allowfullscreen referrerpolicy="${alt ? "origin" : "no-referrer"}" allow="fullscreen; autoplay ${alt ? "'src'" : "'none'"}"></iframe>
+    <strong>${esc(x.title)}</strong>
+    <a class="openLink" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">Открыть на EPORNER ↗</a>
+    ${added ? btn("goFeed", "Уже в нашей ленте →", "soft") : btn("publishVideo", "Добавить в общую ленту", "primary")}
+    ${btn("star:" + x.id, starLabel(x.id), "soft", 'id="playerStar"')}
+    <details><summary>Видео не запускается?</summary><p>Попробуй другой режим. В режиме для ПК сайт получит домен приложения и разрешение на автозапуск. Проверку возраста можно пройти на самом сайте. Telegram может не видеть её результат.</p>
+    ${btn(alt ? "normalPlayer" : "pcPlayer", alt ? "Обычный режим" : "Режим для ПК", "soft")}</details>
+    <p id="playerError" role="status"></p></div>`,
+  );
+}
+async function publishMovie() {
+  const x = currentMovie;
+  if (!x || !cat.allowed || notes.some((n) => movieId(n.link) === x.id)) return;
+  const b = $('[data-act="publishVideo"]');
+  if (!b) return;
+  busy = true;
+  b.disabled = true;
+  b.textContent = "Добавляем…";
+  try {
+    const id = (x.requestId ||= crypto.randomUUID());
+    const body = (x.body ||= await seal(id, {
+      title: x.title,
+      link: x.url,
+      format: "Видео",
+    }));
+    await sync(
+      await api("addRecord", {
+        requestId: id,
+        date: state.date,
+        confirm: true,
+        adult: true,
+        audience: "members",
+        body,
+      }),
+    );
+    if (currentMovie === x && dialog.open) {
+      b.dataset.act = "goFeed";
+      b.disabled = false;
+      b.textContent = "Уже в нашей ленте →";
+    }
+    if (page === "home") render(false);
+    toast("Добавлено в нашу ленту");
+  } catch (e) {
+    if (e.message==="STALE") {try{await sync(await api("getDashboard"))}catch{}}
+    if ($("#playerError")) $("#playerError").textContent = message(e);
+    else toast(message(e));
+    b.disabled = false;
+    b.textContent = "Повторить";
+  } finally {
+    busy = false;
+  }
+}
+async function videoAction(cmd, arg) {
+  if (cmd === "allowVideos") {
+    cat.allowed = true;
+    restartList();
+  }
+  if (cmd === "allowPlayer") {
+    cat.allowed = true;
+    playVideo(currentMovie);
+  }
+  if (cmd === "pcPlayer" || cmd === "normalPlayer")
+    playVideo(currentMovie, cmd === "pcPlayer");
+  if (cmd === "watch") playVideo(cat.rows.find((x) => x.id === arg));
+  if (cmd === "watchNote") {
+    const n = notes.find((x) => x.id === arg);
+    if (n) playVideo({ id: movieId(n.link), url: n.link, title: n.title });
+  }
+  if (cmd === "publishVideo") await publishMovie();
+  if (cmd === "goFeed") {
+    dialog.close();
+    feedFilter = "all";
+    navigate("home");
+  }
+  if (cmd === "genre") {
+    cat.genre = arg;
+    cat.term = $("#lookup input").value.trim();
+    restartList();
+  }
+  if (cmd === "shelf") {
+    cat.fav = !cat.fav;
+    restartList();
+  }
+  if (cmd === "nextVideos") await loadMovies();
+  if (cmd === "star" && videoID.test(arg)) {
+    const ids = favorites(),
+      was = ids.includes(arg);
+    try {
+      localStorage.setItem(
+        favKey(),
+        JSON.stringify(was ? ids.filter((id) => id !== arg) : [arg, ...ids]),
+      );
+    } catch {
+      return toast("Не удалось сохранить на устройстве");
+    }
+    if ($("#playerStar")) $("#playerStar").textContent = starLabel(arg);
+    if (cat.fav && page === "catalog") restartList();
+    else
+      document
+        .querySelector('.keep[data-act="star:' + arg + '"]')
+        ?.setAttribute("aria-pressed", String(!was));
+    toast(was ? "Убрано из избранного" : "Сохранено на устройстве");
+  }
+}
+
 async function action(act) {
   if (busy) return;
   const [cmd, arg] = act.split(":");
-  if (canPilot()) {
-    if (cmd === "pilot") {
-      stopPilot();
-      return modal("Тест плеера · 18+", "<p>После подтверждения приложение подключится к EPORNER. Сайт увидит твой IP-адрес. В ленту ничего не попадёт.</p>", btn("pilotLoad", "Мне есть 18 · Загрузить", "primary"));
-    }
-    if (cmd === "pilotLoad") return loadPilot();
-    if (cmd === "pilotPick") return showPilot(Number(arg));
-  }
+  if (
+    state &&
+    !offline &&
+    [
+      "allowVideos",
+      "allowPlayer",
+      "pcPlayer",
+      "normalPlayer",
+      "watch",
+      "watchNote",
+      "publishVideo",
+      "goFeed",
+      "genre",
+      "shelf",
+      "nextVideos",
+      "star",
+    ].includes(cmd)
+  )
+    return videoAction(cmd, arg);
   if (cmd === "score" || cmd === "reaction") return setVote(cmd, +arg);
   if (
     [
@@ -2583,11 +3150,13 @@ async function action(act) {
   )
     return membership(cmd, arg);
   if (cmd === "dismiss") {
+    closeVideo();
     dialog.close();
     return;
   }
   if (cmd === "go") {
     navigate(arg);
+    if (arg === "home") refreshFeed();
     return;
   }
   if (cmd === "date") {
@@ -2867,6 +3436,7 @@ async function start() {
     '<div class="skeleton" role="status">Загружаем журнал…</div>';
   try {
     await sync(await api("getDashboard"));
+    if (!offline) page = "catalog";
     render();
   } catch (e) {
     if (["INVITE", "WAITING"].includes(e.message)) return;
@@ -2895,7 +3465,7 @@ if (tg) {
   tg.ready();
   tg.expand();
   tg.BackButton?.onClick(() => {
-    if (dialog.open) dialog.close();
+    if (dialog.open) { closeVideo();dialog.close(); }
     else action("go:home");
   });
 }
@@ -2915,6 +3485,7 @@ document.addEventListener("visibilitychange", async () => {
   if (!document.hidden) refreshFeed();
 });
 start();
+
 </script>
   </body>
 </html>
