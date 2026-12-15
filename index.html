@@ -3173,8 +3173,9 @@ function fitDesktopVideo() {
   const viewport = dialog.querySelector(".redViewport"),
     player = viewport?.querySelector("iframe");
   if (!player) return;
-  let timer,
-    firstFocus = true;
+  let disposed = false,
+    loaded = false;
+  const timers = new Set();
   const src = player.getAttribute("src").split("#")[0];
   function fit() {
     const { width, height } = viewport.getBoundingClientRect();
@@ -3186,30 +3187,76 @@ function fitDesktopVideo() {
     player.style.transform = "scale(" + scale + ")";
   }
   function align() {
-    if (!player.isConnected || !dialog.open || document.fullscreenElement)
+    if (
+      disposed ||
+      !player.isConnected ||
+      !dialog.open ||
+      document.fullscreenElement ||
+      player.matches(":fullscreen")
+    )
       return;
     const hash = player.src.endsWith("#player") ? "#play%65r" : "#player";
     player.setAttribute("src", src + hash);
   }
-  function focusPlayer() {
-    if (!firstFocus || document.activeElement !== player) return;
-    firstFocus = false;
-    timer = setTimeout(align, 700);
+  // A desktop player may rebuild its toolbar after Play or on leaving fullscreen.
+  // Revisit its existing anchor only after layout changes, without polling.
+  function cancelAlignment() {
+    for (const id of timers) clearTimeout(id);
+    timers.clear();
+  }
+  function settle() {
+    if (disposed) return;
+    cancelAlignment();
+    if (!loaded || document.fullscreenElement || document.hidden) return;
+    for (const delay of [90, 780]) {
+      const id = setTimeout(() => {
+        timers.delete(id);
+        align();
+      }, delay);
+      timers.add(id);
+    }
+  }
+  function relayout() {
+    if (disposed) return;
+    fit();
+    settle();
   }
   function blur() {
-    requestAnimationFrame(focusPlayer);
+    requestAnimationFrame(() => {
+      if (document.activeElement === player) settle();
+    });
   }
   fit();
-  const observer = new ResizeObserver(fit);
+  const observer = new ResizeObserver(relayout);
   observer.observe(viewport);
-  window.addEventListener("blur", blur);
-  player.addEventListener("focus", focusPlayer);
+  const events = [
+    [window, "blur", blur],
+    [window, "focus", settle],
+    [window, "resize", relayout],
+    [document, "fullscreenchange", relayout],
+    [document, "visibilitychange", relayout],
+    [player, "focus", settle],
+    [
+      player,
+      "load",
+      () => {
+        if (!loaded) {
+          loaded = true;
+          settle();
+        }
+      },
+    ],
+  ];
+  for (const [el, type, fn] of events) el.addEventListener(type, fn);
+  tg?.onEvent?.("fullscreenChanged", relayout);
+  tg?.onEvent?.("viewportChanged", relayout);
   stopRedFit = () => {
-    clearTimeout(timer);
-    firstFocus = false;
+    disposed = true;
+    cancelAlignment();
     observer.disconnect();
-    window.removeEventListener("blur", blur);
-    player.removeEventListener("focus", focusPlayer);
+    for (const [el, type, fn] of events) el.removeEventListener(type, fn);
+    tg?.offEvent?.("fullscreenChanged", relayout);
+    tg?.offEvent?.("viewportChanged", relayout);
     stopRedFit = null;
   };
 }
@@ -3289,7 +3336,7 @@ async function redAction(cmd, arg) {
 
 function catalog() {
   if (!cat.allowed)
-    return `<div class="narrow intro panel">${icon("film", 34)}<small>DESIRE FILES  /  2.2.3</small><h1>Каталог 18+</h1>
+    return `<div class="narrow intro panel">${icon("film", 34)}<small>DESIRE FILES  /  2.2.4</small><h1>Каталог 18+</h1>
     <p>Видео и превью загружаются с EPORNER. Сайт увидит твой IP-адрес и поисковые запросы. В нашу ленту попадёт только то, что ты добавишь сам.</p>
     ${btn("allowVideos", "Мне есть 18 · Открыть каталог", "primary")}${redButton()}${btn("go:home", "Перейти в нашу ленту", "soft")}</div>`;
   const f = cat.fav;
