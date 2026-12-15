@@ -1914,6 +1914,38 @@ dialog .compactRed #player {
   height: 100% !important;
   aspect-ratio: auto !important;
 }
+
+.sources,
+.numbers {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+}
+.sources button {
+  flex: 1;
+}
+.sources button:disabled,
+.numbers button:disabled.primary {
+  opacity: 1;
+}
+.numbers button {
+  min-width: 0;
+  flex: 1;
+  max-width: 54px;
+  padding: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.numbers {
+  margin: 8px auto;
+}
+#playerStar[aria-pressed="true"] {
+  color: var(--rose);
+  background: #512331;
+}
+#nextMovies {
+  display: block;
+  text-align: center;
+}
 </style>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
   </head>
@@ -2937,6 +2969,7 @@ const genreGroups = [
   [
     "По настроению",
     [
+      ["russian amateur", "Русское домашнее"],
       ["romantic", "Романтика"],
       ["sensual", "Чувственность"],
       ["passionate", "Страсть"],
@@ -3075,19 +3108,24 @@ document.addEventListener("click", (e) => {
     e.preventDefault();
   } catch {}
 });
+const redID = /^rt_\d{3,12}$/;
 const cat = {
+  source: "red",
+  pages: 1,
   allowed: false,
   term: "",
-  genre: "all",
-  order: "top-weekly",
+  genre: "russian amateur",
+  order: "mostviewed",
   fav: false,
   rows: [],
   next: 1,
   more: true,
   cache: new Map(),
 };
-let observer, currentMovie, request;
+let currentMovie, request;
 function movieId(url) {
+  const rt = /^https:\/\/www\.redtube\.com\/(\d{3,12})\/?$/.exec(url);
+  if (rt) return "rt_" + rt[1];
   return /^https:\/\/www\.eporner\.com\/(?:video-|hd-porn\/)([a-zA-Z0-9]{11})\//.exec(
     url,
   )?.[1];
@@ -3114,8 +3152,8 @@ function favKey() {
 }
 function favorites() {
   try {
-    return JSON.parse(localStorage.getItem(favKey()) || "[]").filter((id) =>
-      videoID.test(id),
+    return JSON.parse(localStorage.getItem(favKey()) || "[]").filter(
+      (id) => videoID.test(id) || redID.test(id),
     );
   } catch {
     return [];
@@ -3147,7 +3185,6 @@ async function providerData(path, signal, ttl) {
   return value;
 }
 function stopList() {
-  observer?.disconnect();
   request?.abort();
   request = null;
 }
@@ -3158,14 +3195,6 @@ function card(x, fav) {
     <strong>${esc(x.title)}</strong></button>
   ${btn("star:" + x.id, icon("mark", 18), "keep", `aria-label="Избранное" aria-pressed="${fav}"`)}
   </article>`;
-}
-let redSamples = [],
-  redRun = 0;
-function redEnabled() {
-  return !offline && state?.role === "admin";
-}
-function redButton() {
-  return redEnabled() ? btn("redTest", "Тест RedTube · 18+", "soft") : "";
 }
 let stopRedFit;
 function fitDesktopVideo() {
@@ -3261,25 +3290,27 @@ function fitDesktopVideo() {
   };
 }
 
-function showRed(i) {
-  if (!redEnabled() || !Number.isInteger(i) || !redSamples[i]) return;
-  const id = redSamples[i];
-  const choices = redSamples
-    .map((_, n) =>
-      btn(
-        "redPick:" + n,
-        "Ролик " + (n + 1),
-        n === i ? "primary" : "soft",
-        disabled(n === i),
-      ),
-    )
-    .join("");
+function showRed(x) {
+  const id = x.id.slice(3);
+  const added = notes.some((n) => movieId(n.link) === x.id);
+  const choices =
+    (added
+      ? btn("goFeed", "Уже в ленте →", "soft")
+      : btn("publishVideo", "Добавить в ленту", "primary")) +
+    btn(
+      "star:" + x.id,
+      icon("mark", 18),
+      "soft",
+      'id="playerStar" aria-label="Избранное" aria-pressed="' +
+        favorites().includes(x.id) +
+        '"',
+    );
   if (desktopPlayer()) {
     modal(
       "RedTube · 18+",
       `<div class="stack cinema compactRed">
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px">${choices}</div>
-    <div class="videoStage"><div class="redViewport"><iframe width="800" height="450" scrolling="no" id="player" title="RedTube · Ролик ${i + 1}" src="https://embed.redtube.com/?id=${id}#player" allow="fullscreen; autoplay 'none'" allowfullscreen referrerpolicy="origin"></iframe></div>
+    <div style="display:grid;grid-template-columns:1fr 40px;gap:5px">${choices}</div>
+    <div class="videoStage"><div class="redViewport"><iframe width="800" height="450" scrolling="no" id="player" title="RedTube · Видео" src="https://embed.redtube.com/?id=${id}#player" allow="fullscreen; autoplay 'none'" allowfullscreen referrerpolicy="origin"></iframe></div>
     </div>
 
     <a class="openLink" href="https://www.redtube.com/${id}" target="_blank" rel="noopener noreferrer">RedTube ↗</a>
@@ -3291,134 +3322,149 @@ function showRed(i) {
   modal(
     "RedTube · 18+",
     `<div class="stack cinema">
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px">${choices}</div>
-    <iframe id="player" title="RedTube · Ролик ${i + 1}" src="https://embed.redtube.com/?id=${id}" allow="fullscreen; autoplay 'none'" allowfullscreen referrerpolicy="origin"></iframe>
-    <p>Нажми ▶. Проверь, идёт ли видео со звуком прямо здесь. Если плеер завис, переключи ролик.</p>
+    <div style="display:grid;grid-template-columns:1fr 40px;gap:5px">${choices}</div>
+    <iframe id="player" title="RedTube · Видео" src="https://embed.redtube.com/?id=${id}" allow="fullscreen; autoplay 'none'" allowfullscreen referrerpolicy="origin"></iframe>
+    <strong>${esc(x.title)}</strong>
     <a class="openLink" href="https://www.redtube.com/${id}" target="_blank" rel="noopener noreferrer">Открыть на RedTube ↗</a>
   </div>`,
   );
 }
-async function redAction(cmd, arg) {
-  if (cmd === "redPick") return showRed(Number(arg));
-  closeVideo();
-  if (cmd === "redTest")
-    return modal(
-      "Тест RedTube · 18+",
-      "<p>Три ролика для проверки плеера. После подтверждения RedTube увидит твой IP-адрес и домен приложения. В нашу ленту ничего не добавится.</p>",
-      btn("redLoad", "Мне есть 18 · Загрузить", "primary"),
-    );
-  const run = redRun;
-  modal(
-    "RedTube",
-    '<p id="redWait" role="status">Получаем список роликов…</p>',
-  );
-  try {
-    const { samples } = await api("redSample", { adult: true });
-    if (!redEnabled() || run !== redRun || !dialog.open || !$("#redWait"))
-      return;
-    if (
-      !Array.isArray(samples) ||
-      samples.length !== 3 ||
-      !samples.every((s) => typeof s === "string" && /^\d{3,12}$/.test(s))
-    )
-      throw Error("NETWORK");
-    redSamples = samples;
-    showRed(0);
-  } catch (e) {
-    if (run === redRun && dialog.open && $("#redWait"))
-      modal(
-        "Список недоступен",
-        "<p>" + esc(message(e)) + "</p>",
-        btn("redLoad", "Повторить", "primary"),
-      );
-  }
-}
-
 function catalog() {
   if (!cat.allowed)
-    return `<div class="narrow intro panel">${icon("film", 34)}<small>DESIRE FILES  /  2.2.4</small><h1>Каталог 18+</h1>
-    <p>Видео и превью загружаются с EPORNER. Сайт увидит твой IP-адрес и поисковые запросы. В нашу ленту попадёт только то, что ты добавишь сам.</p>
-    ${btn("allowVideos", "Мне есть 18 · Открыть каталог", "primary")}${redButton()}${btn("go:home", "Перейти в нашу ленту", "soft")}</div>`;
+    return `<div class="narrow intro panel">${icon("film", 34)}<small>DESIRE FILES  /  2.4</small><h1>Каталог 18+</h1>
+    <p>RedTube и EPORNER получают запросы при поиске и видят IP при загрузке превью или плеера. В нашу ленту попадёт только то, что ты добавишь сам.</p>
+    ${btn("allowVideos", "Мне есть 18 · Открыть каталог", "primary")}${btn("go:home", "Перейти в нашу ленту", "soft")}</div>`;
   const f = cat.fav;
   return `<div class="library">
     <div class="between"><h1>${f ? "Избранное" : "Каталог"}</h1>${btn("shelf", f ? "Все видео" : icon("mark", 17) + " Избранное", "soft")}</div>
+    <div class="sources">${["red", "ep"].map((k) => btn("source:" + k, k === "red" ? "RedTube" : "EPORNER", k === cat.source ? "primary" : "soft", disabled(k === cat.source))).join("")}</div>
     ${
       f
         ? "<p>Сохранено только на этом устройстве</p>"
         : `<form id="lookup"><input type="search" maxlength="80" aria-label="Поиск видео" placeholder="Найти видео" value="${esc(cat.term)}"><button class="primary" aria-label="Найти">${icon("search")}</button></form>
-    <div class="filterBar">${btn("categories", esc(genres.find((g) => g[0] === cat.genre)[1]) + " ▾", "soft", 'aria-haspopup="dialog"')}<select id="sortVideos" aria-label="Сортировка">${[
-      ["top-weekly", "Топ недели"],
-      ["top-monthly", "Топ месяца"],
-      ["most-popular", "За всё время"],
-      ["latest", "Новые"],
-      ["top-rated", "По рейтингу"],
-    ]
+    <div class="filterBar">${btn("categories", esc(genres.find((g) => g[0] === cat.genre)[1]) + " ▾", "soft", 'aria-haspopup="dialog"')}<select id="sortVideos" aria-label="Сортировка">${(cat.source ===
+    "red"
+      ? [
+          ["mostviewed", "Популярные"],
+          ["newest", "Новые"],
+        ]
+      : [
+          ["top-weekly", "Топ недели"],
+          ["top-monthly", "Топ месяца"],
+          ["most-popular", "За всё время"],
+          ["latest", "Новые"],
+          ["top-rated", "По рейтингу"],
+        ]
+    )
       .map(
         ([key, l]) =>
           `<option value="${key}" ${key === cat.order ? "selected" : ""}>${l}</option>`,
       )
       .join("")}</select></div>`
     }
-    ${f ? "" : redButton()}<div class="movies"></div><div id="nextMovies" role="status"></div></div>`;
+    <div class="movies"></div><div id="nextMovies" role="status"></div></div>`;
+}
+
+function pager() {
+  const p = cat.next,
+    last = cat.pages;
+  if (last <= 1) return "";
+  const first = Math.max(1, Math.min(p - 1, last - 2));
+  const control = (to, label, aria) =>
+    btn(
+      "number:" + to,
+      label,
+      to === p ? "primary" : "soft",
+      'aria-label="' +
+        aria +
+        '" ' +
+        (to === p
+          ? 'aria-current="page" disabled'
+          : disabled(to < 1 || to > last)),
+    );
+  let html = control(p - 1, "‹", "Назад");
+  for (let i = first; i <= Math.min(last, first + 2); i++)
+    html += control(i, String(i), "Страница " + i);
+  return (
+    '<div role="navigation" class="numbers" aria-label="Страницы">' +
+    html +
+    control(p + 1, "›", "Далее") +
+    "</div><small>Страница " +
+    p +
+    " из " +
+    last +
+    "</small>"
+  );
 }
 function startList() {
   if (!$(".movies")) return;
-  if (cat.rows.length && Date.now() - cat.loadedAt > 300000)
-    Object.assign(cat, { rows: [], next: 1, more: true, scroll: 0 });
-
+  if (cat.more || Date.now() - cat.loadedAt > 720000) return loadMovies();
   const fav = new Set(favorites());
   $(".movies").innerHTML = cat.rows.map((x) => card(x, fav.has(x.id))).join("");
-  if (!cat.rows.length && cat.more) loadMovies();
-  else moreMovies();
-}
-function moreMovies() {
-  observer?.disconnect();
-  const el = $("#nextMovies");
-  if (!el) return;
-  el.innerHTML = cat.more
-    ? btn("nextVideos", "Показать ещё", "soft")
-    : cat.rows.length
-      ? "Все ролики загружены"
+  $("#nextMovies").innerHTML =
+    (cat.rows.length
+      ? ""
       : cat.fav
-        ? "Нет доступных роликов в избранном"
-        : "Ничего не найдено. Измени запрос или категорию.";
-  if (cat.more && window.IntersectionObserver) {
-    observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting && el.isConnected) loadMovies();
-      },
-      { rootMargin: "240px" },
-    );
-    observer.observe(el);
-  }
+        ? "В избранном пока пусто"
+        : "Ничего не найдено. Измени запрос или категорию.") + pager();
+}
+function redMovie(x) {
+  return x && redID.test(x.id) && movieId(x.url) === x.id
+    ? {
+        id: x.id,
+        url: x.url,
+        title: String(x.title || "Видео"),
+        seconds: Number(x.seconds) || 0,
+        image: /^https:\/\/[a-z0-9.-]+\.rdtcdn\.com\//i.test(x.image)
+          ? x.image
+          : "",
+      }
+    : null;
 }
 async function loadMovies() {
   const el = $("#nextMovies");
-  if (!el || request || !cat.more || !cat.allowed) return;
-  observer?.disconnect();
+  if (!el || request || !cat.allowed) return;
   const ctrl = (request = new AbortController()),
-    timer = setTimeout(() => ctrl.abort(), 14000);
-  el.textContent = "Загружаем видео…";
+    timer = setTimeout(() => ctrl.abort(), 20000);
+  el.textContent = "Загружаем страницу " + cat.next + "…";
   try {
-    let rows, more;
-    const fav = favorites();
+    let rows, pages;
+    const red = cat.source === "red";
+    const query = [cat.genre === "all" ? "" : cat.genre, cat.term]
+      .filter(Boolean)
+      .join(" ");
     if (cat.fav) {
-      const ids = fav.slice((cat.next - 1) * 6, cat.next * 6);
-      rows = await Promise.all(
-        ids.map((id) =>
-          providerData("id/?id=" + id + "&thumbs=default", ctrl.signal, 60000),
-        ),
-      );
-      more = cat.next * 6 < fav.length;
+      const ids = favorites().filter((id) => redID.test(id) === red);
+      const size = red ? 20 : 6;
+      pages = Math.ceil(ids.length / size);
+      const part = ids.slice((cat.next - 1) * size, cat.next * size);
+      rows = red
+        ? part.map((id) =>
+            JSON.parse(localStorage.getItem(favKey() + id) || "null"),
+          )
+        : await Promise.all(
+            part.map((id) =>
+              providerData(
+                "id/?id=" + id + "&thumbs=default",
+                ctrl.signal,
+                60000,
+              ),
+            ),
+          );
+    } else if (red) {
+      const result = await api("redCatalog", {
+        query,
+        page: cat.next,
+        order: cat.order,
+        adult: true,
+      });
+      rows = result.videos;
+      pages = result.pages;
     } else {
-      const query =
-        [cat.genre === "all" ? "" : cat.genre, cat.term]
-          .filter(Boolean)
-          .join(" ") || "all";
       const result = await providerData(
         "search/?" +
           new URLSearchParams({
-            query,
+            query: query || "all",
             per_page: 16,
             page: cat.next,
             order: cat.order,
@@ -3428,43 +3474,40 @@ async function loadMovies() {
         300000,
       );
       rows = result.videos;
-      more = cat.next < Number(result.total_pages) && rows.length > 0;
+      pages = result.total_pages;
     }
     if (ctrl !== request || !el.isConnected) return;
-    const seen = new Set(cat.rows.map((x) => x.id));
-    const fresh = rows
-      .map(movie)
+    const seen = new Set();
+    cat.rows = rows
+      .map(red ? redMovie : movie)
       .filter((x) => x && !seen.has(x.id) && seen.add(x.id));
-    if (cat.next === 1) cat.loadedAt = Date.now();
-    cat.rows.push(...fresh);
-    cat.next++;
-    cat.more = more;
-    $(".movies").insertAdjacentHTML(
-      "beforeend",
-      fresh.map((x) => card(x, fav.includes(x.id))).join(""),
-    );
-    if (!fresh.length && more)
-      el.innerHTML = btn("nextVideos", "Загрузить следующую страницу", "soft");
-    else moreMovies();
+    cat.pages = Math.max(1, Number(pages) || 1);
+    cat.loadedAt = Date.now();
+    cat.more = false;
+    startList();
   } catch {
     if (ctrl === request && el.isConnected)
       el.innerHTML =
-        "<p>EPORNER не ответил. Проверь подключение.</p>" +
-        btn("nextVideos", "Повторить", "soft");
+        "<p>Не удалось загрузить страницу. Попробуй ещё раз или смени источник.</p>" +
+        btn("nextVideos", "Повторить", "soft") +
+        (cat.next > 1 ? btn("number:" + (cat.next - 1), "Назад", "soft") : "");
   } finally {
     clearTimeout(timer);
     if (request === ctrl) request = null;
   }
 }
-function restartList() {
+function restartList(next = 1) {
   stopList();
-  Object.assign(cat, { next: 1, more: true, rows: [] });
+  Object.assign(cat, { next, more: true, rows: [], scroll: 0 });
   render();
+  window.scrollTo(0, 0);
 }
+
 document.addEventListener("submit", (e) => {
   if (e.target.id !== "lookup") return;
   e.preventDefault();
   cat.term = e.target.querySelector("input").value.trim();
+  if (cat.term && cat.genre === "russian amateur") cat.genre = "all";
   restartList();
 });
 document.addEventListener("change", (e) => {
@@ -3475,8 +3518,7 @@ document.addEventListener("change", (e) => {
 });
 function closeVideo() {
   stopRedFit?.();
-  redRun++;
-  redSamples = [];
+
   dialog.querySelector("#player")?.remove();
   currentMovie = null;
 }
@@ -3487,15 +3529,21 @@ function starLabel(id) {
   return favorites().includes(id) ? "Убрать из избранного" : "В избранное";
 }
 function playVideo(x, alt = false) {
-  if (!x || !videoID.test(x.id) || movieId(x.url) !== x.id) return;
+  if (
+    !x ||
+    !(videoID.test(x.id) || redID.test(x.id)) ||
+    movieId(x.url) !== x.id
+  )
+    return;
   currentMovie = x;
   if (!cat.allowed)
     return modal(
       "Просмотр 18+",
-      "<p>Плеер EPORNER получит твой IP-адрес. Внешний сайт может запросить проверку возраста.</p>",
+      "<p>Внешний плеер получит твой IP-адрес. Внешний сайт может запросить проверку возраста.</p>",
       btn("allowPlayer", "Мне есть 18 · Продолжить", "primary"),
     );
 
+  if (redID.test(x.id)) return showRed(x);
   const external = browserOnly(),
     desktop = desktopPlayer();
   const added = notes.some((n) => movieId(n.link) === x.id);
@@ -3596,14 +3644,37 @@ async function videoAction(cmd, arg) {
     restartList();
   }
   if (cmd === "shelf") {
+    if (!cat.fav) cat.back = cat.next;
     cat.fav = !cat.fav;
+    restartList(cat.fav ? 1 : cat.back || 1);
+  }
+  if (
+    cmd === "number" &&
+    Number.isInteger(+arg) &&
+    +arg >= 1 &&
+    +arg <= cat.pages
+  )
+    restartList(+arg);
+  if (cmd === "source" && ["ep", "red"].includes(arg)) {
+    cat.source = arg;
+    cat.back = 1;
+    cat.order = arg === "red" ? "mostviewed" : "top-weekly";
+    cat.genre = arg === "red" && !cat.term ? "russian amateur" : "all";
     restartList();
   }
   if (cmd === "nextVideos") await loadMovies();
-  if (cmd === "star" && videoID.test(arg)) {
+  if (cmd === "star" && (videoID.test(arg) || redID.test(arg))) {
     const ids = favorites(),
       was = ids.includes(arg);
     try {
+      if (redID.test(arg)) {
+        if (was) localStorage.removeItem(favKey() + arg);
+        else {
+          const x = cat.rows.find((v) => v.id === arg) || currentMovie;
+          if (x?.id !== arg) return;
+          localStorage.setItem(favKey() + arg, JSON.stringify(redMovie(x)));
+        }
+      }
       localStorage.setItem(
         favKey(),
         JSON.stringify(was ? ids.filter((id) => id !== arg) : [arg, ...ids]),
@@ -3611,7 +3682,11 @@ async function videoAction(cmd, arg) {
     } catch {
       return toast("Не удалось сохранить на устройстве");
     }
-    if ($("#playerStar")) $("#playerStar").textContent = starLabel(arg);
+    if ($("#playerStar")) {
+      if (redID.test(arg))
+        $("#playerStar").setAttribute("aria-pressed", String(!was));
+      else $("#playerStar").textContent = starLabel(arg);
+    }
     if (cat.fav && page === "catalog") restartList();
     else
       document
@@ -3623,11 +3698,6 @@ async function videoAction(cmd, arg) {
 
 async function action(act) {
   if (busy) return;
-  if (
-    redEnabled() &&
-    ["redTest", "redLoad", "redPick"].includes(act.split(":")[0])
-  )
-    return redAction(...act.split(":"));
   const [cmd, arg] = act.split(":");
   if (
     state &&
@@ -3646,6 +3716,8 @@ async function action(act) {
       "browserMode",
       "genre",
       "shelf",
+      "source",
+      "number",
       "nextVideos",
       "star",
     ].includes(cmd)
