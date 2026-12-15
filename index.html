@@ -2014,10 +2014,12 @@ dialog .compactRed #player {
     transition: none;
   }
 }
-.paLaunch { width: 100%; margin-bottom: 16px; }
-dialog:has(#paDemo) { width: min(96vw, 940px); max-width: 96vw; max-height: 96dvh; padding: 10px; }
-dialog:has(#paDemo) h2 { margin: 0 0 8px; font-size: 16px; }
-#paDemo { display: block; width: 100%; height: calc(94dvh - 112px); border: 0; border-radius: 10px; margin-bottom: 8px; background: #101014; }
+
+.sources {display:grid;grid-template-columns:1fr 1fr;padding:4px;gap:4px;background:#19191e;border:1px solid var(--line);border-radius:15px;margin:12px 0}
+.library .sources button {min-height:36px;background:transparent;color:var(--muted);border-radius:11px;font-size:14px}
+.library .sources button[aria-pressed="true"] {background:var(--accent);color:white}
+.paActions {display:grid;grid-template-columns:1fr 42px;gap:6px}
+.cinema small {color:var(--muted)}
 </style>
     
   </head>
@@ -2851,7 +2853,6 @@ function settings() {
   const s = state.settings;
   return (
     heading("Настройки") +
-    (!offline && state.role === "admin" ? btn("paInfo", "Демо PornAPI · 18+", "soft paLaunch") : "") +
     `<div class="columns"><div class="stack"><div class="panel">
  <label class="field">Дневная цель<input id="goal" type="number" min="3" step="1" inputmode="numeric" value="${s.goal}"></label><p>Минимальное значение — 3. По умолчанию — 5. Новый день начинается в 00:00 по Минску.</p>
  ${toggle("paused", "Пауза", "Временно отключает добавление записей", s.paused)}
@@ -3110,7 +3111,7 @@ function genreChoices(term = "") {
   const groups = [["", [genres[0]]], ...genreGroups];
   const html = groups
     .map(([group, items]) => {
-      const matches = items.filter(([id, label]) =>
+      const matches = items.filter(([id]) => cat.source !== "pa" || paTags.has(id)).filter(([id, label]) =>
         (id + " " + label).toLowerCase().replaceAll("ё", "е").includes(match),
       );
       if (!matches.length) return "";
@@ -3139,7 +3140,11 @@ function desktopPlayer() {
 }
 
 const redID = /^rt_\d{3,12}$/;
+const paID = /^pa_[1-9]\d{0,11}$/;
+const videoID = id => typeof id === "string" && (redID.test(id) || paID.test(id));
+const paTags = new Set("all 4k tattoo pov amateur stockings lingerie solo outdoor couple".split(" "));
 const cat = {
+  source: "rt",
   pages: 1,
   allowed: false,
   term: "",
@@ -3155,6 +3160,8 @@ let currentMovie, request;
 function movieId(url) {
   const rt = /^https:\/\/www\.redtube\.com\/(\d{3,12})\/?$/.exec(url);
   if (rt) return "rt_" + rt[1];
+  const pa = /^https:\/\/pornapi\.sbs\/\?vl_embed=([1-9]\d{0,11})$/.exec(url);
+  if (pa) return "pa_" + pa[1];
 }
 
 function favKey() {
@@ -3163,7 +3170,7 @@ function favKey() {
 function favorites() {
   try {
     return JSON.parse(localStorage.getItem(favKey()) || "[]").filter(
-      (id) => /^[a-zA-Z0-9]{11}$/.test(id) || redID.test(id),
+      (id) => /^[a-zA-Z0-9]{11}$/.test(id) || videoID(id),
     );
   } catch {
     return [];
@@ -3180,16 +3187,34 @@ function clockLabel(t) {
   );
 }
 let ahead;
-function catalogPage(query, page, order, uid = state.id) {
-  const key = JSON.stringify([String(uid), query, page, order]);
+async function paPage(query, page, order, genre) {
+  const params = new URLSearchParams({page:String(page), per_page:"20", orderby:order==="mostviewed"?"views":"release_date", order:"desc"});
+  if (genre !== "all") params.set("tag",genre);
+  if (query) params.set("q",query);
+  const control = new AbortController();
+  const timer = setTimeout(()=>control.abort(), 16000);
+  try {
+    const response = await fetch("https://pornapi.sbs/wp-json/video-library/v1/videos?"+params, {
+      credentials:"omit", referrerPolicy:"origin", signal:control.signal
+    });
+    if (!response.ok) throw Error(response.status===429?"PA_LIMIT":"PA_NETWORK");
+    const result = await response.json();
+    if (!Array.isArray(result.items) || !result.pagination) throw Error("PA_NETWORK");
+    return {pages:result.pagination.total_pages, videos:result.items.map(v=>({
+      id:"pa_"+v.id, url:v.embed_url, title:v.title, image:v.poster?.local_url, seconds:v.duration_seconds
+    }))};
+  } finally {clearTimeout(timer)}
+}
+function catalogPage(query, page, order, uid = state.id, source = cat.source) {
+  const key = JSON.stringify([String(uid), source, source==="pa"?cat.genre:"", query, page, order]);
   const last = cat.cache.get(key);
   if (last?.expires > Date.now()) return last.promise;
-  const promise = api("redCatalog", {
+  const promise = (source==="pa" ? paPage(query,page,order,cat.genre) : api("redCatalog", {
     query: query || "sex",
     page,
     order,
     adult: true,
-  }).catch((e) => {
+  })).catch((e) => {
     if (cat.cache.get(key)?.promise === promise) cat.cache.delete(key);
     throw e;
   });
@@ -3228,6 +3253,7 @@ function warmNext() {
   ahead.observe(target);
 }
 function catalogQuery() {
+  if (cat.source === "pa") return cat.term;
   return [cat.genre === "all" ? "" : cat.genre, cat.term]
     .filter(Boolean)
     .join(" ");
@@ -3376,7 +3402,7 @@ function fitDesktopVideo() {
   };
 }
 
-function showRed(x) {
+function showMovie(x) {
   const id = x.id.slice(3);
   const added = notes.some((n) => movieId(n.link) === x.id);
   const choices =
@@ -3391,6 +3417,9 @@ function showRed(x) {
         favorites().includes(x.id) +
         '"',
     );
+  if (paID.test(x.id)) {
+    return modal("PornAPI · 18+", '<div class="stack cinema"><div class="paActions">'+choices+'</div><iframe id="player" title="PornAPI · Видео" src="https://pornapi.sbs/?vl_embed='+id+'" allow="fullscreen; autoplay; picture-in-picture" allowfullscreen referrerpolicy="origin"></iframe><strong>'+esc(x.title)+'</strong><small>В плеере возможна реклама. Качество зависит от ролика.</small></div>');
+  }
   if (desktopPlayer()) {
     modal(
       "RedTube · 18+",
@@ -3418,15 +3447,16 @@ function showRed(x) {
 function catalog() {
   if (!cat.allowed)
     return `<div class="narrow intro panel">${icon("film", 34)}<small>DESIRE FILES  /  2.6</small><h1>Каталог 18+</h1>
-    <p>RedTube получает запросы при поиске и видит IP при загрузке превью или плеера. В нашу ленту попадёт только то, что ты добавишь сам.</p>
+    <p>Выбранный сервис (RedTube или PornAPI) получает поисковые запросы и видит IP при загрузке превью или плеера. В PornAPI возможна реклама. В нашу ленту попадёт только то, что ты добавишь сам.</p>
     ${btn("allowVideos", "Мне есть 18 · Открыть каталог", "primary")}${btn("go:home", "Перейти в нашу ленту", "soft")}</div>`;
   const f = cat.fav;
   return `<div class="library">
     <div class="between"><h1>${f ? "Избранное" : "Каталог"}</h1>${btn("shelf", f ? "Все видео" : icon("mark", 17) + " Избранное", "soft")}</div>
 
+    ${f ? "" : '<div class="sources" role="group" aria-label="Источник видео">'+[["rt","RedTube"],["pa","PornAPI"]].map(([key,label])=>btn("provider:"+key,label,"soft",'aria-pressed="'+(cat.source===key)+'"')).join("")+'</div>'}
     ${
       f
-        ? "<p>Сохранено только на этом устройстве</p>"
+        ? "<p>Из обоих каталогов · Только на этом устройстве</p>"
         : `<form id="lookup"><input type="search" maxlength="80" aria-label="Поиск видео" placeholder="Найти видео" value="${esc(cat.term)}"><button class="primary" aria-label="Найти">${icon("search")}</button></form>
     <div class="filterBar">${btn("categories", esc(genres.find((g) => g[0] === cat.genre)[1]) + " ▾", "soft", 'aria-haspopup="dialog"')}<select id="sortVideos" aria-label="Сортировка">${[
       ["mostviewed", "Популярные"],
@@ -3489,6 +3519,10 @@ function startList() {
   warmNext();
 }
 function redMovie(x) {
+  if (x && paID.test(x.id) && movieId(x.url)===x.id) {
+    return {id:x.id,url:x.url,title:String(x.title||"Видео").slice(0,160),
+      seconds:Number(x.seconds)||0,image:/^https:\/\/pornapi\.sbs\/wp-content\/uploads\/vl-posters\//.test(x.image)?x.image:""};
+  }
   return x && redID.test(x.id) && movieId(x.url) === x.id
     ? {
         id: x.id,
@@ -3514,7 +3548,7 @@ async function loadMovies() {
   try {
     let rows, pages;
     if (cat.fav) {
-      const ids = favorites().filter((id) => redID.test(id));
+      const ids = favorites().filter((id) => videoID(id));
       pages = Math.ceil(ids.length / 20);
       rows = ids
         .slice((cat.next - 1) * 20, cat.next * 20)
@@ -3534,11 +3568,11 @@ async function loadMovies() {
     cat.loadedAt = Date.now();
     cat.more = false;
     startList();
-  } catch {
+  } catch (error) {
     if (ctrl === request && el.isConnected) $(".movies").innerHTML = "";
     if (ctrl === request && el.isConnected)
       el.innerHTML =
-        "<p>Не удалось загрузить страницу. Попробуй ещё раз.</p>" +
+        (error.message==="PA_LIMIT"?"<p>Лимит PornAPI. Попробуй позже или выбери RedTube.</p>":"<p>Не удалось загрузить страницу. Попробуй ещё раз.</p>") +
         btn("nextVideos", "Повторить", "soft") +
         (cat.next > 1 ? btn("number:" + (cat.next - 1), "Назад", "soft") : "");
   } finally {
@@ -3573,14 +3607,13 @@ function closeVideo() {
   currentMovie = null;
 }
 dialog.addEventListener("close", () => {
-  if (!dialog.open) dialog.querySelector("#paDemo")?.remove();
   if (!dialog.open) closeVideo();
 });
 function starLabel(id) {
   return favorites().includes(id) ? "Убрать из избранного" : "В избранное";
 }
 function playVideo(x, alt = false) {
-  if (!x || !redID.test(x.id) || movieId(x.url) !== x.id) return;
+  if (!x || !videoID(x.id) || movieId(x.url) !== x.id) return;
   currentMovie = x;
   if (!cat.allowed)
     return modal(
@@ -3589,7 +3622,7 @@ function playVideo(x, alt = false) {
       btn("allowPlayer", "Мне есть 18 · Продолжить", "primary"),
     );
 
-  if (redID.test(x.id)) return showRed(x);
+  return showMovie(x);
 }
 
 async function publishMovie() {
@@ -3639,6 +3672,10 @@ async function publishMovie() {
   }
 }
 async function videoAction(cmd, arg) {
+  if (cmd === "provider" && cat.allowed && ["rt","pa"].includes(arg) && arg!==cat.source) {
+    Object.assign(cat,{source:arg,genre:"all",term:"",order:"mostviewed",fav:false});
+    return restartList();
+  }
   if (cmd === "allowVideos") {
     acceptAge();
     restartList();
@@ -3682,11 +3719,11 @@ async function videoAction(cmd, arg) {
     restartList(+arg);
 
   if (cmd === "nextVideos") await loadMovies();
-  if (cmd === "star" && redID.test(arg)) {
+  if (cmd === "star" && videoID(arg)) {
     const ids = favorites(),
       was = ids.includes(arg);
     try {
-      if (redID.test(arg)) {
+      if (videoID(arg)) {
         if (was) localStorage.removeItem(favKey() + arg);
         else {
           const x = cat.rows.find((v) => v.id === arg) || currentMovie;
@@ -3702,7 +3739,7 @@ async function videoAction(cmd, arg) {
       return toast("Не удалось сохранить на устройстве");
     }
     if ($("#playerStar")) {
-      if (redID.test(arg))
+      if (videoID(arg))
         $("#playerStar").setAttribute("aria-pressed", String(!was));
       else $("#playerStar").textContent = starLabel(arg);
     }
@@ -3718,20 +3755,11 @@ async function videoAction(cmd, arg) {
 async function action(act) {
   if (busy) return;
   const [cmd, arg] = act.split(":");
-  if (cmd === "paInfo" || cmd === "paOpen") {
-    if (offline || state?.role !== "admin") return;
-    if (cmd === "paInfo") {
-      return modal("Демо PornAPI · 18+", '<div class="stack"><p>Только для владельца. Сайт увидит ваш IP. Возможны реклама и переходы на другие сайты. Регистрация не нужна.</p><p>Выберите один и тот же ролик на ПК и телефоне. Проверьте меню качества. Auto само по себе не подтверждает 720p.</p>' +
-        btn("paOpen", cat.allowed ? "Открыть демо" : "Мне есть 18 · Открыть демо", "primary") + "</div>");
-    }
-    if (!dialog.open || !dialog.querySelector('[data-act="paOpen"]')) return;
-    if (!cat.allowed) acceptAge();
-    return modal("PornAPI · Демо", '<iframe id="paDemo" title="Публичное демо PornAPI" allow="fullscreen; autoplay; picture-in-picture" allowfullscreen referrerpolicy="no-referrer" src="https://pornapi.sbs/#demo"></iframe>');
-  }
   if (
     state &&
     !offline &&
     [
+      "provider",
       "allowVideos",
       "allowPlayer",
 
@@ -4050,7 +4078,7 @@ document.addEventListener("click", (e) => {
 async function start() {
   const uid = tg?.initDataUnsafe?.user?.id;
   if (!offline && ageSaved(uid))
-    catalogPage("", 1, "mostviewed", uid).catch(() => {});
+    catalogPage("", 1, "mostviewed", uid, "rt").catch(() => {});
   view.innerHTML =
     '<div class="dfLoad" role="status" aria-label="Загрузка"><div class="dfMark"><svg viewBox="0 0 32 32" width="46" height="46" aria-hidden="true"><path fill="#9e304f" d="M2 5h11l4 4h13v17H2z"/><path fill="#e69aab" d="M2 13h28l-5 14H2z"/><path fill="#c94d70" d="M2 13h17L2 27z"/></svg></div></div>';
   try {
