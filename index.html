@@ -2014,6 +2014,10 @@ dialog .compactRed #player {
     transition: none;
   }
 }
+.paLaunch { width: 100%; margin-bottom: 16px; }
+dialog:has(#paDemo) { width: min(96vw, 940px); max-width: 96vw; max-height: 96dvh; padding: 10px; }
+dialog:has(#paDemo) h2 { margin: 0 0 8px; font-size: 16px; }
+#paDemo { display: block; width: 100%; height: calc(94dvh - 112px); border: 0; border-radius: 10px; margin-bottom: 8px; background: #101014; }
 </style>
     
   </head>
@@ -2847,6 +2851,7 @@ function settings() {
   const s = state.settings;
   return (
     heading("Настройки") +
+    (!offline && state.role === "admin" ? btn("paInfo", "Демо PornAPI · 18+", "soft paLaunch") : "") +
     `<div class="columns"><div class="stack"><div class="panel">
  <label class="field">Дневная цель<input id="goal" type="number" min="3" step="1" inputmode="numeric" value="${s.goal}"></label><p>Минимальное значение — 3. По умолчанию — 5. Новый день начинается в 00:00 по Минску.</p>
  ${toggle("paused", "Пауза", "Временно отключает добавление записей", s.paused)}
@@ -3568,6 +3573,7 @@ function closeVideo() {
   currentMovie = null;
 }
 dialog.addEventListener("close", () => {
+  if (!dialog.open) dialog.querySelector("#paDemo")?.remove();
   if (!dialog.open) closeVideo();
 });
 function starLabel(id) {
@@ -3712,6 +3718,16 @@ async function videoAction(cmd, arg) {
 async function action(act) {
   if (busy) return;
   const [cmd, arg] = act.split(":");
+  if (cmd === "paInfo" || cmd === "paOpen") {
+    if (offline || state?.role !== "admin") return;
+    if (cmd === "paInfo") {
+      return modal("Демо PornAPI · 18+", '<div class="stack"><p>Только для владельца. Сайт увидит ваш IP. Возможны реклама и переходы на другие сайты. Регистрация не нужна.</p><p>Выберите один и тот же ролик на ПК и телефоне. Проверьте меню качества. Auto само по себе не подтверждает 720p.</p>' +
+        btn("paOpen", cat.allowed ? "Открыть демо" : "Мне есть 18 · Открыть демо", "primary") + "</div>");
+    }
+    if (!dialog.open || !dialog.querySelector('[data-act="paOpen"]')) return;
+    if (!cat.allowed) acceptAge();
+    return modal("PornAPI · Демо", '<iframe id="paDemo" title="Публичное демо PornAPI" allow="fullscreen; autoplay; picture-in-picture" allowfullscreen referrerpolicy="no-referrer" src="https://pornapi.sbs/#demo"></iframe>');
+  }
   if (
     state &&
     !offline &&
