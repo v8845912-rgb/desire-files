@@ -1678,7 +1678,7 @@ dialog {
   color: var(--muted);
   padding: 14px 0;
 }
-dialog:has(#player):not(.wideVideo) {
+dialog:has(#player) {
   width: min(740px, 96vw);
   max-width: 96vw;
   padding: 16px;
@@ -1803,84 +1803,10 @@ dialog:has(#genrePicker) {
   }
 }
 
-.videoStage {
-  display: grid;
-  gap: 8px;
-  min-width: 0;
-}
-.videoStage button {
-  width: 100%;
-  font-weight: 600;
-}
-dialog.wideVideo,
-.videoStage:fullscreen {
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  max-width: none;
-  height: 100dvh;
-  max-height: none;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: #000;
-  overflow: hidden;
-}
-dialog.wideVideo > :not(.cinema),
-dialog.wideVideo > .cinema > :not(.videoStage) {
-  display: none;
-}
-dialog.wideVideo > .cinema {
-  display: block;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  padding: 0;
-}
-.wideVideo .videoStage,
-.videoStage:fullscreen {
-  display: block;
-  position: relative;
-  width: 100%;
-  height: 100%;
-  background: black;
-}
-.wideVideo .videoStage #player,
-.videoStage:fullscreen #player {
-  width: 100%;
-  height: 100%;
-  aspect-ratio: auto;
-  border-radius: 0;
-}
-.wideVideo .videoStage button,
-.videoStage:fullscreen button {
-  position: absolute;
-  z-index: 1;
-  top: calc(
-    10px +
-      max(
-        env(safe-area-inset-top, 0px),
-        var(--tg-content-safe-area-inset-top, 0px),
-        var(--tg-safe-area-inset-top, 0px)
-      )
-  );
-  left: 50%;
-  transform: translateX(-50%);
-  width: auto;
-  min-height: 38px;
-  white-space: nowrap;
-  padding: 6px 15px;
-  color: white;
-  background: #141417cf;
-  border: 1px solid #ffffff44;
-  border-radius: 24px;
-  font-size: 13px;
-}
 html:has(dialog[open] .compactRed) {
   overflow: hidden;
 }
-dialog:has(#player):has(.compactRed):not(.wideVideo) {
+dialog:has(#player):has(.compactRed) {
   width: min(620px, 96vw, calc((100dvh - 128px) * 1.77778 + 22px));
   max-width: 96vw;
   max-height: 98dvh;
@@ -1888,7 +1814,7 @@ dialog:has(#player):has(.compactRed):not(.wideVideo) {
   border: 1px solid var(--line);
   overflow: hidden;
 }
-dialog:has(.compactRed):not(.wideVideo) #modalTitle {
+dialog:has(.compactRed) #modalTitle {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -1896,17 +1822,17 @@ dialog:has(.compactRed):not(.wideVideo) #modalTitle {
   clip-path: inset(50%);
   margin: 0;
 }
-dialog:not(.wideVideo) .compactRed {
+dialog .compactRed {
   margin: 0;
   gap: 8px;
   grid-template-columns: minmax(0, 1fr);
 }
-dialog:not(.wideVideo) .compactRed > div:first-child {
+dialog .compactRed > div:first-child {
   margin-right: 44px;
 }
-dialog:not(.wideVideo) .compactRed button,
-dialog:has(.compactRed):not(.wideVideo) > .stack:last-child button,
-dialog:not(.wideVideo) .compactRed .openLink {
+dialog .compactRed button,
+dialog:has(.compactRed) > .stack:last-child button,
+dialog .compactRed .openLink {
   min-height: 36px;
   height: 36px;
   padding: 0 4px;
@@ -1914,65 +1840,80 @@ dialog:not(.wideVideo) .compactRed .openLink {
   font-size: 13px;
   border-radius: 10px;
 }
-dialog:has(.compactRed):not(.wideVideo) > .stack:last-child {
+dialog:has(.compactRed) > .stack:last-child {
   position: absolute;
   top: 10px;
   right: 10px;
   margin: 0;
   width: 36px;
 }
-dialog:has(.compactRed):not(.wideVideo) > .stack:last-child button {
+dialog:has(.compactRed) > .stack:last-child button {
   font-size: 0;
   gap: 0;
 }
-dialog:has(.compactRed):not(.wideVideo) > .stack:last-child button:after {
+dialog:has(.compactRed) > .stack:last-child button:after {
   content: "×";
   font-size: 23px;
 }
-dialog:not(.wideVideo) .compactRed .videoStage {
+dialog .compactRed .videoStage {
   grid-template-columns: minmax(0, 1fr);
 }
-dialog:not(.wideVideo) .compactRed .videoStage button {
-  width: calc(59% - 4px);
-}
-dialog:not(.wideVideo) .compactRed .openLink {
-  position: absolute;
+
+dialog .compactRed .openLink {
   bottom: 10px;
-  right: 10px;
+  width: 100%;
   margin: 0;
-  width: calc(41% - 13px);
 }
-dialog:not(.wideVideo) .compactRed #player {
+dialog .compactRed #player {
   height: auto;
   min-width: 0;
   min-height: 0;
   aspect-ratio: 16/9;
 }
 @media (max-height: 295px) {
-  dialog:has(#player):has(.compactRed):not(.wideVideo) {
+  dialog:has(#player):has(.compactRed) {
     width: min(96vw, calc((100dvh - 36px) * 1.77778 + 128px));
   }
-  dialog:not(.wideVideo) .compactRed {
+  dialog .compactRed {
     display: block;
     padding-right: 98px;
   }
-  dialog:not(.wideVideo) .compactRed > div:first-child {
+  dialog .compactRed > div:first-child {
     display: none !important;
   }
-  dialog:not(.wideVideo) .compactRed .videoStage button,
-  dialog:not(.wideVideo) .compactRed .openLink {
+
+  dialog .compactRed .openLink {
     position: absolute;
     right: 10px;
     width: 90px;
   }
-  dialog:not(.wideVideo) .compactRed .videoStage button {
-    top: 54px;
-  }
 }
 
-.redViewport{width:100%;aspect-ratio:16/9;position:relative;overflow:clip;overscroll-behavior:none;border-radius:12px;background:black}
-.redViewport #player{position:absolute;inset:0;transform-origin:top left;max-width:none;max-height:none;overflow:hidden;border-radius:0}
-.wideVideo .redViewport,.videoStage:fullscreen .redViewport{height:100%;aspect-ratio:auto;border-radius:0}
+.redViewport {
+  width: 100%;
+  aspect-ratio: 16/9;
+  position: relative;
+  overflow: clip;
+  overscroll-behavior: none;
+  border-radius: 12px;
+  background: black;
+}
+.redViewport #player {
+  position: absolute;
+  inset: 0;
+  transform-origin: top left;
+  max-width: none;
+  max-height: none;
+  overflow: hidden;
+  border-radius: 0;
+}
+
+.redViewport #player:fullscreen {
+  transform: none !important;
+  width: 100% !important;
+  height: 100% !important;
+  aspect-ratio: auto !important;
+}
 </style>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
   </head>
@@ -3226,100 +3167,51 @@ function redEnabled() {
 function redButton() {
   return redEnabled() ? btn("redTest", "Тест RedTube · 18+", "soft") : "";
 }
-let wideVideo = null;
-function leaveWide() {
-  const session = wideVideo;
-  if (!session) return;
-  wideVideo = null;
-  dialog.classList.remove("wideVideo");
-  session.button.textContent = "⛶  На весь экран";
-  session.button.setAttribute("aria-pressed", "false");
-  if (document.fullscreenElement === session.box)
-    document.exitFullscreen().catch(() => {});
-  if (session.telegram && tg?.isFullscreen)
-    try {
-      tg.exitFullscreen();
-    } catch {}
-  dialog.scrollTop = session.scroll;
-  session.button.focus({ preventScroll: true });
-}
-function enterWide() {
-  if (wideVideo) return leaveWide();
-  const box = dialog.querySelector(".videoStage");
-  if (!box || !dialog.open) return;
-  const button = box.querySelector("button");
-  const session = (wideVideo = {
-    box,
-    button,
-    scroll: dialog.scrollTop,
-    telegram: false,
-  });
-  dialog.classList.add("wideVideo");
-  dialog.scrollTop = 0;
-  button.textContent = "↙  Свернуть";
-  button.setAttribute("aria-pressed", "true");
-  function expandTelegram() {
-    if (wideVideo !== session || tg?.isFullscreen) return;
-    try {
-      if (tg?.isVersionAtLeast?.("8.0") && tg.requestFullscreen) {
-        session.telegram = true;
-        tg.requestFullscreen();
-      } else tg?.expand?.();
-    } catch {
-      session.telegram = false;
-    }
+let stopRedFit;
+function fitDesktopVideo() {
+  stopRedFit?.();
+  const viewport = dialog.querySelector(".redViewport"),
+    player = viewport?.querySelector("iframe");
+  if (!player) return;
+  let timer,
+    firstFocus = true;
+  const src = player.getAttribute("src").split("#")[0];
+  function fit() {
+    const { width, height } = viewport.getBoundingClientRect();
+    if (!width || !height) return;
+    const baseWidth = Math.max(800, Math.round(width));
+    const scale = width / baseWidth;
+    player.style.width = baseWidth + "px";
+    player.style.height = Math.round(height / scale) + "px";
+    player.style.transform = "scale(" + scale + ")";
   }
-  if (tg?.isFullscreen) return;
-  if (
-    document.fullscreenEnabled &&
-    box.requestFullscreen &&
-    !document.fullscreenElement
-  ) {
-    try {
-      box
-        .requestFullscreen()
-        .then(() => {
-          if (wideVideo !== session && document.fullscreenElement === box)
-            document.exitFullscreen().catch(() => {});
-        })
-        .catch(expandTelegram);
+  function align() {
+    if (!player.isConnected || !dialog.open || document.fullscreenElement)
       return;
-    } catch {}
+    const hash = player.src.endsWith("#player") ? "#play%65r" : "#player";
+    player.setAttribute("src", src + hash);
   }
-  expandTelegram();
-}
-document.addEventListener("fullscreenchange", () => {
-  if (!wideVideo) return;
-  if (document.fullscreenElement === wideVideo.box) wideVideo.native = true;
-  else if (wideVideo.native && !document.fullscreenElement) leaveWide();
-});
-tg?.onEvent?.("fullscreenChanged", () => {
-  if (wideVideo?.telegram && !tg.isFullscreen) leaveWide();
-});
-dialog.addEventListener("cancel", (e) => {
-  if (wideVideo) {
-    e.preventDefault();
-    leaveWide();
+  function focusPlayer() {
+    if (!firstFocus || document.activeElement !== player) return;
+    firstFocus = false;
+    timer = setTimeout(align, 700);
   }
-});
-
-
-let redResize;
-function fitDesktopVideo(){
-  redResize?.disconnect();
-  const viewport=dialog.querySelector(".redViewport"),player=viewport?.querySelector("iframe");
-  if(!player)return;
-  function fit(){
-    const {width,height}=viewport.getBoundingClientRect();
-    if(!width||!height)return;
-    const scale=Math.min(1,width/560);
-    player.style.width=Math.round(width/scale)+"px";
-    player.style.height=Math.round(height/scale)+"px";
-    player.style.transform="scale("+scale+")";
+  function blur() {
+    requestAnimationFrame(focusPlayer);
   }
   fit();
-  redResize=new ResizeObserver(fit);
-  redResize.observe(viewport);
+  const observer = new ResizeObserver(fit);
+  observer.observe(viewport);
+  window.addEventListener("blur", blur);
+  player.addEventListener("focus", focusPlayer);
+  stopRedFit = () => {
+    clearTimeout(timer);
+    firstFocus = false;
+    observer.disconnect();
+    window.removeEventListener("blur", blur);
+    player.removeEventListener("focus", focusPlayer);
+    stopRedFit = null;
+  };
 }
 
 function showRed(i) {
@@ -3340,13 +3232,14 @@ function showRed(i) {
       "RedTube · 18+",
       `<div class="stack cinema compactRed">
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px">${choices}</div>
-    <div class="videoStage"><div class="redViewport"><iframe scrolling="no" id="player" title="RedTube · Ролик ${i + 1}" src="https://embed.redtube.com/?id=${id}#player" allow="fullscreen; autoplay 'none'" allowfullscreen referrerpolicy="origin"></iframe></div>
-    ${btn("wideVideo", "⛶  На весь экран", "soft", 'aria-pressed="false"')}</div>
+    <div class="videoStage"><div class="redViewport"><iframe width="800" height="450" scrolling="no" id="player" title="RedTube · Ролик ${i + 1}" src="https://embed.redtube.com/?id=${id}#player" allow="fullscreen; autoplay 'none'" allowfullscreen referrerpolicy="origin"></iframe></div>
+    </div>
 
     <a class="openLink" href="https://www.redtube.com/${id}" target="_blank" rel="noopener noreferrer">RedTube ↗</a>
   </div>`,
     );
-    fitDesktopVideo();return;
+    fitDesktopVideo();
+    return;
   }
   modal(
     "RedTube · 18+",
@@ -3396,7 +3289,7 @@ async function redAction(cmd, arg) {
 
 function catalog() {
   if (!cat.allowed)
-    return `<div class="narrow intro panel">${icon("film", 34)}<small>DESIRE FILES  /  2.2.2</small><h1>Каталог 18+</h1>
+    return `<div class="narrow intro panel">${icon("film", 34)}<small>DESIRE FILES  /  2.2.3</small><h1>Каталог 18+</h1>
     <p>Видео и превью загружаются с EPORNER. Сайт увидит твой IP-адрес и поисковые запросы. В нашу ленту попадёт только то, что ты добавишь сам.</p>
     ${btn("allowVideos", "Мне есть 18 · Открыть каталог", "primary")}${redButton()}${btn("go:home", "Перейти в нашу ленту", "soft")}</div>`;
   const f = cat.fav;
@@ -3534,8 +3427,7 @@ document.addEventListener("change", (e) => {
   }
 });
 function closeVideo() {
-  redResize?.disconnect();
-  leaveWide();
+  stopRedFit?.();
   redRun++;
   redSamples = [];
   dialog.querySelector("#player")?.remove();
@@ -3683,7 +3575,6 @@ async function videoAction(cmd, arg) {
 }
 
 async function action(act) {
-  if (act === "wideVideo") return enterWide();
   if (busy) return;
   if (
     redEnabled() &&
@@ -4044,7 +3935,6 @@ if (tg) {
   tg.ready();
   tg.expand();
   tg.BackButton?.onClick(() => {
-    if (wideVideo) return leaveWide();
     if (dialog.open) {
       closeVideo();
       dialog.close();
