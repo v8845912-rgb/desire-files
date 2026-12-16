@@ -2112,6 +2112,54 @@ dialog .compactRed .playerTools button{padding:0 5px}
 
 dialog:has(#player)::backdrop{backdrop-filter:none;background:#070709f5}
 body:has(dialog[open] #player) .movies{visibility:hidden}
+html:has(dialog[open] #genrePicker){overflow:hidden}
+dialog[open]:has(#genrePicker){
+  display:grid;
+  grid-template-rows:auto minmax(0,1fr) auto;
+  overflow:hidden;
+  box-sizing:border-box;
+  max-height:calc(100dvh - 16px);
+}
+dialog:has(#genrePicker) > .stack{margin-top:8px}
+#genrePicker{min-height:0;min-width:0;grid-template-rows:auto minmax(0,1fr)}
+#genreList{min-height:0;max-height:none;min-width:0;overflow:auto}
+@media(max-width:729px),(pointer:coarse) and (max-height:540px){
+  dialog[open]:has(#genrePicker){
+    width:calc(100% - 16px);max-width:100%;
+    height:calc(100dvh - 16px);margin:auto;
+    padding:max(12px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right))
+      max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
+  }
+  dialog:has(#genrePicker) h2{margin:0 0 8px;font-size:20px}
+  .dirHeader input,.dirHeader select{font-size:16px}
+  .dirHeader select{font-size:13px}
+}
+.face32{flex:0 0 32px;width:32px;height:32px;background:linear-gradient(145deg,#544174,#31233f);color:#e8dcff;display:grid;place-items:center;border-radius:50%;font:700 15px system-ui;overflow:hidden}
+.face32.self{background:linear-gradient(135deg,#bc4664,#5d1b32);color:white}
+.face32 img{width:100%;height:100%;object-fit:cover}
+.postBy{height:56px;gap:8px}
+.postBy strong{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.postBy span{flex:none;font-size:11px}
+.profile32{display:flex;align-items:center;gap:16px;padding:24px 12px}
+.profile32 h1{margin:4px 0;overflow-wrap:anywhere}
+.profile32 .face32{width:64px;height:64px;flex-basis:64px;font-size:26px}
+.compare32{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:8px 0 14px;font-size:13px;color:#c5bec8}
+.compare32 b{float:right;color:#fff;font-variant-numeric:tabular-nums}
+.compare32 i{display:block;height:4px;border-radius:6px;margin-top:8px;background:linear-gradient(to right,#ee91ad var(--pct),#332c34 var(--pct))}
+.compare32 div+div i{background:linear-gradient(to right,#b698ea var(--pct),#332c34 var(--pct))}
+.discussion32{display:block;width:100%;background:#201c22;color:#e5c4d2;font-size:14px;text-align:left;padding:11px 12px;margin:9px 0 0;border-radius:12px;overflow-wrap:anywhere}
+.discussion32 small,.thread32 small{display:block;font-size:12px;color:#c1b6c4}
+.discussion32 small{margin-top:5px}
+.thread32{max-height:38dvh;overflow:auto;overflow-wrap:anywhere}
+.thread32 p{width:fit-content;max-width:90%;padding:10px 14px;background:#28252f;border-radius:15px 15px 15px 4px;color:#fff;white-space:pre-wrap;margin:8px 0}
+.thread32 .self{margin-left:auto;background:#572338;border-radius:15px 15px 4px}
+#reply32{margin:10px 0;min-height:64px;height:70px;font-size:16px}
+@media(prefers-reduced-motion:no-preference){
+ .post3,.profile32,dialog[open]:not(:has(#player)){animation:arrive32 .18s ease-out}
+ .post3 button,.tile3,nav button{transition:background-color .15s,transform .15s}
+ .post3 button:active,.tile3:active,nav button:active{transform:scale(.97)}
+ @keyframes arrive32{from{opacity:.5;translate:0 5px}to{opacity:1;translate:0 0}}
+}
 </style>
     
   </head>
@@ -2174,7 +2222,8 @@ function icon(k, size = 22) {
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[k]}"/></svg>`;
 }
 paths.catalog = paths.film;
-const pages = {
+paths.saved=paths.mark;
+const pages = !offline?{catalog:"Каталог",home:"Лента",saved:"Избранное",profile:"Профиль"}:{
   ...(!offline ? { catalog: "Каталог" } : {}),
   home: "Лента",
   add: "Анкета",
@@ -2362,6 +2411,7 @@ async function seal(id, object) {
 }
 async function unpack(row, key) {
   const n = { ...row };
+  if(row.thread)n.thread=await Promise.all(row.thread.map(async m=>{const plain=await unpack({id:row.id+":"+m.id,body:m.body},key);return {mine:m.mine,at:m.at,text:plain.broken?"Не удалось прочитать":plain.comment}}));
   delete n.body;
   try {
     const [version, iv, body] = row.body.split(".");
@@ -2595,10 +2645,10 @@ function renderAccount() {
   }
   if (target.querySelector(".avatar")) return;
   target.innerHTML = btn(
-    "go:settings",
+    "go:profile",
     icon("profile", 23),
     "avatar",
-    'aria-label="Мои настройки"',
+    'aria-label="Профиль"',
   );
   const src = tg?.initDataUnsafe?.user?.photo_url;
   if (!src || !safeLink(src) || !src.startsWith("https://")) return;
@@ -2950,10 +3000,10 @@ function settings() {
  ${offline ? "" : toggle("haptics", "Тактильный отклик", "На поддерживаемых устройствах Telegram", s.haptics)}
  </div>${prefsPanel(s)}${btn("settings", "Сохранить настройки", "primary")}<div class="alert" role="alert"></div><div id="access">${accessPanel()}</div></div>
  <div>${section("Конфиденциальность")}<div class="panel stack">
- <p>${offline ? "Демоверсия не подключена к общей ленте." : "Анкеты видны всем нынешним и будущим участникам. Владелец сервера имеет доступ к ключу ленты. Свою анкету можно изменить или удалить. Владелец может удалять публикации. Бот отправляет нейтральные уведомления без названий и ссылок. При открытии видео из ленты автор видит отметку открытия. История остаётся на устройстве."}</p><p>Ваши счётчики и цель не показываются в ленте. Удаление статистики не удаляет анкеты.</p>
+ <p>${offline ? "Демоверсия не подключена к общей ленте." : "Анкеты видны всем нынешним и будущим участникам. Владелец сервера имеет доступ к ключу ленты. Свою анкету можно изменить или удалить. Владелец может удалять публикации. Бот отправляет нейтральные уведомления без названий и ссылок. При открытии видео из ленты автор видит отметку открытия. Личная история просмотров не сохраняется."}</p><p>Ваши счётчики и цель не показываются в ленте. Удаление статистики не удаляет анкеты.</p>
  ${archive.length ? btn("legacy", "Личный архив", "soft") + btn("wipe:notes", "Удалить личный архив", "danger") : ""}
  ${btn("wipe:stats", "Очистить мою статистику", "danger")}
- <small>DESIRE FILES · 3.1</small></div></div></div>`
+ <small>DESIRE FILES · 3.2</small></div></div></div>`
   );
 }
 
@@ -3013,19 +3063,20 @@ function render(scroll = true) {
   stopList();
   const agreed = page === "add" && $("#consent")?.checked;
   renderAccount();
+  const active=offline?(page==="calendar"?"stats":page):page==="catalog"?(cat.fav?"saved":"catalog"):["stats","calendar","settings","profile"].includes(page)?"profile":"home";
   $("nav").innerHTML = Object.entries(pages)
     .map(([k, label]) =>
       btn(
         "go:" + k,
         icon(k) + label,
-        (page === "calendar" ? "stats" : page) === k ? "active" : "",
-        (page === "calendar" ? "stats" : page) === k
+        active === k ? "active" : "",
+        active === k
           ? 'aria-current="page"'
           : "",
       ),
     )
     .join("");
-  view.innerHTML = { home, catalog, calendar, stats, settings, add: form }[
+  view.innerHTML = { home, catalog, calendar, stats, settings, profile, add: form }[
     page
   ]();
   updateBadge();
@@ -3065,7 +3116,7 @@ function navigate(to) {
     );
     return;
   }
-  if(page==="catalog"){cat.scroll=window.scrollY;rememberCatalog()}
+  if(page==="catalog"){cat.scroll=window.scrollY;}
   if (page === "add" && to !== "add") reset();
   if (to === "add" && !draft)
     draft = {
@@ -3081,6 +3132,14 @@ function navigate(to) {
       tags: "",
       comment: "",
     };
+  if(!offline&&(to==="saved"||to==="catalog")){
+    const want=to==="saved";
+    if(want!==cat.fav){
+      if(want)cat.back=cat.next;
+      Object.assign(cat,{fav:want,folder:null,next:want?1:cat.back||1,rows:[],more:true,scroll:0});
+    }
+    to="catalog";
+  }
   page = to;
   render();
   if (to === "catalog" && cat.scroll) window.scrollTo(0, cat.scroll);
@@ -3263,30 +3322,18 @@ function getLocal(k,def,uid=state?.id){
 function putLocal(k,value,uid=state?.id){
   try{localStorage.setItem('df3.'+uid+'.'+k,JSON.stringify(value));return true}catch{return false}
 }
-function rememberCatalog(){
-  if(!state||offline||!cat.allowed||cat.fav||cat.suggest)return;
-  const {source,genre,term,order,next,actor}=cat;
-  putLocal("catalog",{source,genre,term,order,next,actor,scroll:page==="catalog"?window.scrollY:cat.scroll||0});
-}
 function restoreCatalog(){
-  const p=getLocal("catalog",{});
-  cat.source=p.source==="rt"?"rt":"pa";
-  cat.order=p.order==="newest"?"newest":"mostviewed";
-  cat.genre=genres.some(([k])=>k===p.genre)&&(cat.source==="rt"||paTags.has(p.genre))?p.genre:"all";
-  cat.actor=cat.source==="pa"&&validActor(p.actor)?p.actor:null;
-  cat.term=typeof p.term==="string"?p.term.slice(0,80):"";
-  cat.next=Number.isInteger(p.next)&&p.next>0&&p.next<=10000?p.next:1;
-  cat.restore=Math.max(0,+p.scroll||0);
-  Object.assign(cat,{rows:[],more:true,fav:false,suggest:false});
+  const source=getLocal("source",getLocal("catalog",{}).source);
+  Object.assign(cat,{source:source==="rt"?"rt":"pa",genre:"all",term:"",actor:null,next:1,
+    order:"mostviewed",rows:[],more:true,fav:false,suggest:false,scroll:0,restore:0});
+  putLocal("source",cat.source);
+  try{
+    for(const k of ["catalog","recent"])localStorage.removeItem("df3."+state.id+"."+k);
+  }catch{}
 }
-let scrollWait;
-window.addEventListener("scroll",()=>{
-  if(page!=="catalog"||cat.more)return;
-  clearTimeout(scrollWait);scrollWait=setTimeout(rememberCatalog,260);
-},{passive:true});
 function curtain(hidden){
   document.documentElement.classList.toggle("curtained",hidden);
-  if(hidden && state && !cat.more)rememberCatalog();
+  
 }
 document.addEventListener("visibilitychange",()=>curtain(document.hidden));
 window.addEventListener("pagehide",()=>curtain(true));
@@ -3301,11 +3348,7 @@ function posterFor(n){
   const x=fromNote(n);
   return x?.image||cat.rows.find(y=>y.id===x?.id)?.image||"";
 }
-function historyRows(){return getLocal("recent",[]).map(redMovie).filter(Boolean)}
 function markOpen(x,n){
-  const before=historyRows();
-  const entry=redMovie({...before.find(v=>v.id===x.id),...x});
-  if(entry)putLocal("recent",[entry,...before.filter(v=>v.id!==x.id)].slice(0,100));
   if(n&&!n.mine&&!n.opened&&state.settings.receipts){
     n.opened=true;
     const hint=$('[data-act="watchNote:'+n.id+'"].hero3 + .postTitle + .receipt3');
@@ -3318,12 +3361,6 @@ function posterTile(x,label,act,sub){
   return '<button type="button" class="tile3" data-act="'+act+'">'+
     (x?.image?'<img loading="lazy" referrerpolicy="no-referrer" alt="" src="'+esc(x.image)+'">':icon("film",26))+
     '<strong>'+esc(label)+'</strong>'+(sub?'<small>'+esc(sub)+'</small>':"")+'</button>';
-}
-function showRecent(){
-  const rows=historyRows();
-  modal("История",'<p>Последние открытия на этом устройстве. Точное место воспроизведения зависит от плеера.</p>'+
-    (rows.length?'<div class="tiles3">'+rows.map((x,i)=>posterTile(x,x.title,"recent:"+i,x.id.startsWith("pa_")?"PornAPI":"RedTube")).join("")+'</div>':"<p>Здесь появятся открытые ролики.</p>"),
-    rows.length?btn("clearRecent","Очистить историю","text"):"");
 }
 function getFolders(){return getLocal("folders",[])}
 function showFolders(x){
@@ -3348,19 +3385,65 @@ function shelfTools(){
     (shelfIds().length?btn("randomVideo","Случайный ролик","chip3"):"")+'</div><small>Коллекции и избранное хранятся на этом устройстве. Добавляй в коллекции через «•••» в плеере.</small>';
 }
 const pressed=b=>'aria-pressed="'+!!b+'"';
+function postTime(t){
+  return Number.isFinite(t)?" · "+new Date(t).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"}):"";
+}
+function portrait32(n){
+  const name=n.mine?state.name:n.author;
+  const src=n.mine?$("#account img")?.src:"";
+  return '<i class="face32 '+(n.mine?"self":"")+'">'+(src?'<img alt="" referrerpolicy="no-referrer" src="'+esc(src)+'">':esc(Array.from(name||"•")[0].toUpperCase()))+'</i>';
+}
+function comparison32(n){
+  const a=n.mine?n.rating:n.myScore,b=n.mine?n.peerScore:n.rating;
+  if(!a&&!b)return "";
+  const bar=(label,value)=>'<div>'+label+' <b>'+(value?value+'/10':'—')+'</b><i style="--pct:'+((Number(value)||0)*10)+'%"></i></div>';
+  return '<div class="compare32">'+bar("Вы",a)+bar("Друг",b)+'</div>';
+}
+function profile(){
+  return '<div class="narrow stack"><div class="profile32">'+portrait32({mine:true})+'<div><small>Профиль</small><h1>'+esc(state.name||"Мой профиль")+'</h1></div></div>'+
+    '<div class="panel stack">'+btn("go:stats",icon("stats")+" Статистика и календарь","soft")+btn("go:settings",icon("settings")+" Настройки","soft")+btn("go:add",icon("add")+" Новая анкета","soft")+'</div></div>';
+}
+function discussion32(n){
+  if(!state.settings.threads)return "";
+  const items=n.thread||[],last=items.at(-1);
+  return btn("thread:"+n.id,last?'<b>'+(last.mine?"Вы":"Друг")+'</b> '+esc(last.text)+'<small>Комментарии · '+items.length+'</small>':"Написать комментарий","discussion32");
+}
+function openThread(id){
+  const n=notes.find(x=>x.id===id);if(!n)return;
+  const rows=n.thread||[];
+  modal("Комментарии",'<div class="thread32"><strong>'+esc(n.title||"Публикация")+'</strong>'+
+    rows.map(m=>'<p class="'+(m.mine?"self":"")+'"><small>'+(m.mine?"Вы":"Друг")+postTime(m.at)+'</small>'+esc(m.text)+'</p>').join("")+'</div>'+
+    (rows.length<10?'<textarea id="reply32" aria-label="Комментарий" maxlength="120" placeholder="Написать комментарий"></textarea>'+btn("reply:"+id,"Добавить","primary wide"):'<small>Достигнут лимит в 10 комментариев.</small>'));
+  const box=$(".thread32");box.scrollTop=box.scrollHeight;
+}
+async function sendReply(id){
+  const input=$("#reply32"),text=input?.value.trim();
+  if(!text)return input?.focus();
+  busy=true;
+  const token=input.dataset.token||(input.dataset.token=crypto.randomUUID());
+  input.readOnly=true;
+  try{
+    const body=await seal(id+":"+token,{comment:text});
+    await sync(await api("reply",{id,requestId:token,body}));
+    render(false);
+    if(input.isConnected&&dialog.open)openThread(id);
+  }catch(e){toast(message(e))}finally{busy=false;input.readOnly=false}
+}
+
 function feedPost(n){
   const x=fromNote(n);
   const title=n.title||sourceInfo(n.link)?.host||n.tags||n.comment||"Анкета";
   const poster=posterFor(n);
   const label=n.mine?(n.opened?"Вы · Открыто другом":"Вы"):(n.author||"Друг");
-  return '<article class="post3"><div class="postBy"><strong>'+esc(label)+'</strong><span>'+fmt(n.date)+'</span>'+
+  return '<article class="post3"><div class="postBy">'+portrait32(n)+'<strong>'+esc(label)+'</strong><span>'+fmt(n.date)+postTime(n.created)+'</span>'+
     btn('note:'+n.id,'•••','text','aria-label="Подробнее"')+'</div>'+
     (x?'<button class="hero3" data-act="watchNote:'+n.id+'" aria-label="Смотреть в приложении">'+(poster?'<img loading="lazy" alt="" referrerpolicy="no-referrer" src="'+esc(poster)+'">':"")+'<i>▶</i><small>'+(paID.test(x.id)?"PornAPI":"RedTube")+(x.seconds?" · "+clockLabel(x.seconds):"")+'</small></button>':coverImage(n))+
     btn("note:"+n.id,"<b>"+esc(title)+"</b>","item postTitle")+
     (x&&!n.mine&&state.settings.receipts?'<small class="receipt3">'+(n.opened?"Вы открывали этот ролик":"Автор увидит, когда вы откроете ролик")+'</small>':"")+
     (n.comment||n.highlight?'<p>'+esc(n.comment||n.highlight)+'</p>':"")+
+    comparison32(n)+
     '<div class="postFoot">'+reactions.map((face,i)=>btn("reactPost:"+n.id+":"+(i+1),face+" "+(n.reactions?.[i]||""),"quick3",pressed(n.myReaction===i+1)+(n.mine?" disabled":""))).join("")+
-    btn("note:"+n.id,"★ "+(average(n)?scoreText(n):n.mine?"—":"Оценить"),"score3")+'</div></article>';
+    btn("note:"+n.id,"★ "+(average(n)?scoreText(n):n.mine?"—":"Оценить"),"score3")+'</div>'+discussion32(n)+'</article>';
 }
 function unreadCount(){
   const seen=getLocal("seen",[]);
@@ -3517,19 +3600,19 @@ function paImage(src){return /^https:\/\/pornapi\.sbs\/wp-content\/uploads\/vl-p
 
 function favoritesRow(id){try{return redMovie(JSON.parse(localStorage.getItem(favKey()+id)))}catch{return null}}
 function quickBar(){
-  const last=historyRows()[0];
+  
   return '<div class="chips3">'+
     (cat.actor?btn("clearActor",esc(cat.actor.name)+" ×","chip3",pressed(true)):"")+
     [["all","Все"],["russian","Русское"],["amateur","Любительское"],["couple","Пары"],["pov","POV"]].map(([key,l])=>btn("quick:"+key,l,"chip3",pressed(cat.genre===key&&!cat.suggest))).join("")+
     btn("suggest3","Для вас","chip3",pressed(cat.suggest))+
-    (last?btn("recent:0","↻ Последний ролик","chip3","title=\""+esc(last.title)+"\""):"")+"</div>";
+    "</div>";
 }
 function suggestRows(){
   const scored=notes.filter(n=>(n.mine?n.rating:n.myScore)>=7 && movieId(n.link));
   const terms=new Set(scored.flatMap(n=>(n.title+" "+n.tags+" "+n.theme).toLowerCase().split(/[^\p{L}\p{N}]+/u)).filter(t=>t.length>=4));
-  const seen=new Set(historyRows().map(x=>x.id));
+  
   const points=x=>x.title.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(t=>terms.has(t)).length;
-  return {scored,rank:rows=>rows.filter(x=>!seen.has(x.id)&&!notes.some(n=>movieId(n.link)===x.id)).sort((a,b)=>points(b)-points(a)||dailyRank(a.id)-dailyRank(b.id))}
+  return {scored,rank:rows=>rows.filter(x=>!notes.some(n=>movieId(n.link)===x.id)).sort((a,b)=>points(b)-points(a)||dailyRank(a.id)-dailyRank(b.id))}
 }
 function fillDraft(x){
   if(!x)return;
@@ -3556,7 +3639,7 @@ function playerExtras(x){
     (n&&!n.mine?'<div class="playVotes" hidden>'+votesPanel(n)+'</div>':""));
 }
 function findMovie(id){
-  return cat.rows.find(v=>v.id===id)||historyRows().find(v=>v.id===id)||favoritesRow(id)||fromNote(notes.find(n=>movieId(n.link)===id)||{});
+  return cat.rows.find(v=>v.id===id)||favoritesRow(id)||fromNote(notes.find(n=>movieId(n.link)===id)||{});
 }
 function autoTitle(link){
   const id=movieId(link);
@@ -3584,10 +3667,6 @@ async function extraAction(cmd,arg,extra){
     case "clearActor":cat.actor=null;restartList();break;
     case "quick":cat.genre=arg;cat.suggest=false;cat.term="";restartList();break;
     case "suggest3":cat.suggest=!cat.suggest;cat.genre="all";cat.term="";cat.actor=null;restartList();break;
-    case "history3":showRecent();break;
-    case "recent":playVideo(historyRows()[Number(arg)]);break;
-    case "clearRecent":modal("Очистить историю?","<p>Это удалит список открытий с этого устройства. Избранное сохранится.</p>",btn("confirmClear","Очистить","danger"));break;
-    case "confirmClear":putLocal("recent",[]);dialog.close();render(false);break;
     case "tools3":{const p=dialog.querySelector(".moreTools");p.hidden=!p.hidden;break}
     case "scorePlayback":{const p=dialog.querySelector(".playVotes");p.hidden=!p.hidden;break}
     case "nextMovie":{
@@ -3870,10 +3949,10 @@ document.addEventListener(
   },
   true,
 );
-function card(x, fav, index,recentIds) {
+function card(x, fav, index) {
   return `<article class="movie">
   <button class="watch" data-act="watch:${x.id}">
-    <span class="poster">${icon("film", 26)}${x.image ? `<img loading="${index < 6 ? "eager" : "lazy"}" decoding="async" alt="" referrerpolicy="no-referrer" src="${esc(x.image)}">` : ""}<b>${clockLabel(x.seconds)}</b>${notes.some(n=>movieId(n.link)===x.id)?'<em>В ленте</em>':recentIds?.has(x.id)?'<em>Открыто</em>':""}</span>
+    <span class="poster">${icon("film", 26)}${x.image ? `<img loading="${index < 6 ? "eager" : "lazy"}" decoding="async" alt="" referrerpolicy="no-referrer" src="${esc(x.image)}">` : ""}<b>${clockLabel(x.seconds)}</b>${notes.some(n=>movieId(n.link)===x.id)?'<em>В ленте</em>':""}</span>
     <strong>${esc(x.title)}</strong></button>
   ${btn("star:" + x.id, icon("mark", 18), "keep", `aria-label="Избранное" aria-pressed="${fav}"`)}
   </article>`;
@@ -4016,12 +4095,12 @@ function showMovie(x) {
 }
 function catalog() {
   if (!cat.allowed)
-    return `<div class="narrow intro panel">${icon("film", 34)}<small>DESIRE FILES  /  3.1</small><h1>Каталог 18+</h1>
+    return `<div class="narrow intro panel">${icon("film", 34)}<small>DESIRE FILES  /  3.2</small><h1>Каталог 18+</h1>
     <p>Выбранный сервис (RedTube или PornAPI) получает поисковые запросы и видит IP при загрузке превью или плеера. В PornAPI возможна реклама. В нашу ленту попадёт только то, что ты добавишь сам.</p>
     ${btn("allowVideos", "Мне есть 18 · Открыть каталог", "primary")}${btn("go:home", "Перейти в нашу ленту", "soft")}</div>`;
   const f = cat.fav;
   return `<div class="library">
-    <div class="between top3"><h1>${f ? "Избранное" : "Каталог"}</h1>${btn("history3","История","text")}${btn("shelf", f ? "Все видео" : icon("mark", 17) + " Избранное", "soft")}</div>
+    <div class="between top3"><h1>${f ? "Избранное" : "Каталог"}</h1></div>
 
     ${f ? "" : '<div class="sources" role="group" aria-label="Источник видео">'+[["rt","RedTube"],["pa","PornAPI"]].map(([key,label])=>btn("provider:"+key,label,"soft",'aria-pressed="'+(cat.source===key)+'"')).join("")+'</div>'}
     ${
@@ -4076,9 +4155,9 @@ function pager() {
 function startList() {
   if (!$(".movies")) return;
   if (cat.more || Date.now() - cat.loadedAt > 720000) return loadMovies();
-  const fav = new Set(favorites()), recentIds=new Set(historyRows().map(x=>x.id));
+  const fav = new Set(favorites());
   $(".movies").innerHTML = cat.rows
-    .map((x, i) => card(x, fav.has(x.id), i,recentIds))
+    .map((x, i) => card(x, fav.has(x.id), i))
     .join("");
   $("#nextMovies").innerHTML =
     (cat.rows.length
@@ -4087,7 +4166,7 @@ function startList() {
         ? "В избранном пока пусто"
         : "Ничего не найдено. Измени запрос или категорию.") + pager();
   warmNext();
-  if(cat.restore){window.scrollTo(0,cat.restore);cat.restore=0}rememberCatalog();
+  if(cat.restore){window.scrollTo(0,cat.restore);cat.restore=0};
 }
 function redMovie(x) {
   if (x && paID.test(x.id) && movieId(x.url)===x.id) {
@@ -4159,12 +4238,26 @@ function restartList(next = 1) {
   window.scrollTo(0, 0);
 }
 
+let lookupDelay;
+function runLookup(input){
+  clearTimeout(lookupDelay);
+  if(!input.isConnected || page!=="catalog" || cat.fav)return;
+  const term=input.value.trim();
+  if(term===cat.term && cat.next===1 && !cat.more)return;
+  stopList();
+  Object.assign(cat,{term,restore:0,next:1,more:true,rows:[],scroll:0});
+  $(".movies").replaceChildren();
+  startList();
+}
+document.addEventListener("input",e=>{
+  if(!e.target.matches("#lookup input"))return;
+  clearTimeout(lookupDelay);
+  if(!e.isComposing)lookupDelay=setTimeout(()=>runLookup(e.target),e.target.value.trim()?400:0);
+});
 document.addEventListener("submit", (e) => {
   if (e.target.id !== "lookup") return;
   e.preventDefault();
-  cat.term = e.target.querySelector("input").value.trim();
-
-  restartList();
+  runLookup(e.target.querySelector("input"));
 });
 document.addEventListener("change", (e) => {
   if (e.target.id === "sortVideos") {
@@ -4178,7 +4271,26 @@ function closeVideo() {
   dialog.querySelector("#player")?.remove();
   currentMovie = null; activePost=null;
 }
+// A drag starting inside the dialog must never dismiss it.
+let backdropStart=null;
+function outsideDialog(e){
+  const r=dialog.getBoundingClientRect();
+  return e.target===dialog && (e.clientX<r.left || e.clientX>=r.right ||
+    e.clientY<r.top || e.clientY>=r.bottom);
+}
+dialog.addEventListener("pointerdown",e=>{
+  backdropStart=e.isPrimary && e.button===0 && outsideDialog(e)
+    ? {id:e.pointerId,x:e.clientX,y:e.clientY}:null;
+});
+dialog.addEventListener("pointercancel",()=>{backdropStart=null});
+dialog.addEventListener("click",e=>{
+  const p=backdropStart;
+  backdropStart=null;
+  if(p && outsideDialog(e) && Math.hypot(p.x-e.clientX,p.y-e.clientY)<10)
+    action("dismiss");
+});
 dialog.addEventListener("close", () => {
+  backdropStart=null;
   if (!dialog.open) closeVideo();
 });
 function starLabel(id) {
@@ -4249,7 +4361,7 @@ async function publishMovie() {
 }
 async function videoAction(cmd, arg) {
   if (cmd === "provider" && cat.allowed && ["rt","pa"].includes(arg) && arg!==cat.source) {
-    Object.assign(cat,{source:arg,actor:null,suggest:false,genre:"all",term:"",order:"mostviewed",fav:false});
+    putLocal("source",arg);Object.assign(cat,{source:arg,actor:null,suggest:false,genre:"all",term:"",order:"mostviewed",fav:false});
     return restartList();
   }
   if (cmd === "allowVideos") {
@@ -4333,6 +4445,8 @@ async function videoAction(cmd, arg) {
 async function action(act) {
   if (busy) return;
   const [cmd,arg,extra]=act.split(":");
+  if(cmd==="thread")return openThread(arg);
+  if(cmd==="reply")return sendReply(arg);
   if(state&&!offline&&await extraAction(cmd,arg,extra))return;
   if (
     state &&
