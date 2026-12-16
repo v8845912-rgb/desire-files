@@ -173,7 +173,7 @@ nav button.active,
 nav button.active svg {
   stroke-width: 2.2;
 }
-nav button:nth-child(2) svg {
+nav button.active svg {
   background: var(--accent);
   border-radius: 8px;
   color: white;
@@ -2020,6 +2020,95 @@ dialog .compactRed #player {
 .library .sources button[aria-pressed="true"] {background:var(--accent);color:white}
 .paActions {display:grid;grid-template-columns:1fr 42px;gap:6px}
 .cinema small {color:var(--muted)}
+
+/* DESIRE FILES 3 */
+:root{--accent:#9f304e;--rose:#f09ab2}
+html.curtained body{visibility:hidden!important}
+html.curtained,html.curtained dialog::backdrop{background:#09090b!important}
+html.curtained dialog{visibility:hidden!important}
+nav button{position:relative}
+.dot3{position:absolute;background:#ff92ad;top:3px;right:17%;width:8px;height:8px;border-radius:50%;box-shadow:0 0 0 3px #151519}
+.library{gap:10px}
+.top3{gap:5px}
+.top3 h1{margin:0 auto 0 0}
+.top3 .text,.top3 .soft{font-size:13px;padding:0 10px;min-height:36px}
+.library .sources{margin:0}
+.library #lookup{margin:0;align-items:stretch}
+.library #lookup input,.library #lookup button{height:44px;min-height:44px;margin:0}
+.filterBar{gap:5px}
+.filterBar button.soft,.filterBar #sortVideos{min-height:38px;line-height:1.15;font-size:13px;padding:5px 9px}
+.filterBar #sortVideos{max-width:39%;margin-left:auto}
+.chips3,.feedTabs{display:flex;gap:6px;max-width:100%;overflow:auto;scrollbar-width:none;min-width:0}
+.chips3::-webkit-scrollbar,.feedTabs::-webkit-scrollbar{display:none}
+.chip3,.feedTabs button{flex:none;white-space:nowrap;min-height:34px;padding:5px 12px;font-size:13px;border:1px solid #303036;background:#161619;border-radius:24px;color:#ceced4}
+.chip3[aria-pressed=true],.feedTabs button.active{background:#441f2c;color:#ffc2d1;border-color:#723348}
+.library .movies{margin-top:3px}
+.poster em{position:absolute;bottom:6px;left:6px;border-radius:5px;padding:3px 6px;font:600 11px system-ui;color:#fff;background:#6c1a34ed;max-width:56%;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+dialog:has(#genrePicker){width:min(96vw,1100px);max-width:96vw;padding:16px;max-height:96dvh}
+#genrePicker{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+#genreList{max-height:60dvh;overflow-y:auto;scrollbar-width:thin}
+.dirHeader,.dirPager,.playerTools,.postBy,.postFoot{display:flex;align-items:center;gap:7px;min-width:0}
+.dirHeader input,.dirHeader select{min-width:0;margin:0;height:44px;padding:8px;font-size:14px}
+.dirHeader select{width:auto;max-width:44%}
+.dirPager{justify-content:center;margin:10px 0}
+.dirPager span{color:var(--muted);font-size:13px}
+.tiles3{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));margin:10px 0}
+.tile3,.hero3{position:relative;display:grid;place-items:center;isolation:isolate;width:100%;aspect-ratio:3/2;overflow:hidden;background:radial-gradient(ellipse at 75% 4%,#552137,transparent 90%),#1d1720;border-radius:12px;padding:0;color:#e897ac}
+.tile3 img,.hero3 img{position:absolute;width:100%;height:100%;object-fit:cover;inset:0;z-index:1}
+.tile3 strong,.tile3 small,.hero3 small,.hero3 i{z-index:2;position:absolute;color:white}
+.tile3 strong{bottom:0;left:0;right:0;font-size:14px;text-align:left;background:linear-gradient(transparent,#07070aec);padding:24px 10px 9px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.tile3 small,.hero3 small{background:#08090bc7;top:7px;right:7px;padding:4px 7px;border-radius:6px;font-size:11px}
+.hero3{aspect-ratio:16/9;border-radius:10px}
+.hero3 i{font:normal 16px system-ui;border-radius:50%;padding:12px 14px 12px 17px;background:#14141aba;border:1px solid #ffffff3d}
+.feed3{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.post3{background:#141418;border:1px solid #2a292e;border-radius:18px;padding:0 12px 11px;min-width:0;overflow:hidden}
+.postBy{height:45px;font-size:13px;gap:10px}
+.postBy span{color:var(--muted);font-size:12px}
+.postBy button{margin-left:auto}
+.stream #feed .postTitle{display:block;min-height:0;padding:12px 0 8px;text-align:left;border:0;background:none;width:100%}
+.stream #feed .postTitle b{font-size:16px;line-height:1.32;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.post3 p{font-size:14px;color:#d4cdd1;margin:0 0 10px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.postFoot{gap:5px;flex-wrap:wrap}
+.quick3,.score3{padding:0 9px;min-height:34px;background:#232329;border-radius:10px;font-size:14px}
+.score3{color:#ffd093;margin-left:auto;font-size:13px}
+.quick3[aria-pressed=true]{background:#60243a;box-shadow:inset 0 0 0 1px #ae4564}
+.quick3:disabled{opacity:.82}
+.notice3{display:block;font-size:12px;color:#aba6ad;margin-top:8px}
+.playerTools button{min-width:0;flex:auto;font-size:13px;padding:6px 9px}
+.moreTools[hidden],.playVotes[hidden]{display:none}
+.moreTools:not([hidden]){display:flex;gap:6px;align-items:center}
+.moreTools button,.moreTools a.openLink{flex:1;margin:0;font-size:13px;padding:7px}
+dialog:has(.compactRed):has(.playVotes:not([hidden])),dialog:has(.compactRed):has(.moreTools:not([hidden])){overflow-y:auto}
+dialog .compactRed .playerTools button{padding:0 5px}
+.cinema small:empty{display:none}
+.tagsMore summary{cursor:pointer;color:var(--rose);font-size:14px;padding:8px 0}
+.prefs3 h3{margin:10px 0}
+@media(min-width:730px){
+ .tiles3{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .feed3{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+ .stream{max-width:100%}
+}
+@media(min-width:840px){
+ main:has(.library){max-width:1640px;padding-top:22px}
+ .library{grid-template-columns:minmax(0,1fr) auto;gap:12px 16px}
+ .library>*{grid-column:1/-1}
+ .library .top3{grid-area:1/1}
+ .library .sources{grid-area:1/2;width:315px;justify-self:end}
+ .library:has(.sources) #lookup{grid-area:2/1}
+ .library .filterBar{grid-area:2/2;justify-content:flex-end}
+ .library .movies{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 14px}
+ .library:not(:has(.sources)) .top3{grid-column:1/-1}
+}
+@media(min-width:1340px){.library .movies{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:415px){
+ .filterBar button.soft,.filterBar #sortVideos{font-size:12px;padding:4px 6px}
+ .top3 h1{font-size:21px}
+ .top3 button.text,.top3 button.soft{padding:0 6px;font-size:12px}
+ .tile3 strong{font-size:12px}
+ .quick3,.score3{padding:0 6px}
+ .playerTools button{font-size:12px}
+}
+
 </style>
     
   </head>
@@ -2088,7 +2177,7 @@ const pages = {
   add: "Анкета",
 
   stats: "Статистика",
-  settings: "Настройки",
+  ...(offline ? {settings:"Настройки"} : {}),
 };
 const formats = ["Видео", "Сцена", "Фильм", "Фотосет", "Аудио", "Другое"];
 const symbols = ["film", "film", "film", "file", "audio", "file"];
@@ -2232,7 +2321,7 @@ const noteFields = [
   "recommend",
   "comment",
   "moment",
-  "cover",
+  "cover", "poster", "duration",
 ];
 const options = {
   theme: [
@@ -2346,6 +2435,7 @@ async function sync(data) {
   readArchive();
   readBookmarks();
   lastSync = Date.now();
+  updateBadge();
 }
 let searchFiltered = false;
 function isPhoto(d) {
@@ -2567,6 +2657,7 @@ function linkPanel(n) {
 }
 function filteredNotes() {
   switch (feedFilter) {
+    case "friend":return notes.filter(n=>!n.mine);
     case "mine":
       return notes.filter((n) => n.mine);
     case "saved":
@@ -2581,7 +2672,7 @@ function feedBlock() {
   const list = filteredNotes();
   const tabs = [
     ["all", "Все"],
-    ["top", "Рейтинг"],
+    ["friend","От друга"], ["top", "Лучшие"],
     ["mine", "Мои"],
     ["saved", "Закладки"],
   ];
@@ -2590,9 +2681,9 @@ function feedBlock() {
       ? btn("all", icon("search", 19), "text", 'aria-label="Поиск по ленте"')
       : "") +
     btn("refresh", icon("refresh", 18), "text", 'aria-label="Обновить ленту"');
-  return `<div id="feed">${section("Наша лента", '<div class="row">' + actions + "</div>")}
+  return `<div id="feed">${section("Лента", '<div class="row">' + actions + "</div>")}
   ${notes.length ? `<div class="switcher feedTabs">${tabs.map(([key, label]) => btn("filter:" + key, label, feedFilter === key ? "active" : "", `aria-pressed="${key === feedFilter}"`)).join("")}</div>` : ""}
-  ${list.length || !notes.length ? noteList(list.slice(0, 10)) : `<div class="panel empty">${icon(feedFilter === "saved" ? "mark" : "file", 26)}<h3>${feedFilter === "saved" ? "Закладок пока нет" : feedFilter === "top" ? "Пока нет оценок" : "У вас пока нет анкет"}</h3>${feedFilter === "saved" ? "<p>Откройте анкету и нажмите «В закладки».</p>" : ""}</div>`}
+  ${list.length || !notes.length ? (!offline&&list.length?'<div class="feed3">'+list.slice(0,10).map(feedPost).join("")+"</div>":noteList(list.slice(0,10))) : `<div class="panel empty">${icon(feedFilter === "saved" ? "mark" : "file", 26)}<h3>${feedFilter === "saved" ? "Закладок пока нет" : feedFilter === "top" ? "Пока нет оценок" : "У вас пока нет анкет"}</h3>${feedFilter === "saved" ? "<p>Откройте анкету и нажмите «В закладки».</p>" : ""}</div>`}
   ${list.length > 10 ? btn("more", "Показать все · " + list.length, "soft wide") : ""}
   ${feedFilter === "saved" && list.length ? "<small>Закладки сохраняются только на этом устройстве.</small>" : ""}</div>`;
 }
@@ -2624,14 +2715,12 @@ function votesPanel(n) {
  }
  <div class="faces">${reactions.map((face, i) => btn("reaction:" + (i + 1), face + " " + (n.reactions?.[i] || 0), "", `aria-pressed="${n.myReaction === i + 1}" ${n.mine ? "disabled" : ""}`)).join("")}</div><small role="status"></small></div>`;
 }
-async function setVote(field, value) {
-  const box = $("dialog .votes"),
-    n = notes.find((x) => x.id === box?.dataset.id);
+async function setVote(field,value,postId){
+  const box = postId?null:$("dialog .votes"), n=notes.find(x=>x.id===(postId||box?.dataset.id));
   if (!n || n.mine) return;
   const prev = field === "score" ? n.myScore : n.myReaction;
   busy = true;
-  box.inert = true;
-  box.querySelector("[role=status]").textContent = "Сохраняем…";
+  if(box){box.inert=true;box.querySelector("[role=status]").textContent="Сохраняем…"}
   try {
     const result = await api("vote", {
       id: n.id,
@@ -2640,20 +2729,19 @@ async function setVote(field, value) {
     });
     await sync(result);
     const fresh = notes.find((x) => x.id === n.id);
-    if (fresh && box.isConnected) box.outerHTML = votesPanel(fresh);
+    if (fresh && box?.isConnected) box.outerHTML = votesPanel(fresh);
     if (!fresh) dialog.close();
     render(false);
   } catch (e) {
-    if (box.isConnected)
-      box.querySelector("[role=status]").textContent = message(e);
+    if(box?.isConnected)box.querySelector("[role=status]").textContent=message(e);else toast(message(e));
   } finally {
     busy = false;
-    box.inert = false;
+    if(box)box.inert = false;
   }
 }
 function home() {
   const { count, settings: s } = state;
-  return `<div class="stream"><div class="hero compact">${flowArt()}<div class="grow"><div class="count"><strong>${count}</strong> из ${s.goal} · ${s.paused ? "Пауза" : "Сегодня"}</div><div class="goal"><i style="width:${Math.min(100, (count / s.goal) * 100)}%"></i></div></div>${s.paused ? btn("go:settings", "Настройки", "primary") : btn("go:add", icon("add", 17) + "Анкета", "primary")}</div>${feedBlock()}</div>`;
+  return `<div class="stream"><div class="hero compact">${flowArt()}<div class="grow"><div class="count"><strong>${count}</strong> из ${s.goal} · ${s.paused ? "Пауза" : "Сегодня"}</div><div class="goal"><i style="width:${Math.min(100, (count / s.goal) * 100)}%"></i></div></div>${s.paused ? btn("go:settings", "Настройки", "primary") : btn("go:add", icon("add", 17) + "Анкета", "primary")}</div>${!offline&&state.settings.receipts?'<small class="notice3">Автор увидит, когда ты откроешь видео из ленты.</small>':""}${feedBlock()}</div>`;
 }
 function statsTabs() {
   return (
@@ -2857,12 +2945,12 @@ function settings() {
  <label class="field">Дневная цель<input id="goal" type="number" min="3" step="1" inputmode="numeric" value="${s.goal}"></label><p>Минимальное значение — 3. По умолчанию — 5. Новый день начинается в 00:00 по Минску.</p>
  ${toggle("paused", "Пауза", "Временно отключает добавление записей", s.paused)}
  ${offline ? "" : toggle("haptics", "Тактильный отклик", "На поддерживаемых устройствах Telegram", s.haptics)}
- </div>${btn("settings", "Сохранить настройки", "primary")}<div class="alert" role="alert"></div><div id="access">${accessPanel()}</div></div>
+ </div>${prefsPanel(s)}${btn("settings", "Сохранить настройки", "primary")}<div class="alert" role="alert"></div><div id="access">${accessPanel()}</div></div>
  <div>${section("Конфиденциальность")}<div class="panel stack">
- <p>${offline ? "Демоверсия не подключена к общей ленте." : "Анкеты видны всем нынешним и будущим участникам. Владелец сервера имеет доступ к ключу ленты. Свою анкету можно изменить или удалить. Владелец может удалять публикации. В Telegram ничего не отправляется."}</p><p>Ваши счётчики и цель не показываются в ленте. Удаление статистики не удаляет анкеты.</p>
+ <p>${offline ? "Демоверсия не подключена к общей ленте." : "Анкеты видны всем нынешним и будущим участникам. Владелец сервера имеет доступ к ключу ленты. Свою анкету можно изменить или удалить. Владелец может удалять публикации. Бот отправляет нейтральные уведомления без названий и ссылок. При открытии видео из ленты автор видит отметку открытия. История остаётся на устройстве."}</p><p>Ваши счётчики и цель не показываются в ленте. Удаление статистики не удаляет анкеты.</p>
  ${archive.length ? btn("legacy", "Личный архив", "soft") + btn("wipe:notes", "Удалить личный архив", "danger") : ""}
  ${btn("wipe:stats", "Очистить мою статистику", "danger")}
- <small>DESIRE FILES · 1.3.0</small></div></div></div>`
+ <small>DESIRE FILES · 3.0</small></div></div></div>`
   );
 }
 
@@ -2903,7 +2991,7 @@ function form() {
  <div>${field("link", "Ссылка", "https://…", 1000)}<div id="sourceHint">${sourceHint(d.link)}</div></div>
  ${field("title", "Название", "Как найти в ленте?")}
  ${tagOptions("theme", "Категория")}
- ${field("tags", "Теги", "Через запятую")}
+ <details class="tagsMore" ${d.tags?"open":""}><summary>Теги · необязательно</summary>${field("tags", "Теги", "Через запятую")}</details>
  <div><span class="field">Оценка</span><div class="rating">${range(10)
    .map((i) =>
      btn("rate:" + (i + 1), i + 1, "", `aria-pressed="${d.rating === i + 1}"`),
@@ -2937,6 +3025,7 @@ function render(scroll = true) {
   view.innerHTML = { home, catalog, calendar, stats, settings, add: form }[
     page
   ]();
+  updateBadge();
   if (page === "catalog") startList();
   if (agreed && $("#consent")) {
     $("#consent").checked = true;
@@ -2973,7 +3062,7 @@ function navigate(to) {
     );
     return;
   }
-  if (page === "catalog") cat.scroll = window.scrollY;
+  if(page==="catalog"){cat.scroll=window.scrollY;rememberCatalog()}
   if (page === "add" && to !== "add") reset();
   if (to === "add" && !draft)
     draft = {
@@ -3161,35 +3250,342 @@ const genreGroups = [
   ]],
 ];
 const genres = [["all", "Все категории"], ...genreGroups.flatMap((g) => g[1])];
-function genreChoices(term = "") {
-  const match = term.trim().toLowerCase().replaceAll("ё", "е");
-  const groups = [["", [genres[0]]], ...genreGroups];
-  const html = groups
-    .map(([group, items]) => {
-      const matches = items.filter(([id]) => cat.source !== "pa" || paTags.has(id)).filter(([id, label]) =>
-        (id + " " + label).toLowerCase().replaceAll("ё", "е").includes(match),
-      );
-      if (!matches.length) return "";
-      return `<section>${group ? `<h3>${group}</h3>` : ""}<div class="genreGrid">${matches.map(([id, label]) => btn("genre:" + id, label + (id === cat.genre ? " ✓" : ""), cat.genre === id ? "primary" : "soft", `aria-pressed="${id === cat.genre}"`)).join("")}</div></section>`;
-    })
-    .join("");
-  return html || "<p>Совпадений нет. Попробуй другое название.</p>";
+const tagCounts={"russian":4646,"european":17827,"czech":5334,"french":846,"italian":833,"spanish":2098,"british":1902,"german":827,"american":532,"australian":1033,"asian":4407,"japanese":361,"latina":12097,"mexican":1405,"brazilian":557,"sensual":531,"passionate":2664,"couple":7717,"solo":13439,"amateur":16308,"pov":22849,"4k":48228,"compilation":743,"interview":1795,"massage":3722,"lingerie":14179,"stockings":14313,"tattoo":40117,"fitness":1361,"yoga":573,"outdoor":12976,"beach":419,"pool":1285,"shower":2653,"bathroom":2991,"hotel":1614,"bedroom":1885,"kitchen":337,"office":2194,"gym":765,"car":2674,"brunette":73006,"blonde":48801,"redhead":11824,"brown-hair":2191,"short-hair":15013,"long-hair":10184,"athletic":15148,"curvy":620,"tall-girls":1214,"piercing":19112,"glasses":3374,"bikini":1695,"dress":1163,"skirt":2219,"miniskirt":1614,"uniform":1474,"pantyhose":1913,"latex":522,"high-heels":15240,"hd":29856,"close-up":1206,"female-pov":945,"male-pov":1474,"cinematic-story":752,"professional-production":852,"casting":5002,"behind-the-scenes":871,"reality":1651,"party":1100,"striptease":4640,"sport":496,"home":681};
+// Preferences and lists are scoped to one Telegram profile on this device.
+function getLocal(k,def,uid=state?.id){
+  try{return JSON.parse(localStorage.getItem('df3.'+uid+'.'+k))??def}catch{return def}
 }
-function chooseCategory() {
-  modal(
-    "Категории",
-    `<div id="genrePicker"><input type="search" placeholder="Поиск по категориям" aria-label="Поиск по категориям" id="genreFind" maxlength="60"><div id="genreList">${genreChoices()}</div></div>`,
-  );
-  $("#genreFind").oninput = (e) => {
-    const el = $("#genreList");
-    el.innerHTML = genreChoices(e.target.value);
-    el.scrollTop = 0;
+function putLocal(k,value,uid=state?.id){
+  try{localStorage.setItem('df3.'+uid+'.'+k,JSON.stringify(value));return true}catch{return false}
+}
+function rememberCatalog(){
+  if(!state||offline||!cat.allowed||cat.fav||cat.suggest)return;
+  const {source,genre,term,order,next,actor}=cat;
+  putLocal("catalog",{source,genre,term,order,next,actor,scroll:page==="catalog"?window.scrollY:cat.scroll||0});
+}
+function restoreCatalog(){
+  const p=getLocal("catalog",{});
+  cat.source=p.source==="rt"?"rt":"pa";
+  cat.order=p.order==="newest"?"newest":"mostviewed";
+  cat.genre=genres.some(([k])=>k===p.genre)&&(cat.source==="rt"||paTags.has(p.genre))?p.genre:"all";
+  cat.actor=cat.source==="pa"&&validActor(p.actor)?p.actor:null;
+  cat.term=typeof p.term==="string"?p.term.slice(0,80):"";
+  cat.next=Number.isInteger(p.next)&&p.next>0&&p.next<=10000?p.next:1;
+  cat.restore=Math.max(0,+p.scroll||0);
+  Object.assign(cat,{rows:[],more:true,fav:false,suggest:false});
+}
+let scrollWait;
+window.addEventListener("scroll",()=>{
+  if(page!=="catalog"||cat.more)return;
+  clearTimeout(scrollWait);scrollWait=setTimeout(rememberCatalog,260);
+},{passive:true});
+function curtain(hidden){
+  document.documentElement.classList.toggle("curtained",hidden);
+  if(hidden && state && !cat.more)rememberCatalog();
+}
+document.addEventListener("visibilitychange",()=>curtain(document.hidden));
+window.addEventListener("pagehide",()=>curtain(true));
+window.addEventListener("pageshow",()=>curtain(document.hidden));
+tg?.onEvent?.("deactivated",()=>curtain(true));
+tg?.onEvent?.("activated",()=>curtain(false));
+function fromNote(n){
+  return redMovie({id:movieId(n.link),url:n.link,title:n.title,image:n.poster,seconds:n.duration});
+}
+function posterFor(n){
+  if(!cat.allowed)return "";
+  const x=fromNote(n);
+  return x?.image||cat.rows.find(y=>y.id===x?.id)?.image||"";
+}
+function historyRows(){return getLocal("recent",[]).map(redMovie).filter(Boolean)}
+function markOpen(x,n){
+  const before=historyRows();
+  const entry=redMovie({...before.find(v=>v.id===x.id),...x});
+  if(entry)putLocal("recent",[entry,...before.filter(v=>v.id!==x.id)].slice(0,100));
+  if(n&&!n.mine&&!n.opened&&state.settings.receipts){
+    n.opened=true;
+    const hint=$('[data-act="watchNote:'+n.id+'"].hero3 + .postTitle + .receipt3');
+    api("opened",{id:n.id}).then(()=>{
+      if(hint?.isConnected)hint.textContent="Вы открывали этот ролик";
+    }).catch(()=>{n.opened=false});
+  }
+}
+function posterTile(x,label,act,sub){
+  return '<button type="button" class="tile3" data-act="'+act+'">'+
+    (x?.image?'<img loading="lazy" referrerpolicy="no-referrer" alt="" src="'+esc(x.image)+'">':icon("film",26))+
+    '<strong>'+esc(label)+'</strong>'+(sub?'<small>'+esc(sub)+'</small>':"")+'</button>';
+}
+function showRecent(){
+  const rows=historyRows();
+  modal("История",'<p>Последние открытия на этом устройстве. Точное место воспроизведения зависит от плеера.</p>'+
+    (rows.length?'<div class="tiles3">'+rows.map((x,i)=>posterTile(x,x.title,"recent:"+i,x.id.startsWith("pa_")?"PornAPI":"RedTube")).join("")+'</div>':"<p>Здесь появятся открытые ролики.</p>"),
+    rows.length?btn("clearRecent","Очистить историю","text"):"");
+}
+function getFolders(){return getLocal("folders",[])}
+function showFolders(x){
+  const folders=getFolders();
+  modal("Коллекции",'<div class="stack">'+folders.map((f,i)=>btn("folder:"+i,esc(f.name)+(f.ids.includes(x.id)?" ✓":""),"soft")).join("")+
+    '<input aria-label="Новая коллекция" id="newFolder" maxlength="36" placeholder="Название коллекции">'+btn("newFolder","Создать и добавить","primary")+'</div>');
+  pendingFolder=x;
+}
+let pendingFolder=null;
+function rememberFavorite(x){
+  const ids=favorites();
+  localStorage.setItem(favKey()+x.id,JSON.stringify(redMovie(x)));
+  if(!ids.includes(x.id))localStorage.setItem(favKey(),JSON.stringify([x.id,...ids]));
+}
+function shelfIds(){
+  const filter=getFolders()[cat.folder]?.ids;
+  return favorites().filter(id=>videoID(id)&&(!filter||filter.includes(id)));
+}
+function shelfTools(){
+  return '<div class="chips3">'+btn("pickFolder:all","Все","chip3",pressed(cat.folder==null))+
+    getFolders().map((f,i)=>btn("pickFolder:"+i,esc(f.name),"chip3",pressed(cat.folder===i))).join("")+
+    (shelfIds().length?btn("randomVideo","Случайный ролик","chip3"):"")+'</div><small>Коллекции и избранное хранятся на этом устройстве. Добавляй в коллекции через «•••» в плеере.</small>';
+}
+const pressed=b=>'aria-pressed="'+!!b+'"';
+function feedPost(n){
+  const x=fromNote(n);
+  const title=n.title||sourceInfo(n.link)?.host||n.tags||n.comment||"Анкета";
+  const poster=posterFor(n);
+  const label=n.mine?(n.opened?"Вы · Открыто другом":"Вы"):(n.author||"Друг");
+  return '<article class="post3"><div class="postBy"><strong>'+esc(label)+'</strong><span>'+fmt(n.date)+'</span>'+
+    btn('note:'+n.id,'•••','text','aria-label="Подробнее"')+'</div>'+
+    (x?'<button class="hero3" data-act="watchNote:'+n.id+'" aria-label="Смотреть в приложении">'+(poster?'<img loading="lazy" alt="" referrerpolicy="no-referrer" src="'+esc(poster)+'">':"")+'<i>▶</i><small>'+(paID.test(x.id)?"PornAPI":"RedTube")+(x.seconds?" · "+clockLabel(x.seconds):"")+'</small></button>':coverImage(n))+
+    btn("note:"+n.id,"<b>"+esc(title)+"</b>","item postTitle")+
+    (x&&!n.mine&&state.settings.receipts?'<small class="receipt3">'+(n.opened?"Вы открывали этот ролик":"Автор увидит, когда вы откроете ролик")+'</small>':"")+
+    (n.comment||n.highlight?'<p>'+esc(n.comment||n.highlight)+'</p>':"")+
+    '<div class="postFoot">'+reactions.map((face,i)=>btn("reactPost:"+n.id+":"+(i+1),face+" "+(n.reactions?.[i]||""),"quick3",pressed(n.myReaction===i+1)+(n.mine?" disabled":""))).join("")+
+    btn("note:"+n.id,"★ "+(average(n)?scoreText(n):n.mine?"—":"Оценить"),"score3")+'</div></article>';
+}
+function unreadCount(){
+  const seen=getLocal("seen",[]);
+  return notes.filter(n=>!n.mine&&!seen.includes(n.id)).length
+}
+function updateBadge(){
+  if(!state||offline)return;
+  const b=$('nav [data-act="go:home"]');
+  if(!b)return;
+  if(page==="home")putLocal("seen",notes.map(n=>n.id));
+  b.querySelector(".dot3")?.remove();
+  if(unreadCount())b.insertAdjacentHTML("beforeend",'<span class="dot3" aria-label="Новые публикации"></span>');
+}
+function prefsPanel(s){
+  if(offline)return "";
+  const desktop=["tdesktop","macos"].includes(tg?.platform);
+  return '<div class="panel prefs3">'+(desktop?toggle("fullscreen3","Весь экран на ПК","При следующем открытии на этом устройстве",getLocal("full",true)):"")+
+    (s.receipts?'<h3>Уведомления бота</h3>'+[["post","Публикации"],["reaction","Реакции"],["score","Оценки"]].map(([key,title])=>toggle("alert_"+key,title,"",s.alerts?.[key]!==false)).join(""):"")+'</div>'
+}
+function validActor(a){return a&&typeof a.name==="string"&&typeof a.slug==="string"&&a.slug.length<=191&&!!a.slug}
+const directory={type:"genre",term:"",sort:"count",page:1,items:[],seq:0};
+const metadataCache=new Map();
+async function paMeta(route){
+  if(metadataCache.has(route))return metadataCache.get(route);
+  const res=await fetch("https://pornapi.sbs/wp-json/video-library/v1/"+route,{credentials:"omit",referrerPolicy:"origin",signal:AbortSignal.timeout(14000)});
+  if(!res.ok)throw Error("NETWORK");
+  const data=await res.json();
+  if(!Array.isArray(data.items))throw Error("NETWORK");
+  if(metadataCache.size>100)metadataCache.clear();
+  metadataCache.set(route,data);
+  return data;
+}
+function directoryOpen(type){
+  Object.assign(directory,{type,term:"",sort:"count",page:1});
+  modal(type==="genre"?"Категории":"Модели",'<div id="genrePicker"><div class="dirHeader"><input type="search" id="genreFind" maxlength="60" placeholder="'+(type==="genre"?"Поиск по категориям":"Имя модели")+'"><select id="dirSort" aria-label="Сортировка плиток"><option value="count">Популярные</option><option value="name">А — Я</option><option value="mix">Интересные</option></select></div><div id="genreList"></div></div>');
+  let timer;
+  $("#genreFind").oninput=e=>{
+    directory.term=e.target.value.trim();directory.page=1;
+    clearTimeout(timer);
+    timer=setTimeout(()=>{if(e.target.isConnected)directoryPaint()},type==="genre"?0:400);
   };
+  $("#dirSort").onchange=e=>{directory.sort=e.target.value;directory.page=1;directoryPaint()};
+  directoryPaint()
 }
+const tileCache=new Map();
+const artRequests={pa:[],rt:[]};
+async function tileArt(box,items,seq){
+  for(const [index,item] of items.entries()){
+    if(!box.isConnected||directory.seq!==seq)return;
+    const target=box.querySelector('[data-slot="'+index+'"]');
+    if(!target)continue;
+    const key=(cat.source==="rt"?"rt=":item.model?"actor":"tag")+(cat.source==="rt"?"":"=")+encodeURIComponent(item.slug);
+    let tile=tileCache.get(key);
+    if(!tile){
+      // Permit one row immediately. Leave quota for navigation and searches.
+      const recent=artRequests[cat.source];
+      const pause=cat.source==="pa"?11000:5000;
+      if(recent.length>=4)await new Promise(resolve=>setTimeout(resolve,Math.max(0,recent[0]+pause-Date.now())));
+      if(!box.isConnected||directory.seq!==seq)return;
+      if(recent.length>=4)recent.shift();
+      recent.push(Date.now());
+      try{
+        if(cat.source==="rt"){
+          const data=await catalogPage(item.slug,1,"mostviewed");
+          tile={image:redMovie(data.videos[0])?.image,count:data.total};
+        }else{
+          const data=await paMeta("videos?per_page=1&orderby=views&order=desc&"+key);
+          tile={image:paImage(data.items[0]?.poster?.local_url),count:data.pagination?.total};
+        }
+        if(!tile.count)tile.count=item.count;
+        if(tileCache.size>=160)tileCache.delete(tileCache.keys().next().value);
+        tileCache.set(key,tile)
+      }catch{continue}
+    }
+    if(!target.isConnected||seq!==directory.seq)return;
+    target.innerHTML=posterTile(tile,item.name,item.action,tile.count?("▶ "+tile.count):"");
+  }
+}
+async function directoryPaint(){
+  const d=directory, seq=++d.seq, box=$("#genreList");
+  if(!box)return;
+  const model=d.type==="model", per=8, search=normalizeTerm(d.term);
+  let rows,total;
+  box.innerHTML='<p role="status">Загрузка…</p>';
+  try{
+    if(model){
+      const params=new URLSearchParams({per_page:per,page:d.page,orderby:d.sort==="name"?"name":"count",order:d.sort==="name"?"asc":"desc",q:d.term});
+      const data=await paMeta("actors?"+params);
+      rows=data.items.filter(validActor).map(a=>({...a,model:true,count:a.video_count}));
+      total=data.pagination.total_pages;
+    }else{
+      const data=genres.slice(1).filter(([id,label])=>(cat.source!=="pa"||paTags.has(id))&&normalizeTerm(label+" "+id).includes(search)).map(([slug,name])=>({name,slug,count:cat.source==="pa"?tagCounts[slug]:0}));
+      if(d.sort==="name")data.sort((a,b)=>a.name.localeCompare(b.name,"ru"));
+      else if(d.sort==="count")data.sort((a,b)=>(b.count||0)-(a.count||0));
+      const first=data.findIndex(a=>a.slug==="russian");
+      if(!search&&d.sort==="count"&&first>0)data.unshift(...data.splice(first,1));
+      if(d.sort==="mix")data.sort((a,b)=>dailyRank(a.slug)-dailyRank(b.slug));
+      rows=data.slice((d.page-1)*per,d.page*per);total=Math.ceil(data.length/per)
+    }
+    if(!box.isConnected||seq!==d.seq)return;
+    if(model&&d.sort==="mix")rows.sort((a,b)=>dailyRank(a.slug)-dailyRank(b.slug));
+    d.items=rows;
+    box.innerHTML=(!model?btn("genre:all","Все категории","soft wide"):'<small>На обложках — кадры из роликов</small>')+
+      '<div class="tiles3">'+rows.map((item,i)=>{
+        item.action=model?"actor:"+i:"genre:"+item.slug;
+        const tile=cat.source==="pa"?tileCache.get((model?"actor":"tag")+"="+encodeURIComponent(item.slug)):null;
+        return '<div data-slot="'+i+'">'+posterTile(tile,item.name,item.action,item.count?"▶ "+item.count:"")+'</div>';
+      }).join("")+'</div>'+(rows.length?"":"<p>Ничего не найдено</p>")+
+      (total>1?'<div class="dirPager">'+btn("dirPage:"+(d.page-1),"←","soft",disabled(d.page<=1))+'<span>'+d.page+' / '+total+'</span>'+btn("dirPage:"+(d.page+1),"→","soft",disabled(d.page>=total))+'</div>':"");
+    box.scrollTop=0;
+    tileArt(box,rows,seq);
+  }catch{if(box.isConnected&&seq===d.seq)box.innerHTML="<p>Не удалось загрузить список.</p>"+btn("dirPage:"+d.page,"Повторить","soft")}
+}
+function dailyRank(name){return [...name+today()].reduce((v,c)=>Math.imul(v^c.charCodeAt(0),16777619)>>>0,2166136261)}
+function paImage(src){return /^https:\/\/pornapi\.sbs\/wp-content\/uploads\/vl-posters\//.test(src)?src:""}
+
+function favoritesRow(id){try{return redMovie(JSON.parse(localStorage.getItem(favKey()+id)))}catch{return null}}
+function quickBar(){
+  const last=historyRows()[0];
+  return '<div class="chips3">'+
+    (cat.actor?btn("clearActor",esc(cat.actor.name)+" ×","chip3",pressed(true)):"")+
+    [["all","Все"],["russian","Русское"],["amateur","Любительское"],["couple","Пары"],["pov","POV"]].map(([key,l])=>btn("quick:"+key,l,"chip3",pressed(cat.genre===key&&!cat.suggest))).join("")+
+    btn("suggest3","Для вас","chip3",pressed(cat.suggest))+
+    (last?btn("recent:0","↻ Последний ролик","chip3","title=\""+esc(last.title)+"\""):"")+"</div>";
+}
+function suggestRows(){
+  const scored=notes.filter(n=>(n.mine?n.rating:n.myScore)>=7 && movieId(n.link));
+  const terms=new Set(scored.flatMap(n=>(n.title+" "+n.tags+" "+n.theme).toLowerCase().split(/[^\p{L}\p{N}]+/u)).filter(t=>t.length>=4));
+  const seen=new Set(historyRows().map(x=>x.id));
+  const points=x=>x.title.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(t=>terms.has(t)).length;
+  return {scored,rank:rows=>rows.filter(x=>!seen.has(x.id)&&!notes.some(n=>movieId(n.link)===x.id)).sort((a,b)=>points(b)-points(a)||dailyRank(a.id)-dailyRank(b.id))}
+}
+function fillDraft(x){
+  if(!x)return;
+  draft.title=x.title;draft.link=x.url;draft.format="Видео";draft.poster=x.image||"";
+  draft.duration=String(x.seconds||"");
+}
+let activePost=null;
+function restorePost(id){
+  closeVideo();
+  if(id&&notes.some(n=>n.id===id))return action("note:"+id);
+  dialog.close();
+}
+function playerExtras(x){
+  const n=activePost;
+  const src=sharedPlayback?filteredNotes().map(fromNote).filter(Boolean):cat.rows;
+  const pos=src.findIndex(r=>r.id===x.id);
+  const next=pos>=0&&src.length>1?src[(pos+1)%src.length]:src.find(y=>y.id!==x.id);
+  const panel=dialog.querySelector(".cinema");
+  panel.querySelector(".openLink")?.remove();
+  panel.insertAdjacentHTML("beforeend",'<div class="playerTools">'+
+    (!n?btn("write3","С впечатлениями","soft"):n.mine?btn("editPlayback","Моя оценка","soft"):btn("scorePlayback","Оценить","soft"))+
+    (next?btn("nextMovie:"+next.id,"Следующее →","soft"):"")+
+    btn("tools3","•••","soft",'aria-label="Ещё"')+'</div><div class="moreTools" hidden>'+btn("collection3","В коллекцию","soft")+'<a class="openLink" href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer">Открыть на сайте ↗</a></div>'+
+    (n&&!n.mine?'<div class="playVotes" hidden>'+votesPanel(n)+'</div>':""));
+}
+function findMovie(id){
+  return cat.rows.find(v=>v.id===id)||historyRows().find(v=>v.id===id)||favoritesRow(id)||fromNote(notes.find(n=>movieId(n.link)===id)||{});
+}
+function autoTitle(link){
+  const id=movieId(link);
+  if(!id||!draft||draft.title.trim())return;
+  const x=findMovie(id);
+  if(x){
+    fillDraft(x);$('[data-field="title"]').value=draft.title;return
+  }
+  if(!paID.test(id)||!cat.allowed)return;
+  fetch("https://pornapi.sbs/wp-json/video-library/v1/videos/"+id.slice(3),{credentials:"omit",referrerPolicy:"origin"}).then(r=>r.ok?r.json():null).then(v=>{
+    if(!v||draft?.link!==link||draft.title.trim()||page!=="add"||pending)return;
+    const row=redMovie({id,url:v.embed_url,title:v.title,image:v.poster?.local_url,seconds:v.duration_seconds});
+    if(row){fillDraft(row);$('[data-field="title"]').value=draft.title}
+  }).catch(()=>{});
+}
+async function extraAction(cmd,arg,extra){
+  switch(cmd){
+    case "reactPost":await setVote("reaction",Number(extra),arg);break;
+    case "dirPage":directory.page=Math.max(1,Number(arg));await directoryPaint();break;
+    case "models3":directoryOpen("model");break;
+    case "actor":{
+      const a=directory.items[Number(arg)];if(!validActor(a))break;
+      dialog.close();Object.assign(cat,{actor:{name:a.name,slug:a.slug},term:"",genre:"all",suggest:false});restartList();break;
+    }
+    case "clearActor":cat.actor=null;restartList();break;
+    case "quick":cat.genre=arg;cat.suggest=false;cat.term="";restartList();break;
+    case "suggest3":cat.suggest=!cat.suggest;cat.genre="all";cat.term="";cat.actor=null;restartList();break;
+    case "history3":showRecent();break;
+    case "recent":playVideo(historyRows()[Number(arg)]);break;
+    case "clearRecent":modal("Очистить историю?","<p>Это удалит список открытий с этого устройства. Избранное сохранится.</p>",btn("confirmClear","Очистить","danger"));break;
+    case "confirmClear":putLocal("recent",[]);dialog.close();render(false);break;
+    case "tools3":{const p=dialog.querySelector(".moreTools");p.hidden=!p.hidden;break}
+    case "scorePlayback":{const p=dialog.querySelector(".playVotes");p.hidden=!p.hidden;break}
+    case "nextMovie":{
+      const post=sharedPlayback?filteredNotes().find(n=>movieId(n.link)===arg):null;
+      const x=post?fromNote(post):findMovie(arg);
+      if(x){closeVideo();playVideo(x,post)}break
+    }
+    case "collection3":{const x=currentMovie;closeVideo();showFolders(x);break}
+    case "newFolder":
+    case "folder":{
+      const folders=getFolders(),x=pendingFolder;if(!x)break;
+      if(cmd==="newFolder"){
+        const name=$("#newFolder").value.trim();
+        if(!name||folders.some(f=>f.name===name)){ $("#newFolder").focus();break }
+        arg=folders.length;folders.push({name,ids:[]});
+      }
+      const f=folders[arg];if(!f)break;
+      if(f.ids.includes(x.id))f.ids=f.ids.filter(id=>id!==x.id);
+      else {rememberFavorite(x);f.ids.unshift(x.id)}
+      if(!putLocal("folders",folders))throw Error("SIZE");
+      showFolders(x);if(cat.fav)restartList();else render(false);
+      break
+    }
+    case "pickFolder":cat.folder=arg==="all"?null:Number(arg);restartList();break;
+    case "randomVideo":{
+      const ids=shelfIds();if(ids.length)playVideo(favoritesRow(ids[Math.floor(Math.random()*ids.length)]));break
+    }
+    case "write3":{
+      const x=currentMovie;closeVideo();dialog.close();navigate("add");fillDraft(x);render();break
+    }
+    case "editPlayback":{const id=activePost?.id;closeVideo();dialog.close();if(id)await action("edit:"+id);break}
+    default:return false;
+  }
+  return true;
+}
+
+
 function expandDesktop(app) {
   if (!["tdesktop","macos"].includes(app?.platform)) return;
   try {
-    if (!app.isFullscreen && app.isVersionAtLeast?.("8.0")) app.requestFullscreen?.();
+    if (getLocal("full",true,app.initDataUnsafe?.user?.id) && !app.isFullscreen && app.isVersionAtLeast?.("8.0")) app.requestFullscreen?.();
   } catch {
     // Older desktop clients can reject the request. Keep the normal window.
   }
@@ -3207,7 +3603,7 @@ const paID = /^pa_[1-9]\d{0,11}$/;
 const videoID = id => typeof id === "string" && (redID.test(id) || paID.test(id));
 const paTags = new Set("all russian european czech french italian spanish british german american australian asian japanese latina mexican brazilian sensual passionate couple solo amateur pov 4k compilation interview massage lingerie stockings tattoo fitness yoga outdoor beach pool shower bathroom hotel bedroom kitchen office gym car brunette blonde redhead brown-hair short-hair long-hair athletic curvy tall-girls piercing glasses bikini dress skirt miniskirt uniform pantyhose latex high-heels hd close-up female-pov male-pov cinematic-story professional-production casting behind-the-scenes reality party striptease sport home".split(" "));
 const cat = {
-  source: "rt",
+  source: "pa",actor:null,folder:null,suggest:false,
   pages: 1,
   allowed: false,
   term: "",
@@ -3252,6 +3648,7 @@ function clockLabel(t) {
 let ahead;
 async function paPage(query, page, order, genre) {
   const params = new URLSearchParams({page:String(page), per_page:"20", orderby:order==="mostviewed"?"views":"release_date", order:"desc"});
+  if(cat.actor)params.set("actor",cat.actor.slug);
   const tags = new Set(genre === "all" ? [] : [genre]);
   const words = [];
   for (const word of query.split(/\s+/).filter(Boolean)) {
@@ -3276,7 +3673,7 @@ async function paPage(query, page, order, genre) {
   } finally {clearTimeout(timer)}
 }
 function catalogPage(query, page, order, uid = state.id, source = cat.source) {
-  const key = JSON.stringify([String(uid), source, source==="pa"?cat.genre:"", query, page, order]);
+  const key = JSON.stringify([String(uid), source,cat.actor?.slug||"", source==="pa"?cat.genre:"", query, page, order]);
   const last = cat.cache.get(key);
   if (last?.expires > Date.now()) return last.promise;
   const promise = (source==="pa" ? paPage(query,page,order,cat.genre) : api("redCatalog", {
@@ -3295,7 +3692,7 @@ function catalogPage(query, page, order, uid = state.id, source = cat.source) {
 function warmNext() {
   ahead?.disconnect();
   if (
-    cat.fav ||
+    cat.fav || cat.source==="pa" ||
     cat.next >= cat.pages ||
     !window.IntersectionObserver ||
     !cat.allowed
@@ -3318,7 +3715,7 @@ function warmNext() {
       observer.disconnect();
       catalogPage(query, pageNumber, order).catch(() => {});
     },
-    { rootMargin: "1400px" },
+    { rootMargin: "500px" },
   );
   ahead.observe(target);
 }
@@ -3415,7 +3812,7 @@ document.addEventListener(
   "error",
   (e) => {
     const img = e.target;
-    if (!img.matches?.(".poster img")) return;
+    if (!img.matches?.(".poster img, .tile3 img, .hero3 img")) return;
     if (!img.dataset.retried) {
       img.dataset.retried = "1";
       setTimeout(() => {
@@ -3425,10 +3822,10 @@ document.addEventListener(
   },
   true,
 );
-function card(x, fav, index) {
+function card(x, fav, index,recentIds) {
   return `<article class="movie">
   <button class="watch" data-act="watch:${x.id}">
-    <span class="poster">${icon("film", 26)}${x.image ? `<img loading="${index < 6 ? "eager" : "lazy"}" decoding="async" alt="" referrerpolicy="no-referrer" src="${esc(x.image)}">` : ""}<b>${clockLabel(x.seconds)}</b></span>
+    <span class="poster">${icon("film", 26)}${x.image ? `<img loading="${index < 6 ? "eager" : "lazy"}" decoding="async" alt="" referrerpolicy="no-referrer" src="${esc(x.image)}">` : ""}<b>${clockLabel(x.seconds)}</b>${notes.some(n=>movieId(n.link)===x.id)?'<em>В ленте</em>':recentIds?.has(x.id)?'<em>Открыто</em>':""}</span>
     <strong>${esc(x.title)}</strong></button>
   ${btn("star:" + x.id, icon("mark", 18), "keep", `aria-label="Избранное" aria-pressed="${fav}"`)}
   </article>`;
@@ -3543,7 +3940,7 @@ function showMovie(x) {
         '"',
     );
   if (paID.test(x.id)) {
-    return modal("PornAPI · 18+", '<div class="stack cinema"><div class="paActions">'+choices+'</div><iframe id="player" title="PornAPI · Видео" src="https://pornapi.sbs/?vl_embed='+id+'" allow="fullscreen; autoplay; picture-in-picture" allowfullscreen referrerpolicy="origin"></iframe><strong>'+esc(x.title)+'</strong><small>В плеере возможна реклама. Качество зависит от ролика.</small></div>');
+    return modal("PornAPI · 18+", '<div class="stack cinema"><div class="paActions">'+choices+'</div><iframe id="player" title="PornAPI · Видео" src="https://pornapi.sbs/?vl_embed='+id+'" allow="fullscreen; autoplay; picture-in-picture" allowfullscreen referrerpolicy="origin"></iframe><strong>'+esc(x.title)+'</strong><small></small></div>');
   }
   if (desktopPlayer()) {
     modal(
@@ -3571,19 +3968,19 @@ function showMovie(x) {
 }
 function catalog() {
   if (!cat.allowed)
-    return `<div class="narrow intro panel">${icon("film", 34)}<small>DESIRE FILES  /  2.6</small><h1>Каталог 18+</h1>
+    return `<div class="narrow intro panel">${icon("film", 34)}<small>DESIRE FILES  /  3.0</small><h1>Каталог 18+</h1>
     <p>Выбранный сервис (RedTube или PornAPI) получает поисковые запросы и видит IP при загрузке превью или плеера. В PornAPI возможна реклама. В нашу ленту попадёт только то, что ты добавишь сам.</p>
     ${btn("allowVideos", "Мне есть 18 · Открыть каталог", "primary")}${btn("go:home", "Перейти в нашу ленту", "soft")}</div>`;
   const f = cat.fav;
   return `<div class="library">
-    <div class="between"><h1>${f ? "Избранное" : "Каталог"}</h1>${btn("shelf", f ? "Все видео" : icon("mark", 17) + " Избранное", "soft")}</div>
+    <div class="between top3"><h1>${f ? "Избранное" : "Каталог"}</h1>${btn("history3","История","text")}${btn("shelf", f ? "Все видео" : icon("mark", 17) + " Избранное", "soft")}</div>
 
     ${f ? "" : '<div class="sources" role="group" aria-label="Источник видео">'+[["rt","RedTube"],["pa","PornAPI"]].map(([key,label])=>btn("provider:"+key,label,"soft",'aria-pressed="'+(cat.source===key)+'"')).join("")+'</div>'}
     ${
       f
-        ? "<p>Из обоих каталогов · Только на этом устройстве</p>"
+        ? shelfTools()
         : `<form id="lookup"><input type="search" maxlength="80" aria-label="Поиск видео" placeholder="Найти видео" value="${esc(cat.term)}"><button class="primary" aria-label="Найти">${icon("search")}</button></form>
-    <div class="filterBar">${btn("categories", esc(genres.find((g) => g[0] === cat.genre)[1]) + " ▾", "soft", 'aria-haspopup="dialog"')}<select id="sortVideos" aria-label="Сортировка">${[
+    <div class="filterBar">${btn("categories", esc(genres.find((g) => g[0] === cat.genre)[1]) + " ▾", "soft", 'aria-haspopup="dialog"')}${cat.source==="pa"?btn("models3","Модели","soft"):""}<select id="sortVideos" aria-label="Сортировка">${[
       ["mostviewed", "Популярные"],
       ["newest", "Новые"],
     ]
@@ -3592,7 +3989,7 @@ function catalog() {
         ([key, l]) =>
           `<option value="${key}" ${key === cat.order ? "selected" : ""}>${l}</option>`,
       )
-      .join("")}</select></div>`
+      .join("")}</select></div>${quickBar()}${cat.suggest?"<small>Новые для тебя ролики с этой страницы. Выше — похожие по названию на твои оценки от 7.</small>":""}`
     }
     <div class="movies"></div><div id="nextMovies" role="status"></div></div>`;
 }
@@ -3631,9 +4028,9 @@ function pager() {
 function startList() {
   if (!$(".movies")) return;
   if (cat.more || Date.now() - cat.loadedAt > 720000) return loadMovies();
-  const fav = new Set(favorites());
+  const fav = new Set(favorites()), recentIds=new Set(historyRows().map(x=>x.id));
   $(".movies").innerHTML = cat.rows
-    .map((x, i) => card(x, fav.has(x.id), i))
+    .map((x, i) => card(x, fav.has(x.id), i,recentIds))
     .join("");
   $("#nextMovies").innerHTML =
     (cat.rows.length
@@ -3642,6 +4039,7 @@ function startList() {
         ? "В избранном пока пусто"
         : "Ничего не найдено. Измени запрос или категорию.") + pager();
   warmNext();
+  if(cat.restore){window.scrollTo(0,cat.restore);cat.restore=0}rememberCatalog();
 }
 function redMovie(x) {
   if (x && paID.test(x.id) && movieId(x.url)===x.id) {
@@ -3673,7 +4071,7 @@ async function loadMovies() {
   try {
     let rows, pages;
     if (cat.fav) {
-      const ids = favorites().filter((id) => videoID(id));
+      const ids = shelfIds();
       pages = Math.ceil(ids.length / 20);
       rows = ids
         .slice((cat.next - 1) * 20, cat.next * 20)
@@ -3684,11 +4082,12 @@ async function loadMovies() {
       pages = result.pages;
     }
 
-    if (ctrl !== request || !el.isConnected) return;
+  if (ctrl !== request || !el.isConnected) return;
     const seen = new Set();
     cat.rows = rows
       .map(redMovie)
       .filter((x) => x && !seen.has(x.id) && seen.add(x.id));
+    if(cat.suggest&&!cat.fav)cat.rows=suggestRows().rank(cat.rows);
     cat.pages = Math.max(1, Number(pages) || 1);
     cat.loadedAt = Date.now();
     cat.more = false;
@@ -3707,7 +4106,7 @@ async function loadMovies() {
 }
 function restartList(next = 1) {
   stopList();
-  Object.assign(cat, { next, more: true, rows: [], scroll: 0 });
+  Object.assign(cat, { restore:0,next, more: true, rows: [], scroll: 0 });
   render();
   window.scrollTo(0, 0);
 }
@@ -3729,7 +4128,7 @@ function closeVideo() {
   stopRedFit?.();
 
   dialog.querySelector("#player")?.remove();
-  currentMovie = null;
+  currentMovie = null; activePost=null;
 }
 dialog.addEventListener("close", () => {
   if (!dialog.open) closeVideo();
@@ -3737,9 +4136,10 @@ dialog.addEventListener("close", () => {
 function starLabel(id) {
   return favorites().includes(id) ? "Убрать из избранного" : "В избранное";
 }
-function playVideo(x, alt = false) {
+let sharedPlayback=false;
+function playVideo(x, post = null) {
   if (!x || !videoID(x.id) || movieId(x.url) !== x.id) return;
-  currentMovie = x;
+  currentMovie = x;activePost=post;sharedPlayback=!!post;
   if (!cat.allowed)
     return modal(
       "Просмотр 18+",
@@ -3747,7 +4147,8 @@ function playVideo(x, alt = false) {
       btn("allowPlayer", "Мне есть 18 · Продолжить", "primary"),
     );
 
-  return showMovie(x);
+  activePost=post||notes.find(n=>movieId(n.link)===x.id)||null;
+  markOpen(x,post);showMovie(x);playerExtras(x);
 }
 
 async function publishMovie() {
@@ -3763,7 +4164,7 @@ async function publishMovie() {
     const body = (x.body ||= await seal(id, {
       title: x.title,
       link: x.url,
-      format: "Видео",
+      format: "Видео",poster:x.image||"",duration:String(x.seconds||""),
     }));
     await sync(
       await api("addRecord", {
@@ -3776,6 +4177,8 @@ async function publishMovie() {
       }),
     );
     if (currentMovie === x && dialog.open) {
+      activePost=notes.find(n=>n.id===id);
+      const write=dialog.querySelector('[data-act="write3"]');if(write){write.dataset.act="editPlayback";write.textContent="Моя оценка"}
       b.dataset.act = "goFeed";
       b.disabled = false;
       b.textContent = "Уже в нашей ленте →";
@@ -3798,7 +4201,7 @@ async function publishMovie() {
 }
 async function videoAction(cmd, arg) {
   if (cmd === "provider" && cat.allowed && ["rt","pa"].includes(arg) && arg!==cat.source) {
-    Object.assign(cat,{source:arg,genre:"all",term:"",order:"mostviewed",fav:false});
+    Object.assign(cat,{source:arg,actor:null,suggest:false,genre:"all",term:"",order:"mostviewed",fav:false});
     return restartList();
   }
   if (cmd === "allowVideos") {
@@ -3807,30 +4210,32 @@ async function videoAction(cmd, arg) {
   }
   if (cmd === "allowPlayer") {
     acceptAge();
-    playVideo(currentMovie);
+    playVideo(currentMovie,activePost);
   }
 
   if (cmd === "watch") playVideo(cat.rows.find((x) => x.id === arg));
   if (cmd === "watchNote") {
     const n = notes.find((x) => x.id === arg);
-    if (n) playVideo({ id: movieId(n.link), url: n.link, title: n.title });
+    if (n) playVideo(fromNote(n),n);
   }
   if (cmd === "publishVideo") await publishMovie();
   if (cmd === "goFeed") {
+    if(activePost)return restorePost(activePost.id);
     dialog.close();
     feedFilter = "all";
     navigate("home");
   }
-  if (cmd === "categories") return chooseCategory();
+  if(cmd==="categories")return directoryOpen("genre");
 
   if (cmd === "genre") {
     if (!genres.some((g) => g[0] === arg)) return;
     dialog.close();
-    cat.genre = arg;
+    cat.genre = arg;cat.suggest=false;
     cat.term = $("#lookup input").value.trim();
     restartList();
   }
   if (cmd === "shelf") {
+    cat.folder=null;
     if (!cat.fav) cat.back = cat.next;
     cat.fav = !cat.fav;
     restartList(cat.fav ? 1 : cat.back || 1);
@@ -3849,7 +4254,7 @@ async function videoAction(cmd, arg) {
       was = ids.includes(arg);
     try {
       if (videoID(arg)) {
-        if (was) localStorage.removeItem(favKey() + arg);
+        if(was){localStorage.removeItem(favKey()+arg);putLocal("folders",getFolders().map(f=>({...f,ids:f.ids.filter(i=>i!==arg)})))}
         else {
           const x = cat.rows.find((v) => v.id === arg) || currentMovie;
           if (x?.id !== arg) return;
@@ -3879,7 +4284,8 @@ async function videoAction(cmd, arg) {
 
 async function action(act) {
   if (busy) return;
-  const [cmd, arg] = act.split(":");
+  const [cmd,arg,extra]=act.split(":");
+  if(state&&!offline&&await extraAction(cmd,arg,extra))return;
   if (
     state &&
     !offline &&
@@ -3919,6 +4325,7 @@ async function action(act) {
   )
     return membership(cmd, arg);
   if (cmd === "dismiss") {
+    if(activePost&&$("#player")&&page==="home")return restorePost(activePost.id);
     closeVideo();
     dialog.close();
     return;
@@ -4114,7 +4521,9 @@ async function action(act) {
 
         paused: $("#paused").checked,
         haptics: $("#haptics")?.checked ?? state.settings.haptics,
+        alerts:state.settings.receipts?Object.fromEntries(["post","score","reaction"].map(k=>[k,$("#alert_"+k).checked])):undefined,
       });
+      if($("#fullscreen3"))putLocal("full",$("#fullscreen3").checked);
       await sync(result);
       render(false);
       feedback();
@@ -4187,7 +4596,7 @@ document.addEventListener("input", (e) => {
   const field = e.target.dataset.field;
   if (field && draft) {
     draft[field] = e.target.value;
-    if (field === "link") $("#sourceHint").innerHTML = sourceHint(draft.link);
+    if(field==="link"){draft.poster="";draft.duration="";$("#sourceHint").innerHTML=sourceHint(draft.link);autoTitle(draft.link)}
   }
   if (e.target.id === "consent")
     $('[data-act="submit"]').disabled = !e.target.checked;
@@ -4201,15 +4610,13 @@ document.addEventListener("click", (e) => {
   if (act) action(act).catch((e) => toast(message(e)));
 });
 async function start() {
-  const uid = tg?.initDataUnsafe?.user?.id;
-  if (!offline && ageSaved(uid))
-    catalogPage("", 1, "mostviewed", uid, "rt").catch(() => {});
+
   view.innerHTML =
     '<div class="dfLoad" role="status" aria-label="Загрузка"><div class="dfMark"><svg viewBox="0 0 32 32" width="46" height="46" aria-hidden="true"><path fill="#9e304f" d="M2 5h11l4 4h13v17H2z"/><path fill="#e69aab" d="M2 13h28l-5 14H2z"/><path fill="#c94d70" d="M2 13h17L2 27z"/></svg></div></div>';
   try {
     await sync(await api("getDashboard"));
     if (!offline) {
-      cat.allowed = ageSaved(state.id);
+      restoreCatalog();cat.allowed = ageSaved(state.id);
       page = "catalog";
     }
     render();
