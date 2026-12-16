@@ -2168,6 +2168,16 @@ dialog:has(.glow33){isolation:isolate;background:#110e14}
  .quick3[aria-pressed=true]:not(:disabled){animation:pop33 .3s ease}
  @keyframes pop33{50%{transform:scale(1.15)}}
 }
+.activity34{display:grid;gap:12px;min-width:0}
+.activity34 h3{margin:0}
+.activity34 .choice{border-top:1px solid var(--line);padding-top:14px;align-items:flex-start}
+.activity34 .choice input{flex-shrink:0}
+.time34{display:grid;grid-template-columns: .75fr 1fr 1fr;gap:5px;font:500 14px system-ui;font-variant-numeric:tabular-nums}
+.time34 :not(:first-child){text-align:right}
+.status34{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:14px}
+.status34:before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.status34.online{color:#77dcaa}
+.status34.online:before{box-shadow:0 0 0 4px #77dcaa18}
 </style>
     
   </head>
@@ -2489,6 +2499,7 @@ async function sync(data) {
     feedTag = data.feed.tag;
   }
   state = data;
+  if(!offline&&!changing34&&data.settings.presence)accept34(data.settings.presence);
   delete state.feed;
   counts = Object.fromEntries(state.history.map((h) => [h.date, h.count]));
   if (!chosen || chosen < state.history[0].date || chosen > state.date)
@@ -2562,7 +2573,7 @@ function lockExpired() {
   cat.allowed = false;
   cat.rows = [];
   cat.cache.clear();
-  state = null;
+  reset34();state = null;
   notes = [];
   archive = [];
   feedKey = null;
@@ -2913,7 +2924,7 @@ function accessView(status) {
   cat.rows = [];
   cat.cache.clear();
   const waiting = status === "WAITING";
-  state = null;
+  reset34();state = null;
   feedKey = null;
   feedTag = "";
   archive = [];
@@ -2986,6 +2997,10 @@ async function membership(cmd, arg) {
       return;
     }
     state.access = result.access;
+    if(cmd==="approveMember"||cmd==="revokeMember"){
+      reset34();
+      presence34={paired:!!state.access.members.length,enabled:false,active:false};
+    }
     $("#access").innerHTML = accessPanel();
     toast(cmd === "listAccess" ? "Список обновлён" : "Доступ обновлён");
   } catch (e) {
@@ -3012,7 +3027,7 @@ function settings() {
  <p>${offline ? "Демоверсия не подключена к общей ленте." : "Анкеты видны всем нынешним и будущим участникам. Владелец сервера имеет доступ к ключу ленты. Свою анкету можно изменить или удалить. Владелец может удалять публикации. Бот отправляет нейтральные уведомления без названий и ссылок. При открытии видео из ленты автор видит отметку открытия. Личная история просмотров не сохраняется."}</p><p>Ваши счётчики и цель не показываются в ленте. Удаление статистики не удаляет анкеты.</p>
  ${archive.length ? btn("legacy", "Личный архив", "soft") + btn("wipe:notes", "Удалить личный архив", "danger") : ""}
  ${btn("wipe:stats", "Очистить мою статистику", "danger")}
- <small>DESIRE FILES · 3.3.1</small></div></div></div>`
+ <small>DESIRE FILES · 3.4</small></div></div></div>`
   );
 }
 
@@ -3342,6 +3357,7 @@ function restoreCatalog(){
   }catch{}
 }
 function curtain(hidden){
+  if(visible34!==!hidden){visible34=!hidden;tick34()}
   document.documentElement.classList.toggle("curtained",hidden);
   
 }
@@ -3410,8 +3426,93 @@ function comparison32(n){
   const bar=(label,value)=>'<div>'+label+' <b>'+(value?value+'/10':'—')+'</b><i style="--pct:'+((Number(value)||0)*10)+'%"></i></div>';
   return '<div class="compare32">'+bar("Вы",a)+bar("Друг",b)+'</div>';
 }
+let presence34=null,activeSince34=0,inFlight34=false,changing34=false,failed34=false;
+let visible34=!document.hidden,epoch34=0;
+function duration34(ms){
+  const m=Math.floor(ms/60000);
+  if(!m)return ms>0?"< 1 мин":"0 мин";
+  return (m>=60?Math.floor(m/60)+" ч ":"")+(m%60?m%60+" мин":"");
+}
+function status34(row){
+  if(row.online)return "В сети";
+  if(!row.last)return "Пока нет данных";
+  const dt=new Date(row.last);
+  const local=new Intl.DateTimeFormat("ru-RU",{timeZone:"Europe/Minsk",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}).format(dt);
+  return "Был в сети · "+local;
+}
+function shareChoice34(){
+  return toggle("sharing34","Делиться активностью","Когда вы оба согласитесь, друг увидит ваш статус, время последнего посещения и время в приложении за сегодня и 7 дней. Вы увидите его данные. Выключить обмен можно в настройках приватности. При отключении счётчики времени обоих сбросятся.",presence34.enabled);
+}
+function presencePanel34(){
+  const p=presence34;
+  if(!p)return "";
+  const row=(name,r)=>'<div class="time34"><b>'+name+'</b><span>'+duration34(r.today)+'</span><span>'+duration34(r.week)+'</span></div>';
+  const content=!p.paired?"<small>Появится после подключения друга.</small>":
+    (p.active&&!failed34?'<div class="status34 '+(p.peer.online?"online":"")+'">'+status34(p.peer)+'</div><div class="time34"><span></span><small>Сегодня</small><small>За 7 дней</small></div>'+row("Друг",p.peer)+row("Вы",p.self)+'<small>Время по Минску · обновление каждые 30 секунд</small>':
+    p.enabled?'<small>'+(failed34?"Нет связи. Повторим автоматически.":"Ожидаем, когда друг включит обмен.")+'</small>':"")+
+    (p.enabled?"":shareChoice34());
+  return '<h3>Активность</h3>'+content;
+}
+function paint34(){
+  const control=$("#privacy34 #sharing34");
+  if(control){
+    control.checked=!!presence34?.enabled;
+    control.disabled=changing34||!presence34?.paired;
+  }
+  const box=$("#activity34");
+  if(box){
+    const wasFocused=document.activeElement?.id==="sharing34";
+    box.innerHTML=presencePanel34();
+    if($("#sharing34"))$("#sharing34").disabled=changing34;
+    if(wasFocused)$("#sharing34")?.focus({preventScroll:true});
+  }
+}
+function accept34(p){
+  if(!p)return;
+  if(!p.active)activeSince34=0;
+  else if(!presence34?.active&&visible34)activeSince34=performance.now();
+  presence34=p;failed34=false;
+  paint34();
+}
+function reset34(){
+  presence34=null;epoch34++;activeSince34=0;
+}
+async function tick34(){
+  if(!state||!presence34?.enabled||inFlight34||changing34||(!visible34&&!activeSince34))return;
+  const epoch=epoch34,now=performance.now();
+  const elapsed=activeSince34?Math.min(45000,Math.max(0,Math.round(now-activeSince34))):0;
+  activeSince34=visible34&&presence34.active?now:0;
+  inFlight34=true;
+  const visible=visible34;
+  try{
+    const r=await api("presence",{visible,elapsed});
+    if(epoch===epoch34)accept34(r.presence);
+  }catch{
+    if(epoch===epoch34){failed34=true;paint34()}
+  }finally{
+    inFlight34=false;
+    if(visible!==visible34){activeSince34=0;if(visible34)tick34()}
+  }
+}
+document.addEventListener("change",async e=>{
+  if(e.target.id!=="sharing34"||changing34||!state)return;
+  const epoch=++epoch34;
+  changing34=true;e.target.disabled=true;
+  try{
+    const r=await api("sharePresence",{enabled:e.target.checked});
+    if(epoch===epoch34)accept34(r.presence);
+  }catch(err){
+    if(epoch===epoch34)toast(message(err));
+  }finally{
+    changing34=false;paint34();
+    if(epoch===epoch34&&presence34?.active)tick34();
+  }
+});
+setInterval(()=>{if(visible34)tick34()},30000);
+
 function profile(){
   return '<div class="narrow stack"><div class="profile32">'+portrait32({mine:true})+'<div><small>Профиль</small><h1>'+esc(state.name||"Мой профиль")+'</h1></div></div>'+
+    (presence34?'<section class="panel activity34" id="activity34">'+presencePanel34()+'</section>':'')+
     '<div class="panel stack">'+btn("go:stats",icon("stats")+" Статистика и календарь","soft")+btn("go:settings",icon("settings")+" Настройки","soft")+btn("go:add",icon("add")+" Новая анкета","soft")+'</div></div>';
 }
 function discussion32(n){
@@ -3473,6 +3574,7 @@ function prefsPanel(s){
   const desktop=["tdesktop","macos"].includes(tg?.platform);
   return '<div class="panel prefs3">'+(desktop?toggle("fullscreen3","Весь экран на ПК","При следующем открытии на этом устройстве",getLocal("full",true)):"")+
     toggle("rtEnabled","RedTube","Показывать дополнительный источник на этом устройстве",rtEnabled())+
+      (presence34?.paired?'<section id="privacy34"><h3>Приватность</h3>'+shareChoice34()+'<small>Изменения применяются сразу.</small></section>':"")+
     (s.receipts?'<h3>Уведомления бота</h3>'+[["post","Публикации"],["reaction","Реакции"],["score","Оценки"],...(s.alerts33?[["reply","Комментарии"],["goal","Цель не выполнена к 22:00 · Минск"]]:[])].map(([key,title])=>toggle("alert_"+key,title,"",s.alerts?.[key]!==false)).join(""):"")+'</div>'
 }
 function validActor(a){return a&&typeof a.name==="string"&&typeof a.slug==="string"&&a.slug.length<=191&&!!a.slug}
@@ -4125,7 +4227,7 @@ function showMovie(x) {
 }
 function catalog() {
   if (!cat.allowed)
-    return `<div class="narrow intro panel">${icon("film", 34)}<small>DESIRE FILES  /  3.3.1</small><h1>Каталог 18+</h1>
+    return `<div class="narrow intro panel">${icon("film", 34)}<small>DESIRE FILES  /  3.4</small><h1>Каталог 18+</h1>
     <p>Выбранный сервис получает поисковые запросы и видит IP при загрузке превью или плеера. В PornAPI возможна реклама. В нашу ленту попадёт только то, что ты добавишь сам.</p>
     ${btn("allowVideos", "Мне есть 18 · Открыть каталог", "primary")}${btn("go:home", "Перейти в нашу ленту", "soft")}</div>`;
   const f = cat.fav;
@@ -4525,6 +4627,7 @@ async function action(act) {
   }
   if (cmd === "go") {
     navigate(arg);
+    if(arg==="profile")tick34();
     if (arg === "home") refreshFeed();
     return;
   }
@@ -4814,7 +4917,7 @@ async function start() {
   try {
     await sync(await api("getDashboard"));
     if (!offline) {
-      restoreCatalog();cat.allowed = ageSaved(state.id);
+      restoreCatalog();cat.allowed = ageSaved(state.id);tick34();
       if(landing33(location.search))return;
       page = "catalog";
     }
