@@ -2109,6 +2109,9 @@ dialog .compactRed .playerTools button{padding:0 5px}
  .playerTools button{font-size:12px}
 }
 
+
+dialog:has(#player)::backdrop{backdrop-filter:none;background:#070709f5}
+body:has(dialog[open] #player) .movies{visibility:hidden}
 </style>
     
   </head>
@@ -2950,7 +2953,7 @@ function settings() {
  <p>${offline ? "Демоверсия не подключена к общей ленте." : "Анкеты видны всем нынешним и будущим участникам. Владелец сервера имеет доступ к ключу ленты. Свою анкету можно изменить или удалить. Владелец может удалять публикации. Бот отправляет нейтральные уведомления без названий и ссылок. При открытии видео из ленты автор видит отметку открытия. История остаётся на устройстве."}</p><p>Ваши счётчики и цель не показываются в ленте. Удаление статистики не удаляет анкеты.</p>
  ${archive.length ? btn("legacy", "Личный архив", "soft") + btn("wipe:notes", "Удалить личный архив", "danger") : ""}
  ${btn("wipe:stats", "Очистить мою статистику", "danger")}
- <small>DESIRE FILES · 3.0</small></div></div></div>`
+ <small>DESIRE FILES · 3.1</small></div></div></div>`
   );
 }
 
@@ -3249,6 +3252,8 @@ const genreGroups = [
     ["home","Дома"],
   ]],
 ];
+const extraGenres=[["69","Поза 69"],["facial","На лицо"],["cum-on-ass","На попу"],["feet","Ножки"],["foot-fetish","Фетиш ног"],["footjob","Футджоб"],["creampie","Кремпай"],["blowjob","Минет"],["handjob","Ручная стимуляция"],["masturbation","Мастурбация"],["joi","JOI · Инструкции"],["anal","Анал"],["deepthroat","Глубокий минет"],["cumshot","Окончание"],["cum-in-mouth","В рот"],["cum-on-tits","На грудь"],["cum-on-body","На тело"],["anal-creampie","Анальный кремпай"],["pussy-licking","Куннилингус"],["ass-licking","Анилингус"],["doggystyle","Догги-стайл"],["cowgirl","Наездница"],["reverse-cowgirl","Обратная наездница"],["missionary","Миссионерская поза"],["threesome","Втроём"],["sex-toys","Игрушки"],["fingering","Фингеринг"],["squirt","Сквирт"],["orgasm","Оргазм"],["spanking","Шлепки"],["big-ass","Большая попа"],["big-tits","Большая грудь"],["small-tits","Маленькая грудь"],["double-blowjob","Двойной минет"],["oral-sex","Оральный секс"]];
+genreGroups.push(["Другие категории",extraGenres]);
 const genres = [["all", "Все категории"], ...genreGroups.flatMap((g) => g[1])];
 const tagCounts={"russian":4646,"european":17827,"czech":5334,"french":846,"italian":833,"spanish":2098,"british":1902,"german":827,"american":532,"australian":1033,"asian":4407,"japanese":361,"latina":12097,"mexican":1405,"brazilian":557,"sensual":531,"passionate":2664,"couple":7717,"solo":13439,"amateur":16308,"pov":22849,"4k":48228,"compilation":743,"interview":1795,"massage":3722,"lingerie":14179,"stockings":14313,"tattoo":40117,"fitness":1361,"yoga":573,"outdoor":12976,"beach":419,"pool":1285,"shower":2653,"bathroom":2991,"hotel":1614,"bedroom":1885,"kitchen":337,"office":2194,"gym":765,"car":2674,"brunette":73006,"blonde":48801,"redhead":11824,"brown-hair":2191,"short-hair":15013,"long-hair":10184,"athletic":15148,"curvy":620,"tall-girls":1214,"piercing":19112,"glasses":3374,"bikini":1695,"dress":1163,"skirt":2219,"miniskirt":1614,"uniform":1474,"pantyhose":1913,"latex":522,"high-heels":15240,"hd":29856,"close-up":1206,"female-pov":945,"male-pov":1474,"cinematic-story":752,"professional-production":852,"casting":5002,"behind-the-scenes":871,"reality":1651,"party":1100,"striptease":4640,"sport":496,"home":681};
 // Preferences and lists are scoped to one Telegram profile on this device.
@@ -3402,21 +3407,54 @@ function directoryOpen(type){
 }
 const tileCache=new Map();
 const artRequests={pa:[],rt:[]};
+let artOwner;
+function seedArt(items){
+  if(!state?.id||!cat.allowed)return;
+  if(artOwner!==state.id){
+    artOwner=state.id;
+    tileCache.clear();
+    for(const [key,tile] of getLocal("tileArt",[])){
+      if(tile?.expires>Date.now()&&paImage(tile.image))tileCache.set(key,tile);
+    }
+  }
+  for(const v of items){
+    const image=paImage(v.poster?.local_url);
+    if(!image)continue;
+    const keys=(v.tags||[]).map(t=>"tag="+String(t).toLowerCase().replace(/ +/g,"-"))
+      .concat((v.actors||[]).filter(validActor).map(a=>"actor="+encodeURIComponent(a.slug)));
+    for(const k of keys){
+      if(k.startsWith("tag=")&&!paTags.has(k.slice(4)))continue;
+      if(!tileCache.has(k))tileCache.set(k,{image,expires:Date.now()+86400000});
+    }
+  }
+  while(tileCache.size>350)tileCache.delete(tileCache.keys().next().value);
+  if(items.length)saveArt();
+}
+function saveArt(){
+  putLocal("tileArt",[...tileCache].filter(([,v])=>v.expires>Date.now()).slice(-350));
+}
 async function tileArt(box,items,seq){
-  for(const [index,item] of items.entries()){
+  let cursor=0;
+  async function worker(){
+  while(cursor<items.length){
+    const index=cursor++,item=items[index];
     if(!box.isConnected||directory.seq!==seq)return;
     const target=box.querySelector('[data-slot="'+index+'"]');
     if(!target)continue;
     const key=(cat.source==="rt"?"rt=":item.model?"actor":"tag")+(cat.source==="rt"?"":"=")+encodeURIComponent(item.slug);
     let tile=tileCache.get(key);
+    if(tile?.image&&cat.source==="pa")continue;
     if(!tile){
-      // Permit one row immediately. Leave quota for navigation and searches.
+      // Budget a first page, then refill one request at a time.
       const recent=artRequests[cat.source];
-      const pause=cat.source==="pa"?11000:5000;
-      if(recent.length>=4)await new Promise(resolve=>setTimeout(resolve,Math.max(0,recent[0]+pause-Date.now())));
+      const step=cat.source==="pa"?4000:1250;
+      const burst=cat.source==="pa"?8:4;
+      while(recent.next>Date.now()+step*(burst-1)){
+        await new Promise(resolve=>setTimeout(resolve,recent.next-Date.now()-step*(burst-1)));
+        if(!box.isConnected||directory.seq!==seq)return;
+      }
       if(!box.isConnected||directory.seq!==seq)return;
-      if(recent.length>=4)recent.shift();
-      recent.push(Date.now());
+      recent.next=Math.max(Date.now(),recent.next||0)+step;
       try{
         if(cat.source==="rt"){
           const data=await catalogPage(item.slug,1,"mostviewed");
@@ -3425,16 +3463,21 @@ async function tileArt(box,items,seq){
           const data=await paMeta("videos?per_page=1&orderby=views&order=desc&"+key);
           tile={image:paImage(data.items[0]?.poster?.local_url),count:data.pagination?.total};
         }
+        if(!target.isConnected||seq!==directory.seq)return;
         if(!tile.count)tile.count=item.count;
-        if(tileCache.size>=160)tileCache.delete(tileCache.keys().next().value);
-        tileCache.set(key,tile)
+        if(cat.source==="pa"&&tile.image)tile.expires=Date.now()+86400000;
+        if(tileCache.size>=350)tileCache.delete(tileCache.keys().next().value);
+        tileCache.set(key,tile);if(tile.expires)saveArt();
       }catch{continue}
     }
     if(!target.isConnected||seq!==directory.seq)return;
     target.innerHTML=posterTile(tile,item.name,item.action,tile.count?("▶ "+tile.count):"");
   }
+  }
+  await Promise.all([worker(),worker()]);
 }
 async function directoryPaint(){
+  seedArt([]);
   const d=directory, seq=++d.seq, box=$("#genreList");
   if(!box)return;
   const model=d.type==="model", per=8, search=normalizeTerm(d.term);
@@ -3447,7 +3490,7 @@ async function directoryPaint(){
       rows=data.items.filter(validActor).map(a=>({...a,model:true,count:a.video_count}));
       total=data.pagination.total_pages;
     }else{
-      const data=genres.slice(1).filter(([id,label])=>(cat.source!=="pa"||paTags.has(id))&&normalizeTerm(label+" "+id).includes(search)).map(([slug,name])=>({name,slug,count:cat.source==="pa"?tagCounts[slug]:0}));
+      const data=genres.slice(1).filter(([id,label])=>(cat.source!=="pa"||paTags.has(id))&&(normalizeTerm(label+" "+id).includes(search)||Object.entries(extraWords).some(([word,key])=>key===id&&word.includes(search)))).map(([slug,name])=>({name,slug,count:cat.source==="pa"?tagCounts[slug]:0}));
       if(d.sort==="name")data.sort((a,b)=>a.name.localeCompare(b.name,"ru"));
       else if(d.sort==="count")data.sort((a,b)=>(b.count||0)-(a.count||0));
       const first=data.findIndex(a=>a.slug==="russian");
@@ -3602,6 +3645,8 @@ const redID = /^rt_\d{3,12}$/;
 const paID = /^pa_[1-9]\d{0,11}$/;
 const videoID = id => typeof id === "string" && (redID.test(id) || paID.test(id));
 const paTags = new Set("all russian european czech french italian spanish british german american australian asian japanese latina mexican brazilian sensual passionate couple solo amateur pov 4k compilation interview massage lingerie stockings tattoo fitness yoga outdoor beach pool shower bathroom hotel bedroom kitchen office gym car brunette blonde redhead brown-hair short-hair long-hair athletic curvy tall-girls piercing glasses bikini dress skirt miniskirt uniform pantyhose latex high-heels hd close-up female-pov male-pov cinematic-story professional-production casting behind-the-scenes reality party striptease sport home".split(" "));
+for(const [id] of extraGenres)paTags.add(id);
+Object.assign(tagCounts,{"69":8595,"facial":37209,"cum-on-ass":523,"feet":3694,"foot-fetish":3409,"footjob":1428,"creampie":13373,"blowjob":69194,"handjob":23660,"masturbation":18966,"joi":46,"anal":24870,"deepthroat":42388,"cumshot":39477,"cum-in-mouth":10936,"cum-on-tits":5870,"cum-on-body":445,"anal-creampie":1224,"pussy-licking":43127,"ass-licking":7349,"doggystyle":36285,"cowgirl":28252,"reverse-cowgirl":23148,"missionary":26112,"threesome":15659,"sex-toys":14690,"fingering":14137,"squirt":5573,"orgasm":2045,"spanking":16051,"big-ass":30843,"big-tits":58506,"small-tits":29595,"double-blowjob":6650,"oral-sex":577});
 const cat = {
   source: "pa",actor:null,folder:null,suggest:false,
   pages: 1,
@@ -3667,6 +3712,7 @@ async function paPage(query, page, order, genre) {
     if (!response.ok) throw Error(response.status===429?"PA_LIMIT":"PA_NETWORK");
     const result = await response.json();
     if (!Array.isArray(result.items) || !result.pagination) throw Error("PA_NETWORK");
+    seedArt(result.items);
     return {pages:result.pagination.total_pages, videos:result.items.map(v=>({
       id:"pa_"+v.id, url:v.embed_url, title:v.title, image:v.poster?.local_url, seconds:v.duration_seconds
     }))};
@@ -3747,6 +3793,8 @@ const synonyms = {
 };
 for (const [key,words] of Object.entries(synonyms))
   for (const word of words.split(" ")) if (word) searchTerms.set(word,key);
+const extraWords={"дрочка":"masturbation","рукой":"handjob","ноги":"feet","ступни":"feet","кончают на лицо":"facial","на лицо":"facial","на попу":"cum-on-ass","попа":"big-ass","джои":"joi","джой":"joi","джол":"joi","кримпай":"creampie","минет":"blowjob"};
+for(const [word,id] of Object.entries(extraWords))searchTerms.set(word,id);
 function translateQuery(text) {
   const clean = text.trim().replace(/\s+/g," ");
   if (!/[а-яё]/i.test(clean)) return clean;
@@ -3968,7 +4016,7 @@ function showMovie(x) {
 }
 function catalog() {
   if (!cat.allowed)
-    return `<div class="narrow intro panel">${icon("film", 34)}<small>DESIRE FILES  /  3.0</small><h1>Каталог 18+</h1>
+    return `<div class="narrow intro panel">${icon("film", 34)}<small>DESIRE FILES  /  3.1</small><h1>Каталог 18+</h1>
     <p>Выбранный сервис (RedTube или PornAPI) получает поисковые запросы и видит IP при загрузке превью или плеера. В PornAPI возможна реклама. В нашу ленту попадёт только то, что ты добавишь сам.</p>
     ${btn("allowVideos", "Мне есть 18 · Открыть каталог", "primary")}${btn("go:home", "Перейти в нашу ленту", "soft")}</div>`;
   const f = cat.fav;
