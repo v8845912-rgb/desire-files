@@ -2160,6 +2160,21 @@ dialog:has(#genrePicker) > .stack{margin-top:8px}
  .post3 button:active,.tile3:active,nav button:active{transform:scale(.97)}
  @keyframes arrive32{from{opacity:.5;translate:0 5px}to{opacity:1;translate:0 0}}
 }
+.watch .poster img{pointer-events:none;-webkit-touch-callout:none}
+.watch{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.poster video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;opacity:0;transition:opacity .2s ease}
+.poster video.playing{opacity:1}
+.poster b,.poster em{z-index:1}
+dialog:has(.glow33){isolation:isolate;background:#110e14}
+.glow33{position:absolute;pointer-events:none;z-index:-1;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(40px) saturate(155%);opacity:.25;mask-image:linear-gradient(black,transparent 95%)}
+@media(prefers-reduced-motion:no-preference){
+ .poster img.ready{transition:transform .35s ease,opacity .2s}
+ .peeking .poster img.ready{transform:scale(1.09);transition-duration:2.5s}
+ .glow33{animation:lit33 .5s ease-out}
+ @keyframes lit33{from{opacity:0}}
+ .quick3[aria-pressed=true]:not(:disabled){animation:pop33 .3s ease}
+ @keyframes pop33{50%{transform:scale(1.15)}}
+}
 </style>
     
   </head>
@@ -2319,6 +2334,7 @@ function toast(text) {
   timer = setTimeout(() => ($("#toast").textContent = ""), 3800);
 }
 function modal(title, content, actions = "") {
+  stopPeek();
   dialog.innerHTML = `<h2 id="modalTitle">${title}</h2>${content}<div class="stack">${actions}${btn("dismiss", actions ? "Отмена" : "Закрыть", "soft")}</div>`;
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
@@ -3003,7 +3019,7 @@ function settings() {
  <p>${offline ? "Демоверсия не подключена к общей ленте." : "Анкеты видны всем нынешним и будущим участникам. Владелец сервера имеет доступ к ключу ленты. Свою анкету можно изменить или удалить. Владелец может удалять публикации. Бот отправляет нейтральные уведомления без названий и ссылок. При открытии видео из ленты автор видит отметку открытия. Личная история просмотров не сохраняется."}</p><p>Ваши счётчики и цель не показываются в ленте. Удаление статистики не удаляет анкеты.</p>
  ${archive.length ? btn("legacy", "Личный архив", "soft") + btn("wipe:notes", "Удалить личный архив", "danger") : ""}
  ${btn("wipe:stats", "Очистить мою статистику", "danger")}
- <small>DESIRE FILES · 3.2</small></div></div></div>`
+ <small>DESIRE FILES · 3.3</small></div></div></div>`
   );
 }
 
@@ -3411,7 +3427,7 @@ function discussion32(n){
 function openThread(id){
   const n=notes.find(x=>x.id===id);if(!n)return;
   const rows=n.thread||[];
-  modal("Комментарии",'<div class="thread32"><strong>'+esc(n.title||"Публикация")+'</strong>'+
+  modal("Комментарии",btn("note:"+id,"К публикации","text")+'<div class="thread32"><strong>'+esc(n.title||"Публикация")+'</strong>'+
     rows.map(m=>'<p class="'+(m.mine?"self":"")+'"><small>'+(m.mine?"Вы":"Друг")+postTime(m.at)+'</small>'+esc(m.text)+'</p>').join("")+'</div>'+
     (rows.length<10?'<textarea id="reply32" aria-label="Комментарий" maxlength="120" placeholder="Написать комментарий"></textarea>'+btn("reply:"+id,"Добавить","primary wide"):'<small>Достигнут лимит в 10 комментариев.</small>'));
   const box=$(".thread32");box.scrollTop=box.scrollHeight;
@@ -3461,7 +3477,7 @@ function prefsPanel(s){
   if(offline)return "";
   const desktop=["tdesktop","macos"].includes(tg?.platform);
   return '<div class="panel prefs3">'+(desktop?toggle("fullscreen3","Весь экран на ПК","При следующем открытии на этом устройстве",getLocal("full",true)):"")+
-    (s.receipts?'<h3>Уведомления бота</h3>'+[["post","Публикации"],["reaction","Реакции"],["score","Оценки"]].map(([key,title])=>toggle("alert_"+key,title,"",s.alerts?.[key]!==false)).join(""):"")+'</div>'
+    (s.receipts?'<h3>Уведомления бота</h3>'+[["post","Публикации"],["reaction","Реакции"],["score","Оценки"],...(s.alerts33?[["reply","Комментарии"],["goal","Цель не выполнена к 22:00 · Минск"]]:[])].map(([key,title])=>toggle("alert_"+key,title,"",s.alerts?.[key]!==false)).join(""):"")+'</div>'
 }
 function validActor(a){return a&&typeof a.name==="string"&&typeof a.slug==="string"&&a.slug.length<=191&&!!a.slug}
 const directory={type:"genre",term:"",sort:"count",page:1,items:[],seq:0};
@@ -3793,7 +3809,7 @@ async function paPage(query, page, order, genre) {
     if (!Array.isArray(result.items) || !result.pagination) throw Error("PA_NETWORK");
     seedArt(result.items);
     return {pages:result.pagination.total_pages, videos:result.items.map(v=>({
-      id:"pa_"+v.id, url:v.embed_url, title:v.title, image:v.poster?.local_url, seconds:v.duration_seconds
+      id:"pa_"+v.id, url:v.embed_url, title:v.title, image:v.poster?.local_url, preview:previewSource(v.preview), seconds:v.duration_seconds
     }))};
   } finally {clearTimeout(timer)}
 }
@@ -3909,6 +3925,7 @@ function catalogQuery() {
 }
 
 function stopList() {
+  stopPeek();
   ahead?.disconnect();
   request?.abort();
   request = null;
@@ -3949,6 +3966,83 @@ document.addEventListener(
   },
   true,
 );
+function previewSource(v){
+  if(v?.type!=="mp4"||typeof v.url!=="string")return "";
+  try{
+    const url=new URL(v.url);
+    if(url.protocol!=="https:"||url.username||url.password||url.port||
+       !["veporn.com","www.veporn.com","pornapi.sbs"].includes(url.hostname)||
+       /\.(jpe?g|png|gif|webp|avif)$/i.test(url.pathname))return "";
+    return url.href;
+  }catch{return ""}
+}
+let peek33=null,held33=null;
+function stopPeek(){
+  const p=peek33;if(!p)return;
+  peek33=null;clearTimeout(p.timer);
+  p.button.classList.remove("peeking");
+  if(p.video){p.video.pause();p.video.removeAttribute("src");p.video.load();p.video.remove()}
+}
+function beginPeek(e,b){
+  stopPeek();
+  if(!cat.allowed||dialog.open||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const touch=e.pointerType!=="mouse";
+  const p=peek33={button:b,touch,x:e.clientX,y:e.clientY};
+  p.timer=setTimeout(()=>{
+    if(!b.isConnected||document.hidden||dialog.open||peek33!==p)return stopPeek();
+    const item=cat.rows.find(x=>b.dataset.act==="watch:"+x.id);
+    if(!item)return;
+    b.classList.add("peeking");
+    if(touch)held33=b;
+    if(!item.preview||navigator.connection?.saveData)return;
+    const v=p.video=document.createElement("video");
+    v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;
+    v.setAttribute("aria-hidden","true");v.tabIndex=-1;
+    v.onplaying=()=>v.classList.add("playing");
+    v.onerror=()=>v.remove();
+    b.querySelector(".poster").append(v);
+    v.src=item.preview;v.play().catch(()=>v.remove());
+  },touch?420:270);
+}
+document.addEventListener("pointerover",e=>{
+  const b=e.target.closest?.(".watch");
+  if(b&&e.pointerType==="mouse"&&!b.contains(e.relatedTarget))beginPeek(e,b);
+});
+document.addEventListener("pointerout",e=>{
+  if(peek33&&!peek33.touch&&!peek33.button.contains(e.relatedTarget))stopPeek();
+});
+document.addEventListener("pointerdown",e=>{
+  held33=null;
+  const b=e.target.closest?.(".watch");
+  if(b&&e.pointerType!=="mouse"&&e.isPrimary)beginPeek(e,b);
+});
+document.addEventListener("pointermove",e=>{
+  if(peek33?.touch&&Math.hypot(e.clientX-peek33.x,e.clientY-peek33.y)>12)stopPeek();
+},{passive:true});
+for(const event of ["pointerup","pointercancel"])document.addEventListener(event,()=>{if(peek33?.touch)stopPeek()});
+document.addEventListener("click",e=>{
+  if(held33&&held33.contains(e.target)&&e.detail){e.preventDefault();e.stopImmediatePropagation()}
+  held33=null;
+},true);
+document.addEventListener("visibilitychange",stopPeek);
+window.addEventListener("scroll",stopPeek,{passive:true});
+function glow33(x){
+  const image=redMovie(x)?.image;
+  if(!image||!cat.allowed)return;
+  const glow=new Image();glow.alt="";glow.className="glow33";
+  glow.referrerPolicy="no-referrer";glow.onerror=()=>glow.remove();
+  glow.src=image;dialog.prepend(glow);
+}
+function landing33(search){
+  const params=new URLSearchParams(search),id=params.get("post");
+  if(!id||!/^[a-f0-9-]{36}$/.test(id))return false;
+  page="home";render();
+  if(!notes.some(n=>n.id===id))toast("Публикация больше недоступна");
+  else if(params.get("comments")==="1"&&state.settings.threads)openThread(id);
+  else action("note:"+id);
+  return true;
+}
+
 function card(x, fav, index) {
   return `<article class="movie">
   <button class="watch" data-act="watch:${x.id}">
@@ -4095,8 +4189,8 @@ function showMovie(x) {
 }
 function catalog() {
   if (!cat.allowed)
-    return `<div class="narrow intro panel">${icon("film", 34)}<small>DESIRE FILES  /  3.2</small><h1>Каталог 18+</h1>
-    <p>Выбранный сервис (RedTube или PornAPI) получает поисковые запросы и видит IP при загрузке превью или плеера. В PornAPI возможна реклама. В нашу ленту попадёт только то, что ты добавишь сам.</p>
+    return `<div class="narrow intro panel">${icon("film", 34)}<small>DESIRE FILES  /  3.3</small><h1>Каталог 18+</h1>
+    <p>Выбранный сервис (RedTube или PornAPI) получает поисковые запросы и видит IP при загрузке превью или плеера. В PornAPI возможна реклама. При наведении или удержании карточки видеопревью может загружаться с veporn.com. В нашу ленту попадёт только то, что ты добавишь сам.</p>
     ${btn("allowVideos", "Мне есть 18 · Открыть каталог", "primary")}${btn("go:home", "Перейти в нашу ленту", "soft")}</div>`;
   const f = cat.fav;
   return `<div class="library">
@@ -4170,7 +4264,7 @@ function startList() {
 }
 function redMovie(x) {
   if (x && paID.test(x.id) && movieId(x.url)===x.id) {
-    return {id:x.id,url:x.url,title:String(x.title||"Видео").slice(0,160),
+    return {id:x.id,url:x.url,preview:previewSource({type:"mp4",url:x.preview}),title:String(x.title||"Видео").slice(0,160),
       seconds:Number(x.seconds)||0,image:/^https:\/\/pornapi\.sbs\/wp-content\/uploads\/vl-posters\//.test(x.image)?x.image:""};
   }
   return x && redID.test(x.id) && movieId(x.url) === x.id
@@ -4267,7 +4361,7 @@ document.addEventListener("change", (e) => {
 });
 function closeVideo() {
   stopRedFit?.();
-
+  dialog.querySelector(".glow33")?.remove();
   dialog.querySelector("#player")?.remove();
   currentMovie = null; activePost=null;
 }
@@ -4308,7 +4402,7 @@ function playVideo(x, post = null) {
     );
 
   activePost=post||notes.find(n=>movieId(n.link)===x.id)||null;
-  markOpen(x,post);showMovie(x);playerExtras(x);
+  markOpen(x,post);showMovie(x);playerExtras(x);glow33(x);
 }
 
 async function publishMovie() {
@@ -4568,7 +4662,7 @@ async function action(act) {
           votesPanel(n) +
           details(n, true) +
           '<small class="bookmarkInfo">Закладки видны только на этом устройстве.</small>',
-        bookmarkButton(n) +
+        (state.settings.threads?btn("thread:"+n.id,"Комментарии","soft"):"")+bookmarkButton(n) +
           (n.mine && !state.settings.paused && !n.broken
             ? btn("edit:" + arg, "Изменить для всех", "primary")
             : "") +
@@ -4683,7 +4777,7 @@ async function action(act) {
 
         paused: $("#paused").checked,
         haptics: $("#haptics")?.checked ?? state.settings.haptics,
-        alerts:state.settings.receipts?Object.fromEntries(["post","score","reaction"].map(k=>[k,$("#alert_"+k).checked])):undefined,
+        alerts:state.settings.receipts?Object.fromEntries(["post","score","reaction","reply","goal"].filter(k=>$("#alert_"+k)).map(k=>[k,$("#alert_"+k).checked])):undefined,
       });
       if($("#fullscreen3"))putLocal("full",$("#fullscreen3").checked);
       await sync(result);
@@ -4779,6 +4873,7 @@ async function start() {
     await sync(await api("getDashboard"));
     if (!offline) {
       restoreCatalog();cat.allowed = ageSaved(state.id);
+      if(landing33(location.search))return;
       page = "catalog";
     }
     render();
