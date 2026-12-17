@@ -2177,7 +2177,17 @@ dialog:has(.glow33){isolation:isolate;background:#110e14}
 .status34{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:14px}
 .status34:before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
 .status34.online{color:#77dcaa}
+@media(max-width:480px){
+ .library .filterBar:has([data-act="models3"]){display:grid;grid-template-columns:minmax(0,1fr) auto}
+ .library .filterBar:has([data-act="models3"]) #sortVideos{width:100%;max-width:none;grid-column:1/-1}
+}
+@media(min-width:840px){
+ .library:has([data-act="models3"]){grid-template-columns:minmax(0,1fr) min(48%,460px)}
+ .library .filterBar:has([data-act="models3"]) #sortVideos{min-width:148px}
+}
 .status34.online:before{box-shadow:0 0 0 4px #77dcaa18}
+
+#genreJump{width:auto;max-width:45%;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px}
 </style>
     
   </head>
@@ -3027,7 +3037,7 @@ function settings() {
  <p>${offline ? "Демоверсия не подключена к общей ленте." : "Анкеты видны всем нынешним и будущим участникам. Владелец сервера имеет доступ к ключу ленты. Свою анкету можно изменить или удалить. Владелец может удалять публикации. Бот отправляет нейтральные уведомления без названий и ссылок. При открытии видео из ленты автор видит отметку открытия. Личная история просмотров не сохраняется."}</p><p>Ваши счётчики и цель не показываются в ленте. Удаление статистики не удаляет анкеты.</p>
  ${archive.length ? btn("legacy", "Личный архив", "soft") + btn("wipe:notes", "Удалить личный архив", "danger") : ""}
  ${btn("wipe:stats", "Очистить мою статистику", "danger")}
- <small>DESIRE FILES · 3.4</small></div></div></div>`
+ <small>DESIRE FILES · 3.5</small></div></div></div>`
   );
 }
 
@@ -3336,6 +3346,8 @@ const genreGroups = [
   ]],
 ];
 const extraGenres=[["69","Поза 69"],["facial","На лицо"],["cum-on-ass","На попу"],["feet","Ножки"],["foot-fetish","Фетиш ног"],["footjob","Футджоб"],["creampie","Кремпай"],["blowjob","Минет"],["handjob","Ручная стимуляция"],["masturbation","Мастурбация"],["joi","JOI · Инструкции"],["anal","Анал"],["deepthroat","Глубокий минет"],["cumshot","Окончание"],["cum-in-mouth","В рот"],["cum-on-tits","На грудь"],["cum-on-body","На тело"],["anal-creampie","Анальный кремпай"],["pussy-licking","Куннилингус"],["ass-licking","Анилингус"],["doggystyle","Догги-стайл"],["cowgirl","Наездница"],["reverse-cowgirl","Обратная наездница"],["missionary","Миссионерская поза"],["threesome","Втроём"],["sex-toys","Игрушки"],["fingering","Фингеринг"],["squirt","Сквирт"],["orgasm","Оргазм"],["spanking","Шлепки"],["big-ass","Большая попа"],["big-tits","Большая грудь"],["small-tits","Маленькая грудь"],["double-blowjob","Двойной минет"],["oral-sex","Оральный секс"]];
+extraGenres.push(...[["multiple-cumshots","Мультикамшот"],["multiple-orgasms","Множественные оргазмы"],["double-penetration","Двойное проникновение"],["group-sex","Групповой секс"],["double-anal","Двойной анал"]]);
+
 genreGroups.push(["Другие категории",extraGenres]);
 const genres = [["all", "Все категории"], ...genreGroups.flatMap((g) => g[1])];
 const tagCounts={"russian":4646,"european":17827,"czech":5334,"french":846,"italian":833,"spanish":2098,"british":1902,"german":827,"american":532,"australian":1033,"asian":4407,"japanese":361,"latina":12097,"mexican":1405,"brazilian":557,"sensual":531,"passionate":2664,"couple":7717,"solo":13439,"amateur":16308,"pov":22849,"4k":48228,"compilation":743,"interview":1795,"massage":3722,"lingerie":14179,"stockings":14313,"tattoo":40117,"fitness":1361,"yoga":573,"outdoor":12976,"beach":419,"pool":1285,"shower":2653,"bathroom":2991,"hotel":1614,"bedroom":1885,"kitchen":337,"office":2194,"gym":765,"car":2674,"brunette":73006,"blonde":48801,"redhead":11824,"brown-hair":2191,"short-hair":15013,"long-hair":10184,"athletic":15148,"curvy":620,"tall-girls":1214,"piercing":19112,"glasses":3374,"bikini":1695,"dress":1163,"skirt":2219,"miniskirt":1614,"uniform":1474,"pantyhose":1913,"latex":522,"high-heels":15240,"hd":29856,"close-up":1206,"female-pov":945,"male-pov":1474,"cinematic-story":752,"professional-production":852,"casting":5002,"behind-the-scenes":871,"reality":1651,"party":1100,"striptease":4640,"sport":496,"home":681};
@@ -3350,7 +3362,7 @@ function rtEnabled(){return getLocal("redtube",false)===true}
 function restoreCatalog(){
   const source=getLocal("source",getLocal("catalog",{}).source);
   Object.assign(cat,{source:rtEnabled()&&source==="rt"?"rt":"pa",genre:"all",term:"",actor:null,next:1,
-    order:"mostviewed",rows:[],more:true,fav:false,suggest:false,scroll:0,restore:0});
+    order:rtEnabled()&&source==="rt"?"mostviewed":"mix",rows:[],more:true,fav:false,suggest:false,scroll:0,restore:0});
   putLocal("source",cat.source);
   try{
     for(const k of ["catalog","recent"])localStorage.removeItem("df3."+state.id+"."+k);
@@ -3605,31 +3617,61 @@ function directoryOpen(type){
 const tileCache=new Map();
 const artRequests={pa:[],rt:[]};
 let artOwner;
+const artPool35=new Map();
+function pool35(key,v){
+  const image=paImage(v.poster?.local_url);
+  if(!image)return;
+  const actors=(v.actors||[]).filter(validActor).map(a=>a.slug);
+  const rows=artPool35.get(key)||[];
+  if(!rows.some(t=>t.image===image))rows.push({image,actors,expires:Date.now()+86400000});
+  if(rows.length>30)rows.shift();
+  if(artPool35.size>=450&&!artPool35.has(key))artPool35.delete(artPool35.keys().next().value);
+  artPool35.set(key,rows);
+}
+function pick35(key,allowRepeat=false){
+  const used=new Set(),people=new Set();
+  for(const [k,t] of tileCache){
+    if(k!==key&&k.startsWith("tag=")&&t.expires>Date.now()){
+      used.add(t.image);for(const a of t.actors||[])people.add(a);
+    }
+  }
+  const rows=(artPool35.get(key)||[]).filter(t=>t.expires>Date.now());
+  const distinct=rows.filter(t=>!used.has(t.image));
+  const fresh=distinct.filter(t=>!t.actors.some(a=>people.has(a)));
+  const options=fresh.length?fresh:allowRepeat?(distinct.length?distinct:rows):[];
+  return options.length?options[dailyRank(key)%options.length]:null;
+}
 function seedArt(items){
   if(!state?.id||!cat.allowed)return;
   if(artOwner!==state.id){
-    artOwner=state.id;
-    tileCache.clear();
+    artOwner=state.id;tileCache.clear();artPool35.clear();
     for(const [key,tile] of getLocal("tileArt",[])){
-      if(tile?.expires>Date.now()&&paImage(tile.image))tileCache.set(key,tile);
+      if(tile?.schema===35&&tile.expires>Date.now()&&paImage(tile.image))tileCache.set(key,tile);
     }
   }
+  const tags=new Set();
   for(const v of items){
-    const image=paImage(v.poster?.local_url);
-    if(!image)continue;
-    const keys=(v.tags||[]).map(t=>"tag="+String(t).toLowerCase().replace(/ +/g,"-"))
-      .concat((v.actors||[]).filter(validActor).map(a=>"actor="+encodeURIComponent(a.slug)));
-    for(const k of keys){
-      if(k.startsWith("tag=")&&!paTags.has(k.slice(4)))continue;
-      if(!tileCache.has(k))tileCache.set(k,{image,expires:Date.now()+86400000});
+    for(const t of v.tags||[]){
+      const slug=String(t).toLowerCase().replace(/ +/g,"-");
+      if(paTags.has(slug)){tags.add("tag="+slug);pool35("tag="+slug,v)}
     }
+    for(const a of (v.actors||[]).filter(validActor)){
+      const key="actor="+encodeURIComponent(a.slug);
+      if(!tileCache.has(key)&&paImage(v.poster?.local_url))tileCache.set(key,{image:v.poster.local_url,expires:Date.now()+86400000});
+    }
+  }
+  for(const key of tags){
+    if(tileCache.has(key))continue;
+    const candidate=pick35(key);
+    if(candidate)tileCache.set(key,candidate);
   }
   while(tileCache.size>350)tileCache.delete(tileCache.keys().next().value);
   if(items.length)saveArt();
 }
 function saveArt(){
-  putLocal("tileArt",[...tileCache].filter(([,v])=>v.expires>Date.now()).slice(-350));
+  putLocal("tileArt",[...tileCache].filter(([,v])=>v.expires>Date.now()).slice(-350).map(([k,t])=>[k,{...t,schema:35}]));
 }
+
 async function tileArt(box,items,seq){
   let cursor=0;
   async function worker(){
@@ -3657,8 +3699,14 @@ async function tileArt(box,items,seq){
           const data=await catalogPage(item.slug,1,"mostviewed");
           tile={image:redMovie(data.videos[0])?.image,count:data.total};
         }else{
-          const data=await paMeta("videos?per_page=1&orderby=views&order=desc&"+key);
-          tile={image:paImage(data.items[0]?.poster?.local_url),count:data.pagination?.total};
+          const data=await paMeta("videos?per_page="+(item.model?1:12)+"&orderby=views&order=desc&"+key);
+          if(!target.isConnected||seq!==directory.seq)return;
+          if(item.model)tile={image:paImage(data.items[0]?.poster?.local_url)};
+          else{
+            for(const v of data.items)pool35(key,v);
+            tile={...pick35(key,true)};
+          }
+          tile.count=data.pagination?.total;
         }
         if(!target.isConnected||seq!==directory.seq)return;
         if(!tile.count)tile.count=item.count;
@@ -3687,7 +3735,7 @@ async function directoryPaint(){
       rows=data.items.filter(validActor).map(a=>({...a,model:true,count:a.video_count}));
       total=data.pagination.total_pages;
     }else{
-      const data=genres.slice(1).filter(([id,label])=>(cat.source!=="pa"||paTags.has(id))&&(normalizeTerm(label+" "+id).includes(search)||Object.entries(extraWords).some(([word,key])=>key===id&&word.includes(search)))).map(([slug,name])=>({name,slug,count:cat.source==="pa"?tagCounts[slug]:0}));
+      const data=(cat.source==="pa"?category35:base35.slice(1)).filter(([id,label])=>(cat.source!=="pa"||paTags.has(id))&&(normalizeTerm(label+" "+id).includes(search)||Object.entries(extraWords).some(([word,key])=>key===id&&word.includes(search)))).map(([slug,name])=>({name,slug,count:cat.source==="pa"?tagCounts[slug]:0}));
       if(d.sort==="name")data.sort((a,b)=>a.name.localeCompare(b.name,"ru"));
       else if(d.sort==="count")data.sort((a,b)=>(b.count||0)-(a.count||0));
       const first=data.findIndex(a=>a.slug==="russian");
@@ -3704,8 +3752,9 @@ async function directoryPaint(){
         const tile=cat.source==="pa"?tileCache.get((model?"actor":"tag")+"="+encodeURIComponent(item.slug)):null;
         return '<div data-slot="'+i+'">'+posterTile(tile,item.name,item.action,item.count?"▶ "+item.count:"")+'</div>';
       }).join("")+'</div>'+(rows.length?"":"<p>Ничего не найдено</p>")+
-      (total>1?'<div class="dirPager">'+btn("dirPage:"+(d.page-1),"←","soft",disabled(d.page<=1))+'<span>'+d.page+' / '+total+'</span>'+btn("dirPage:"+(d.page+1),"→","soft",disabled(d.page>=total))+'</div>':"");
+      (total>1?'<div class="dirPager">'+btn("dirPage:"+(d.page-1),"←","soft",disabled(d.page<=1))+(model?'<span>'+d.page+' / '+total+'</span>':'<select aria-label="Страница категорий" id="genreJump">'+Array.from({length:total},(_,i)=>'<option value="'+(i+1)+'"'+(d.page===i+1?' selected':'')+'>'+(i+1)+' / '+total+'</option>').join("")+'</select>')+btn("dirPage:"+(d.page+1),"→","soft",disabled(d.page>=total))+'</div>':"");
     box.scrollTop=0;
+    const jump=box.querySelector("#genreJump");if(jump)jump.onchange=()=>{d.page=Number(jump.value);directoryPaint()};
     tileArt(box,rows,seq);
   }catch{if(box.isConnected&&seq===d.seq)box.innerHTML="<p>Не удалось загрузить список.</p>"+btn("dirPage:"+d.page,"Повторить","soft")}
 }
@@ -3718,7 +3767,7 @@ function quickBar(){
   return '<div class="chips3">'+
     (cat.actor?btn("clearActor",esc(cat.actor.name)+" ×","chip3",pressed(true)):"")+
     [["all","Все"],["russian","Русское"],["amateur","Любительское"],["couple","Пары"],["pov","POV"]].map(([key,l])=>btn("quick:"+key,l,"chip3",pressed(cat.genre===key&&!cat.suggest))).join("")+
-    btn("suggest3","Для вас","chip3",pressed(cat.suggest))+
+    btn("suggest3","По оценкам","chip3",pressed(cat.suggest))+
     "</div>";
 }
 function suggestRows(){
@@ -3840,13 +3889,14 @@ const videoID = id => typeof id === "string" && (redID.test(id) || paID.test(id)
 const paTags = new Set("all russian european czech french italian spanish british german american australian asian japanese latina mexican brazilian sensual passionate couple solo amateur pov 4k compilation interview massage lingerie stockings tattoo fitness yoga outdoor beach pool shower bathroom hotel bedroom kitchen office gym car brunette blonde redhead brown-hair short-hair long-hair athletic curvy tall-girls piercing glasses bikini dress skirt miniskirt uniform pantyhose latex high-heels hd close-up female-pov male-pov cinematic-story professional-production casting behind-the-scenes reality party striptease sport home".split(" "));
 for(const [id] of extraGenres)paTags.add(id);
 Object.assign(tagCounts,{"69":8595,"facial":37209,"cum-on-ass":523,"feet":3694,"foot-fetish":3409,"footjob":1428,"creampie":13373,"blowjob":69194,"handjob":23660,"masturbation":18966,"joi":46,"anal":24870,"deepthroat":42388,"cumshot":39477,"cum-in-mouth":10936,"cum-on-tits":5870,"cum-on-body":445,"anal-creampie":1224,"pussy-licking":43127,"ass-licking":7349,"doggystyle":36285,"cowgirl":28252,"reverse-cowgirl":23148,"missionary":26112,"threesome":15659,"sex-toys":14690,"fingering":14137,"squirt":5573,"orgasm":2045,"spanking":16051,"big-ass":30843,"big-tits":58506,"small-tits":29595,"double-blowjob":6650,"oral-sex":577});
+Object.assign(tagCounts,{"multiple-cumshots":72,"multiple-orgasms":29,"double-penetration":4667,"group-sex":3606,"double-anal":643});
 const cat = {
   source: "pa",actor:null,folder:null,suggest:false,
   pages: 1,
   allowed: false,
   term: "",
   genre: "all",
-  order: "mostviewed",
+  order: "mix",
   fav: false,
   rows: [],
   next: 1,
@@ -3911,7 +3961,44 @@ async function paPage(query, page, order, genre) {
     }))};
   } finally {clearTimeout(timer)}
 }
+let seed35=Math.floor(Math.random()*4294967296);
+function shuffle35(rows,seed){
+  const out=rows.slice();
+  for(let i=out.length-1;i>0;i--){
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    const j=Math.floor(seed/4294967296*(i+1));
+    [out[i],out[j]]=[out[j],out[i]];
+  }
+  return out;
+}
+function mix35(latest,popular,seed){
+  const a=shuffle35(latest,seed),b=shuffle35(popular,seed^0xABCDEF);
+  const seen=new Set(),result=[];
+  for(let i=0;i<Math.max(a.length,b.length)&&result.length<20;i++){
+    for(const x of [a[i],b[i]])if(x&&!seen.has(x.id)&&result.length<20){seen.add(x.id);result.push(x)}
+  }
+  return result;
+}
+async function varied35(query,page,order,uid){
+  const seed=seed35,genre=cat.genre,actor=cat.actor;
+  const fetchPage=(p,sort)=>catalogPage(query,p,sort,uid,"pa");
+  if(order==="mix"){
+    const parts=await Promise.allSettled([fetchPage(page,"newest"),fetchPage(page,"mostviewed")]);
+    const [a,b]=parts.map(p=>p.value);
+    if(!a&&!b)throw parts[0].reason;
+    return {pages:(a||b).pages,videos:mix35(a?.videos||[],b?.videos||[],seed+page)};
+  }
+  const first=await fetchPage(1,"newest");
+  if(cat.actor!==actor||cat.genre!==genre||seed!==seed35||cat.source!=="pa")throw Error("STALE");
+  const count=Math.max(1,Number(first.pages)||1);
+  if(count>1e5||!Number.isInteger(count))throw Error("PA_NETWORK");
+  const pick=shuffle35(Array.from({length:count},(_,i)=>i+1),seed)[page-1]||1;
+  const data=pick===1?first:await fetchPage(pick,"newest");
+  return {pages:count,videos:shuffle35(data.videos,seed+pick)};
+}
+
 function catalogPage(query, page, order, uid = state.id, source = cat.source) {
+  if(source==="pa"&&["mix","random"].includes(order))return varied35(query,page,order,uid);
   if(source==="rt"&&!rtEnabled())return Promise.reject(Error("DISABLED"));
   const key = JSON.stringify([String(uid), source,cat.actor?.slug||"", source==="pa"?cat.genre:"", query, page, order]);
   const last = cat.cache.get(key);
@@ -3959,6 +4046,15 @@ function warmNext() {
   );
   ahead.observe(target);
 }
+const extended35=[["brunette","Brunette",73023],["blowjob","Blowjob",69212],["big-tits","Big Tits",58537],["blonde","Blonde",48819],["4k","4K",48241],["pussy-licking","Pussy Licking",43132],["shaved","Гладкая кожа",42555],["deepthroat","Deepthroat",42395],["tattoo","Татуировки",40119],["cumshot","Cumshot",39498],["facial","Facial",37212],["doggystyle","Doggystyle",36286],["big-cock","Big Cock",33943],["big-ass","Big Ass",30861],["natural-tits","Natural Tits",30106],["hd","HD",29856],["small-tits","Small Tits",29601],["cowgirl","Cowgirl",28253],["missionary","Missionary",26112],["anal","Anal",24877],["handjob","Handjob",23664],["reverse-cowgirl","Reverse Cowgirl",23148],["pov","POV",22854],["milf","MILF",22792],["piercing","Пирсинг",19112],["masturbation","Masturbation",18968],["hardcore","Hardcore",17957],["european","European",17828],["interracial","Interracial",17617],["amateur","Amateur",16310],["spanking","Spanking",16052],["threesome","Threesome",15667],["high-heels","Высокие каблуки",15241],["athletic","Спортивное телосложение",15148],["trimmed","Интимная стрижка",15110],["short-hair","Короткие волосы",15013],["lesbian","Lesbian",14768],["sex-toys","Sex Toys",14691],["kissing","Поцелуи",14532],["milfnut","Milfnut",14511],["taboo-porn","Taboo Porn",14490],["stockings","Чулки",14315],["lingerie","Нижнее бельё",14180],["fingering","Fingering",14141],["pov-porn","POV Porn",13981],["ass-fingering","Ass Fingering",13844],["solo","Solo",13439],["creampie","Creampie",13386],["veporn","Veporn",13272],["outdoor","Outdoor",12977],["hairy","Волосатые",12190],["enhanced-body","Пластика",12118],["latina","Latina",12101],["redhead","Redhead",11830],["bubble-butt","Bubble Butt",11432],["petite","Миниатюрные",11049],["cum-in-mouth","Cum in Mouth",10937],["gagging","Gagging",10718],["fetish","Fetish",10661],["long-hair","Длинные волосы",10186],["thong","Стринги",9767],["standing-doggystyle","Standing Doggystyle",9255],["shaved-pussy","Shaved pussy",9184],["face-sitting","Face Sitting",9061],["titty-fuck","Titty Fuck",8781],["69","69",8596],["skinny","Худые",8564],["milf-porn","Milf porn",8532],["rimming","Rimming",8225],["couple","Пары",7718],["ass-to-mouth","Ass To Mouth",7408],["riding","Верхом",7375],["ass-licking","Ass Licking",7349],["wet","Мокрые",7292],["spooning","На боку",7006],["medium-tits","Средняя грудь",6990],["cheating","Cheating",6676],["double-blowjob","Double Blowjob",6650],["mature","Mature",5942],["cum-on-tits","Cum on Tits",5871],["female-orgasm","Female Orgasm",5716],["big-natural-tits","Big Natural Tits",5701],["squirt","Squirt",5575],["cum-swallowing","Cum Swallowing",5492],["czech","Czech",5334],["gaping","Gaping",5303],["casting","Кастинг",5002],["ball-licking","Ball Licking",4976],["black","Темнокожие",4943],["taboo","Taboo",4874],["beautiful-ass","Beautiful Ass",4843],["oiled","С маслом",4766],["ffm","FFM",4702],["double-penetration","Double Penetration",4667],["russian","Russian",4646],["striptease","Стриптиз",4640],["rough-sex","Rough Sex",4577],["asian","Asian",4408],["hairy-pussy","Hairy Pussy",4377],["beautiful","Красивые",4299],["bra","Бюстгальтер",4264],["big-dick","Big dick",4191],["trending","В тренде",4034],["gonzo","Гонзо",3970],["beautifu-ass","Beautifu Ass",3967],["babe","Babe",3845],["massage","Massage",3722],["feet","Feet",3694],["group-sex","Group Sex",3606],["ebony","Ebony",3502],["wife","Жена",3428],["foot-fetish","Foot Fetish",3410],["glasses","В очках",3375],["ballerina","Балерины",3359],["panties","Трусики",3358],["dildo","Dildo",3348],["pussy-to-mouth","Pussy to Mouth",3309],["ball-sucking","Ball Sucking",3289],["nipples","Nipples",3277],["cum-on-pussy","Cum on Pussy",3180],["pornstar","Pornstar",3099],["vibrator","Vibrator",2997],["bathroom","В ванной",2991],["socks","В носках",2876],["car","В машине",2674],["moaning","Стоны",2672],["passionate","Страстное",2667],["shower","В душе",2653],["bdsm","BDSM",2620],["beautiful-sex","Beautiful Sex",2551],["bbc-big-black-cock","BBC (Big Black Cock)",2541],["blue-eyes","Голубые глаза",2523],["caucasian","Caucasian",2515],["1080p","1080p",2282],["shemale","Shemale",2262],["girlfriend","Подруга",2222],["skirt","В юбке",2219],["office","В офисе",2194],["brown-hair","Шатенки",2192],["pawg","PAWG",2190],["cum-swapping","Cum Swapping",2176],["domination","Доминирование",2163],["spanish","Spanish",2098],["orgasm","Orgasm",2048],["sex","Sex",2021],["tattooed","Tattooed",2021],["bondage","Бондаж",1990],["foursome","Вчетвером",1972],["tanned","Загорелые",1966],["voyeur","Подглядывание",1965],["puffy-nipples","Puffy Nipples",1959],["pantyhose","Колготки",1913],["british","British",1902],["indoors","В помещении",1891],["bedroom","В спальне",1886],["hetero","Hetero",1843],["anal-play","Anal Play",1821],["interview","Интервью",1795],["fishnet","Сетка",1722],["ball-play","Ball Play",1714],["bikini","Бикини",1695],["mmf","MMF",1694],["innie-pussy","Innie pussy",1691],["indoor","Indoor",1676],["college-girl","College Girl",1673],["reality","Reality",1651],["mom","Mom",1618],["miniskirt","Мини-юбка",1615],["hotel","В отеле",1614],["undressing","Раздевание",1569],["gangbang","Gangbang",1568],["side-fuck","Side fuck",1566],["cum","Cum",1518],["fisting","Fisting",1478],["uniform","В форме",1475],["male-pov","Male POV",1475],["strap-on","Strap on",1473],["shaved-pussy-hair","Shaved pussy hair",1471],["public","В общественных местах",1455],["rubbing","Rubbing",1448],["footjob","Footjob",1428],["fluid-bonded","Fluid bonded",1426],["first-time-porn","First Time Porn",1422],["mexican","Mexican",1405],["braless","Braless",1369],["fitness","Фитнес",1361],["audition","Audition",1355],["pissing","Pissing",1340],["dick-play","Dick play",1330],["trimmed-pubic-hair","Trimmed pubic hair",1302],["lesbians","Lesbians",1292],["pool","В бассейне",1285],["bisexual","Bisexual",1283],["fair-skin","Светлая кожа",1278],["anal-creampie","Anal Creampie",1224],["tall-girls","Высокие",1214],["close-up","Крупный план",1206],["femdom","Femdom",1192],["pale","Pale",1189],["living-room","В гостиной",1189],["dress","В платье",1163],["tan-lines","Следы загара",1140],["shaved-pubic-hair","Shaved pubic hair",1119],["party","Вечеринка",1100],["hungarian","Венгерское",1084],["pov-sex","Pov sex",1077],["muscular-man","Muscular man",1049],["tit-play","Tit play",1047],["dirty-talk","Dirty talk",1034],["australian","Australian",1033],["taxi","В такси",1018],["face-to-face","Face to face",1013],["colombian","Колумбийское",1009],["humiliation","Humiliation",996],["cumshot-clean-up","Cumshot clean up",959],["bush","Bush",953],["female-pov","Женский POV",946],["first-time-sex","First time sex",936],["big-butts","Big butts",920],["small-ass","Small ass",882],["bbw","BBW",879],["buttplug","Buttplug",875],["behind-the-scenes","За кадром",871],["raw","Raw",859],["wild","Wild",859],["no-condom","No condom",855],["professional-production","Professional production",852],["cougar","Cougar",850],["french","French",846],["belly-button-piercings","Belly button piercings",842],["italian","Italian",833],["german","German",827],["action-guy-girl","Action guy girl",825],["big-nipples","Big Nipples",825],["straight","Straight",822],["orgy","Orgy",819],["facefucking","Facefucking",801],["breast-play","Breast play",790],["american-man","American man",787],["super-skinny","Super Skinny",782],["big-tits-worship","Big tits worship",781],["tease","Tease",775],["gym","Спортзал",765],["hairy-bush","Hairy Bush",760],["pantyless","Pantyless",759],["cinematic-story","С сюжетом",752],["communication","Communication",749],["facial-cumshot","Facial cumshot",749],["compilation","Подборки",743],["average-male-body","Average male body",740],["teacher","Teacher",725],["medium-height","Medium height",717],["thick-top","Thick top",711],["cfnm","CFNM",707],["professional-camera","Professional camera",704],["home","Дома",681],["sloppy","Sloppy",677],["cuckold","Cuckold",677],["spit","Spit",671],["adult-time-original","Adult time original",669],["3rd-person-narrative","3rd person narrative",669],["granny","Granny",662],["fucking","Fucking",659],["casual-wear","Casual wear",656],["big-areolas","Big Areolas",656],["family-porn","Family porn",654],["full-missax","Full missax",654],["slim-fit","Slim fit",643],["double-anal","Double Anal",643],["18-years-old","18 Years Old",642],["spoon-position","Spoon position",630],["curvy","Пышные формы",621],["softcore","Softcore",616],["white-girl","White girl",616],["upskirt","Upskirt",611],["19-years-old","19 Years Old",604],["teasing","Teasing",598],["curly","Кудрявые",598],["natural-boobs","Natural boobs",595],["tiny","Tiny",592],["blowbang","Blowbang",590],["condom","Condom",590],["doctor","Врач",588],["hair-pulling","Hair pulling",584],["18-19-years-old","18 & 19 Years Old",584],["breast-kissing","Breast kissing",579],["oral-sex","Oral sex",578],["body-hair","Body hair",573],["yoga","Йога",573],["mouthfuck","Mouthfuck",566],["corporal-punishment","Corporal Punishment",563],["rope-suspension","Rope Suspension",561],["brazilian","Brazilian",557],["cameltoe","Cameltoe",556],["supportive-obedient","Supportive obedient",552],["pussy-fucking","Pussy fucking",547],["nipple-sucking","Nipple sucking",543],["fit-girls","Fit girls",538],["blindfold","Blindfold",534],["american","American",532],["sensual","Sensual",531],["vanilla","Vanilla",527],["loud-orgasm","Loud orgasm",525],["cum-on-ass","Cum on ass",523],["maid","Горничная",522],["latex","Латекс",522],["supportive-parenting","Supportive parenting",521],["medical","Medical",510],["woman-20-29","Woman (20 29)",510],["trimmed-pussy-hair","Trimmed pussy hair",509],["swinger","Swinger",503],["pussy","Pussy",501],["work-fantasies","Work fantasies",500],["multiple-cumshots","Multiple cumshots",72]];
+const base35=genres.slice(),labels35=new Set(genres.map(g=>g[1].toLowerCase()));
+for(const [id,label,n] of extended35){
+  tagCounts[id]=n;
+  if(!genres.some(g=>g[0]===id)&&!labels35.has(label.toLowerCase())){genres.push([id,label]);labels35.add(label.toLowerCase())}
+  paTags.add(id);
+}
+const large35=new Set(["brunette","blowjob","big-tits","blonde","4k","pussy-licking","shaved","deepthroat","tattoo","cumshot","facial","doggystyle","big-cock","big-ass","natural-tits","hd","small-tits","cowgirl","missionary","anal","handjob","reverse-cowgirl","pov","milf","piercing","masturbation","hardcore","european","interracial","teen","amateur","spanking","threesome","high-heels","athletic","trimmed","short-hair","lesbian","sex-toys","kissing","milfnut","taboo-porn","stockings","lingerie","fingering","pov-porn","ass-fingering","solo","creampie","veporn","outdoor","hairy","enhanced-body","latina","redhead","bubble-butt","petite","cum-in-mouth","gagging","fetish","long-hair","thong","standing-doggystyle","shaved-pussy","face-sitting","titty-fuck","69","skinny","milf-porn","mom-son-porn","rimming","couple","young","ass-to-mouth","riding","ass-licking","wet","spooning","medium-tits","cheating","double-blowjob","teen-porn","old-and-young","mature","cum-on-tits","female-orgasm","big-natural-tits","squirt","cum-swallowing","czech","gaping","casting","ball-licking","black","taboo","beautiful-ass","oiled","ffm","double-penetration","russian","striptease","rough-sex","asian","hairy-pussy","beautiful","brother-sister-porn","bra","big-dick","trending","gonzo","beautifu-ass","babe","massage","feet","group-sex","ebony","wife","foot-fetish","glasses","ballerina","panties","dildo","stepmom","pussy-to-mouth","ball-sucking","nipples","stepsister","cum-on-pussy","pornstar","vibrator","bathroom","stepfamily","socks","car","moaning","passionate","shower","bdsm","beautiful-sex","bbc-big-black-cock","blue-eyes","caucasian","hd-video","hd-sex-video","1080p","shemale","girlfriend","skirt","office","brown-hair","pawg","cum-swapping","domination","spanish","orgasm","sex","tattooed","bondage","dad-daughter-porn","foursome","tanned","voyeur","puffy-nipples","pantyhose","british","indoors","bedroom","hetero","step-fantasy","anal-play","stepdaughter","interview","fishnet","ball-play","bikini","mmf","innie-pussy","indoor","college-girl","reality","mom","miniskirt","hotel","stepbrother","undressing","gangbang","side-fuck","cum","stepson","fisting","uniform","male-pov","strap-on","shaved-pussy-hair","public","older-vs-younger","rubbing","footjob","fluid-bonded","first-time-porn","mexican","braless","fitness","audition","pissing","dick-play","trimmed-pubic-hair","lesbians","pool","bisexual","fair-skin","anal-creampie","tall-girls","close-up","femdom","pale","living-room","dress","tan-lines","shaved-pubic-hair","party","hungarian","pov-sex","muscular-man","tit-play","dirty-talk","australian","taxi","face-to-face","colombian","humiliation","stepdad","cumshot-clean-up","bush","female-pov","first-time-sex","big-butts","small-ass","bbw","buttplug","behind-the-scenes","schoolgirl","raw","wild","no-condom","professional-production","cougar","french","belly-button-piercings","italian","german","action-guy-girl","big-nipples","straight","orgy","facefucking","breast-play","american-man","super-skinny","big-tits-worship","tease","school","gym","hairy-bush","pantyless","cinematic-story","communication","facial-cumshot","compilation","average-male-body","teacher","medium-height","thick-top","cfnm","professional-camera","home","sloppy","cuckold","spit","adult-time-original","3rd-person-narrative","granny","fucking","casual-wear","big-areolas","incest","family-porn","incest-video","full-missax","slim-fit","double-anal","18-years-old","spoon-position","curvy","softcore","white-girl","upskirt","19-years-old","teasing","curly","natural-boobs","tiny","blowbang","condom","doctor","hair-pulling","18-19-years-old","breast-kissing","oral-sex","body-hair","yoga","mouthfuck","corporal-punishment","rope-suspension","brazilian","cameltoe","supportive-obedient","pussy-fucking","nipple-sucking","fit-girls","blindfold","american","sensual","vanilla","loud-orgasm","cum-on-ass","maid","latex","supportive-parenting","medical","woman-20-29","trimmed-pussy-hair","swinger","pussy","work-fantasies","multiple-cumshots"]);
+const category35=genres.filter(([id])=>large35.has(id)&&paTags.has(id));
 const searchTerms = new Map();
 const normalizeTerm = text => text.toLowerCase().replaceAll("ё","е").trim();
 for (const [key,label] of genres.slice(1)) searchTerms.set(normalizeTerm(label),key);
@@ -3987,7 +4083,7 @@ const synonyms = {
 };
 for (const [key,words] of Object.entries(synonyms))
   for (const word of words.split(" ")) if (word) searchTerms.set(word,key);
-const extraWords={"дрочка":"masturbation","рукой":"handjob","ноги":"feet","ступни":"feet","кончают на лицо":"facial","на лицо":"facial","на попу":"cum-on-ass","попа":"big-ass","джои":"joi","джой":"joi","джол":"joi","кримпай":"creampie","минет":"blowjob"};
+const extraWords={"мульти камшот":"multiple-cumshots","мульти":"multiple-cumshots","камшот":"cumshot","мультикамшоты":"multiple-cumshots","групповое":"group-sex","дрочка":"masturbation","рукой":"handjob","ноги":"feet","ступни":"feet","кончают на лицо":"facial","на лицо":"facial","на попу":"cum-on-ass","попа":"big-ass","джои":"joi","джой":"joi","джол":"joi","кримпай":"creampie","минет":"blowjob"};
 for(const [word,id] of Object.entries(extraWords))searchTerms.set(word,id);
 function translateQuery(text) {
   const clean = text.trim().replace(/\s+/g," ");
@@ -4227,7 +4323,7 @@ function showMovie(x) {
 }
 function catalog() {
   if (!cat.allowed)
-    return `<div class="narrow intro panel">${icon("film", 34)}<small>DESIRE FILES  /  3.4</small><h1>Каталог 18+</h1>
+    return `<div class="narrow intro panel">${icon("film", 34)}<small>DESIRE FILES  /  3.5</small><h1>Каталог 18+</h1>
     <p>Выбранный сервис получает поисковые запросы и видит IP при загрузке превью или плеера. В PornAPI возможна реклама. В нашу ленту попадёт только то, что ты добавишь сам.</p>
     ${btn("allowVideos", "Мне есть 18 · Открыть каталог", "primary")}${btn("go:home", "Перейти в нашу ленту", "soft")}</div>`;
   const f = cat.fav;
@@ -4240,8 +4336,10 @@ function catalog() {
         ? shelfTools()
         : `<form id="lookup"><input type="search" maxlength="80" aria-label="Поиск видео" placeholder="Найти видео" value="${esc(cat.term)}"><button class="primary" aria-label="Найти">${icon("search")}</button></form>
     <div class="filterBar">${btn("categories", esc(genres.find((g) => g[0] === cat.genre)[1]) + " ▾", "soft", 'aria-haspopup="dialog"')}${cat.source==="pa"?btn("models3","Модели","soft"):""}<select id="sortVideos" aria-label="Сортировка">${[
+      ...(cat.source==="pa"?[["mix","Рекомендации"]]:[]),
       ["mostviewed", "Популярные"],
       ["newest", "Новые"],
+      ...(cat.source==="pa"?[["random","Случайные"]]:[]),
     ]
 
       .map(
@@ -4393,7 +4491,8 @@ document.addEventListener("submit", (e) => {
 });
 document.addEventListener("change", (e) => {
   if (e.target.id === "sortVideos") {
-    cat.order = e.target.value;
+    cat.order = e.target.value;cat.suggest=false;
+    if(["random","mix"].includes(cat.order))seed35=Math.floor(Math.random()*4294967296);
     restartList();
   }
 });
@@ -4494,7 +4593,7 @@ async function publishMovie() {
 }
 async function videoAction(cmd, arg) {
   if (cmd === "provider" && rtEnabled() && cat.allowed && ["rt","pa"].includes(arg) && arg!==cat.source) {
-    putLocal("source",arg);Object.assign(cat,{source:arg,actor:null,suggest:false,genre:"all",term:"",order:"mostviewed",fav:false});
+    putLocal("source",arg);Object.assign(cat,{source:arg,actor:null,suggest:false,genre:"all",term:"",order:arg==="pa"?"mix":"mostviewed",fav:false});
     return restartList();
   }
   if (cmd === "allowVideos") {
