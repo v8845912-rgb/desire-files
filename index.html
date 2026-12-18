@@ -2188,6 +2188,49 @@ dialog:has(.glow33){isolation:isolate;background:#110e14}
 .status34.online:before{box-shadow:0 0 0 4px #77dcaa18}
 
 #genreJump{width:auto;max-width:45%;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px}
+
+html:has(dialog[open]){overflow:hidden}
+dialog[open]{overscroll-behavior:contain}
+@media (pointer:coarse),(max-width:600px){
+ dialog[open]::backdrop{touch-action:manipulation}
+ dialog[open]:has(#genrePicker){height:calc(100dvh - 48px);max-height:calc(100dvh - 48px);width:calc(100% - 32px)}
+ dialog[open]:has(#player):not(:has(.compactRed)){max-height:calc(100dvh - 56px);width:min(740px,calc(100% - 28px));padding:10px}
+}
+.pair36{display:flex;align-items:center;text-align:left;gap:10px;width:100%;color:#fff;border:1px solid #ffffff14;background:#1a191e;border-radius:16px;padding:10px 14px;font-size:14px;line-height:1.35}
+.pair36 small{display:block;color:#c3bdc6;font-weight:400;font-size:12px;margin-top:2px;white-space:normal}
+.pair36 .grow{min-width:0;flex:1}
+.fire36{font-size:25px;filter:grayscale(1);opacity:.65}
+.live36 .fire36{filter:saturate(.85);opacity:1}
+.done36{background:linear-gradient(110deg,#49211e,#21181e);border-color:#ff935c55}
+.done36 .fire36{opacity:1;filter:drop-shadow(0 0 7px #ff803f88)}
+@media(prefers-reduced-motion:no-preference){.done36 .fire36{animation:burn36 2.4s ease-in-out infinite alternate}@keyframes burn36{to{transform:scale(1.09) rotate(4deg)}}}
+.streak36{margin:12px 0;font-size:13px}
+.streak36 p{margin:6px 0 0;line-height:1.45;color:var(--muted)}
+.week36{display:grid;grid-template-columns:repeat(7,1fr);margin:14px 0;text-align:center;color:var(--muted);font-size:10px}
+.week36 i{display:grid;place-items:center;margin:0 auto 5px;width:26px;height:26px;border-radius:50%;background:#ffffff0b;font:600 14px system-ui}
+.hit36 i{background:#ff985b;color:#351309}
+.fire36{--hot:#fa492c;--warm:#ffad32;position:relative;display:block;width:36px;height:42px;flex:none}
+.fire36.tier1{--hot:#ff7826;--warm:#ffe44c}
+.fire36.tier2{--hot:#ef2769;--warm:#ff9567}
+.fire36.tier3{--hot:#8c43ff;--warm:#ff92e6}
+.fire36.tier4{--hot:#167dff;--warm:#37f3ff}
+.fire36.tier5{--hot:#38d8ad;--warm:#faff72}
+.fire36 svg{width:100%;height:100%;overflow:visible}
+.fire36 i{display:none;position:absolute;left:var(--x);bottom:65%;border-radius:50%;width:3px;height:4px;background:var(--warm);pointer-events:none}
+.done36 .fire36{filter:drop-shadow(0 0 6px var(--hot))}
+.streak36 .fire36{width:48px;height:56px}
+@media(prefers-reduced-motion:no-preference){
+ .live36 .fire36 i,.done36 .fire36 i{display:block;animation:spark36 1.65s var(--delay) ease-out infinite}
+ .fire36 .outer36,.fire36 .core36{transform-box:fill-box;transform-origin:50% 100%}
+ .live36 .outer36,.done36 .outer36{animation:flick36 1.25s infinite alternate ease-in-out}
+ .live36 .core36,.done36 .core36{animation:flick36 .68s infinite alternate-reverse ease-in-out}
+ .burst36 .fire36 svg{animation:flare36 .95s cubic-bezier(.2,.8,.2,1)}
+ .burst36{animation:shine36 1.1s ease-out}
+ @keyframes spark36{0%{opacity:0;transform:translateY(0)}30%{opacity:1}100%{opacity:0;transform:translate(3px,-20px) scale(.3)}}
+ @keyframes flick36{from{transform:skewX(-4deg) scale(.97,.89)}to{transform:skewX(4deg) scale(1,1.04)}}
+ @keyframes flare36{0%{transform:scale(.5)}40%{transform:scale(1.38) rotate(-8deg)}70%{transform:scale(.92)}100%{transform:scale(1)}}
+ @keyframes shine36{35%{box-shadow:0 0 24px #ff764956,inset 0 0 25px #ffb13b32}}
+}
 </style>
     
   </head>
@@ -2347,6 +2390,7 @@ function toast(text) {
   timer = setTimeout(() => ($("#toast").textContent = ""), 3800);
 }
 function modal(title, content, actions = "") {
+  resetTouch36();backdropStart=null;
   dialog.innerHTML = `<h2 id="modalTitle">${title}</h2>${content}<div class="stack">${actions}${btn("dismiss", actions ? "Отмена" : "Закрыть", "soft")}</div>`;
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
@@ -2571,7 +2615,7 @@ async function refreshFeed() {
       !busy &&
       !dialog.open &&
       ["home", "calendar", "stats"].includes(page) &&
-      (prevTag !== feedTag || rev !== state.settings.revision)
+      (prevTag !== feedTag || rev !== state.settings.revision || JSON.stringify(prev.streak)!==JSON.stringify(state.streak))
     )
       render(false);
   } catch (e) {
@@ -2822,9 +2866,34 @@ async function setVote(field,value,postId){
     if(box)box.inert = false;
   }
 }
+function fireArt36(n){
+  const level=[3,7,14,30,100].filter(x=>n>=x).length;
+  const sparks=range(n?level+2:0).map(i=>'<i style="--x:'+(9+(i*29)%82)+'%;--delay:-'+(i*.37).toFixed(2)+'s"></i>').join("");
+  return '<span class="fire36 tier'+level+'" aria-hidden="true"><svg viewBox="0 0 48 56" fill="none">'+
+    (level>=2?'<path fill="var(--hot)" d="M22 51Q-1 48 3 19L13 30 11 11 24 26 38 7 36 29 46 18Q49 48 22 51Z"/>':'')+
+    '<path class="outer36" fill="var(--hot)" d="M22 2C37 10 30 21 38 24Q41 21 40 15C56 40 36 54 24 54S-3 40 10 20Q11 28 16 28C12 15 26 12 22 2Z"/>'+
+    '<path class="core36" fill="var(--warm)" d="M26 13C28 25 11 28 12 40C13 56 39 56 38 37L35 29 31 35Q33 24 26 13Z"/>'+
+    '<path fill="#fff6db" d="M25 31C24 39 15 41 20 49Q25 55 30 48Q34 42 25 31Z"/></svg>'+sparks+'</span>';
+}
+
+function flame36(detail=false){
+  const s=state.streak;
+  if(!s)return "";
+  const n=s.current,word=n%100>=11&&n%100<=14?"дней":n%10===1?"день":[2,3,4].includes(n%10)?"дня":"дней";
+  const tip=s.today?"Сегодня оба выполнили цель":n?"Продлите серию до полуночи":"Выполните обе цели сегодня";
+  const head=fireArt36(n)+'<span class="grow"><b>Наша серия · '+n+' '+word+'</b><small>'+tip+'</small></span>';
+  const cls="pair36"+(s.today?" done36":n?" live36":"");
+  if(!detail)return btn("go:stats",head+'<span aria-hidden="true">›</span>',cls);
+  const week=s.week.map((hit,i)=>{
+    const date=offset(state.date,i-6),day=new Date(date+"T12:00:00Z").getUTCDay();
+    return '<span class="'+(hit?"hit36":"")+'" aria-label="'+fmt(date)+' '+(hit?"выполнено":i===6?"в процессе":"пропуск")+'"><i>'+(hit?"✓":i===6?"·":"–")+'</i>'+(i===6?"Сегодня":["Вс","Пн","Вт","Ср","Чт","Пт","Сб"][day])+'</span>';
+  }).join("");
+  return '<section class="panel streak36"><div class="'+cls+'">'+head+'</div><div class="week36">'+week+'</div><strong>Рекорд за 365 дней · '+s.best+'</strong><p>День засчитывается, когда каждый выполнил свою цель до полуночи по Минску. Пропуск прерывает серию.</p></section>';
+}
+
 function home() {
   const { count, settings: s } = state;
-  return `<div class="stream"><div class="hero compact">${flowArt()}<div class="grow"><div class="count"><strong>${count}</strong> из ${s.goal} · ${s.paused ? "Пауза" : "Сегодня"}</div><div class="goal"><i style="width:${Math.min(100, (count / s.goal) * 100)}%"></i></div></div>${s.paused ? btn("go:settings", "Настройки", "primary") : btn("go:add", icon("add", 17) + "Анкета", "primary")}</div>${!offline&&state.settings.receipts?'<small class="notice3">Автор увидит, когда ты откроешь видео из ленты.</small>':""}${feedBlock()}</div>`;
+  return `<div class="stream"><div class="hero compact">${flowArt()}<div class="grow"><div class="count"><strong>${count}</strong> из ${s.goal} · ${s.paused ? "Пауза" : "Сегодня"}</div><div class="goal"><i style="width:${Math.min(100, (count / s.goal) * 100)}%"></i></div></div>${s.paused ? btn("go:settings", "Настройки", "primary") : btn("go:add", icon("add", 17) + "Анкета", "primary")}</div>${flame36()}${!offline&&state.settings.receipts?'<small class="notice3">Автор увидит, когда ты откроешь видео из ленты.</small>':""}${feedBlock()}</div>`;
 }
 function statsTabs() {
   return (
@@ -2904,7 +2973,7 @@ function stats() {
     })
     .join("");
   return (
-    statsTabs() +
+    statsTabs() + flame36(true) +
     `<div class="columns"><div><div class="switcher">${[7, 30].map((n) => btn("span:" + n, n + " дней", n === span ? "active" : "", `aria-pressed="${n === span}"`)).join("")}</div>
  <div class="panel"><h2>Записи по дням</h2><div class="metrics">${[
    [total, "Всего"],
@@ -3037,7 +3106,7 @@ function settings() {
  <p>${offline ? "Демоверсия не подключена к общей ленте." : "Анкеты видны всем нынешним и будущим участникам. Владелец сервера имеет доступ к ключу ленты. Свою анкету можно изменить или удалить. Владелец может удалять публикации. Бот отправляет нейтральные уведомления без названий и ссылок. При открытии видео из ленты автор видит отметку открытия. Личная история просмотров не сохраняется."}</p><p>Ваши счётчики и цель не показываются в ленте. Удаление статистики не удаляет анкеты.</p>
  ${archive.length ? btn("legacy", "Личный архив", "soft") + btn("wipe:notes", "Удалить личный архив", "danger") : ""}
  ${btn("wipe:stats", "Очистить мою статистику", "danger")}
- <small>DESIRE FILES · 3.5</small></div></div></div>`
+ <small>DESIRE FILES · 3.6</small></div></div></div>`
   );
 }
 
@@ -3114,6 +3183,10 @@ function render(scroll = true) {
     page
   ]();
   updateBadge();
+  const fire=view.querySelector(".done36");
+  if(fire&&state.streak?.today&&getLocal("celebrated36","")!==state.date){
+    fire.classList.add("burst36");putLocal("celebrated36",state.date);
+  }
   if (page === "catalog") startList();
   if (agreed && $("#consent")) {
     $("#consent").checked = true;
@@ -4180,7 +4253,7 @@ function landing33(search){
 function card(x, fav, index) {
   return `<article class="movie">
   <button class="watch" data-act="watch:${x.id}">
-    <span class="poster">${icon("film", 26)}${x.image ? `<img loading="${index < 6 ? "eager" : "lazy"}" decoding="async" alt="" referrerpolicy="no-referrer" src="${esc(x.image)}">` : ""}<b>${clockLabel(x.seconds)}</b>${notes.some(n=>movieId(n.link)===x.id)?'<em>В ленте</em>':""}</span>
+    <span class="poster">${icon("film", 26)}${x.image ? `<img fetchpriority="${index<4?"auto":"low"}" loading="${index < 6 ? "eager" : "lazy"}" decoding="async" alt="" referrerpolicy="no-referrer" src="${esc(x.image)}">` : ""}<b>${clockLabel(x.seconds)}</b>${notes.some(n=>movieId(n.link)===x.id)?'<em>В ленте</em>':""}</span>
     <strong>${esc(x.title)}</strong></button>
   ${btn("star:" + x.id, icon("mark", 18), "keep", `aria-label="Избранное" aria-pressed="${fav}"`)}
   </article>`;
@@ -4295,7 +4368,7 @@ function showMovie(x) {
         '"',
     );
   if (paID.test(x.id)) {
-    return modal("PornAPI · 18+", '<div class="stack cinema"><div class="paActions">'+choices+'</div><iframe id="player" title="PornAPI · Видео" src="https://pornapi.sbs/?vl_embed='+id+'" allow="fullscreen; autoplay; picture-in-picture" allowfullscreen referrerpolicy="origin"></iframe><strong>'+esc(x.title)+'</strong><small></small></div>');
+    return modal("PornAPI · 18+", '<div class="stack cinema"><div class="paActions">'+choices+'</div><iframe fetchpriority="high" id="player" title="PornAPI · Видео" src="https://pornapi.sbs/?vl_embed='+id+'" allow="fullscreen; autoplay; picture-in-picture" allowfullscreen referrerpolicy="origin"></iframe><strong>'+esc(x.title)+'</strong><small></small></div>');
   }
   if (desktopPlayer()) {
     modal(
@@ -4315,7 +4388,7 @@ function showMovie(x) {
     "RedTube · 18+",
     `<div class="stack cinema">
     <div style="display:grid;grid-template-columns:1fr 40px;gap:5px">${choices}</div>
-    <iframe id="player" title="RedTube · Видео" src="https://embed.redtube.com/?id=${id}" allow="fullscreen; autoplay 'none'" allowfullscreen referrerpolicy="origin"></iframe>
+    <iframe fetchpriority="high" id="player" title="RedTube · Видео" src="https://embed.redtube.com/?id=${id}" allow="fullscreen; autoplay 'none'" allowfullscreen referrerpolicy="origin"></iframe>
     <strong>${esc(x.title)}</strong>
     <a class="openLink" href="https://www.redtube.com/${id}" target="_blank" rel="noopener noreferrer">Открыть на RedTube ↗</a>
   </div>`,
@@ -4382,7 +4455,14 @@ function pager() {
     "</small>"
   );
 }
+function warmPlayer36(){
+  if(!cat.allowed||cat.source!=="pa"||offline||navigator.connection?.saveData||document.getElementById("playerOrigin36"))return;
+  const link=document.createElement("link");
+  link.id="playerOrigin36";link.rel="preconnect";link.href="https://pornapi.sbs";
+  document.head.append(link);
+}
 function startList() {
+  warmPlayer36();
   if (!$(".movies")) return;
   if (cat.more || Date.now() - cat.loadedAt > 720000) return loadMovies();
   const fav = new Set(favorites());
@@ -4503,7 +4583,32 @@ function closeVideo() {
   currentMovie = null; activePost=null;
 }
 // A drag starting inside the dialog must never dismiss it.
-let backdropStart=null;
+let backdropStart=null, touchStart36=null;
+function resetTouch36(){touchStart36=null}
+function outsidePoint36(p){
+  const r=dialog.getBoundingClientRect();
+  return p.clientX<r.left || p.clientX>=r.right || p.clientY<r.top || p.clientY>=r.bottom;
+}
+// iOS WebViews may omit the synthesized click on a native dialog backdrop.
+dialog.addEventListener("touchstart",e=>{
+  const t=e.touches[0];
+  touchStart36=e.target===dialog && e.touches.length===1 && outsidePoint36(t)
+    ? {id:t.identifier,x:t.clientX,y:t.clientY}:null;
+},{capture:true,passive:true});
+dialog.addEventListener("touchmove",e=>{
+  const p=touchStart36,t=e.touches[0];
+  if(p && (e.touches.length!==1 || t.identifier!==p.id || !outsidePoint36(t) ||
+    Math.hypot(t.clientX-p.x,t.clientY-p.y)>=10)){resetTouch36();backdropStart=null}
+},{capture:true,passive:true});
+dialog.addEventListener("touchcancel",()=>{resetTouch36();backdropStart=null});
+dialog.addEventListener("touchend",e=>{
+  const p=touchStart36,t=e.changedTouches[0];
+  resetTouch36();backdropStart=null;
+  if(!dialog.open || !p || !t || e.touches.length || t.identifier!==p.id ||
+    !outsidePoint36(t) || Math.hypot(t.clientX-p.x,t.clientY-p.y)>=10)return;
+  if(e.cancelable)e.preventDefault();
+  action("dismiss");
+},{capture:true,passive:false});
 function outsideDialog(e){
   const r=dialog.getBoundingClientRect();
   return e.target===dialog && (e.clientX<r.left || e.clientX>=r.right ||
@@ -4522,6 +4627,7 @@ dialog.addEventListener("click",e=>{
 });
 dialog.addEventListener("close", () => {
   backdropStart=null;
+  resetTouch36();
   if (!dialog.open) closeVideo();
 });
 function starLabel(id) {
