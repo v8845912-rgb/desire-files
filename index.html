@@ -2244,6 +2244,10 @@ dialog[open]{overscroll-behavior:contain}
 .days37 .hit37{color:white;background:var(--accent)}
 .log37{display:flex;align-items:center;justify-content:space-between;font-size:13px;gap:10px;border-bottom:1px solid var(--line);padding:7px 0;overflow-wrap:anywhere}
 .log37 small{white-space:nowrap;font-size:11px}
+.row38{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.row38 .pair36{flex:1;min-width:0;white-space:normal;padding:10px}
+.row38>.primary,.row38>.soft{flex:none;width:auto;padding:10px}
+@media(max-width:420px){.row38{flex-wrap:wrap}.row38 .pair36{flex-basis:100%}.row38>.primary,.row38>.soft{width:100%}}
 </style>
     
   </head>
@@ -2549,6 +2553,25 @@ function readArchive() {
     archive = [];
   }
 }
+function video38(n){
+  if(n.broken||!n.link||!safeLink(n.link))return false;
+  const u=new URL(n.link);
+  if(movieId(n.link))return true;
+  if(sourceInfo(n.link)?.kind==="image"||n.format==="Аудио")return false;
+  return ["Видео","Сцена","Фильм"].includes(n.format)||/\.(mp4|webm|mov|m4v|m3u8)$/i.test(u.pathname);
+}
+function series38(date,rows){
+  const flags=new Map();
+  for(const n of rows)if(video38(n))flags.set(n.date,(flags.get(n.date)||0)|(n.mine?1:2));
+  let current=0,best=0;const week=[];
+  for(let i=364;i>=0;i--){
+    const hit=flags.get(offset(date,-i))===3;
+    if(hit)current++;else if(i)current=0;
+    if(i<7)week.push(hit);
+    best=Math.max(best,current);
+  }
+  return {current,best,week,today:week[6],mine:!!(flags.get(date)&1)};
+}
 async function sync(data) {
   if (data.feed?.items) {
     const raw = Uint8Array.from(data.feed.key.match(/../g), (p) =>
@@ -2564,6 +2587,13 @@ async function sync(data) {
     notes = rows;
     feedKey = key;
     feedTag = data.feed.tag;
+  }
+  if(data.videoPair38){
+    const ids=new Set(data.videoPair38);
+    data.streak=series38(data.date,notes.filter(n=>ids.has(n.id)));
+    const need=new Set(data.need38);
+    const posts=notes.filter(n=>n.mine&&!n.broken&&need.has(n.id)).map(n=>({id:n.id,modified:n.modified,video:video38(n)}));
+    if(posts.length)api("videoDays38",{posts}).catch(()=>{});
   }
   state = data;
   if(!offline&&!changing34&&data.settings.presence)accept34(data.settings.presence);
@@ -2893,7 +2923,7 @@ function flame36(detail=false){
   const s=state.streak;
   if(!s)return "";
   const n=s.current,word=n%100>=11&&n%100<=14?"дней":n%10===1?"день":[2,3,4].includes(n%10)?"дня":"дней";
-  const tip=s.today?"Сегодня оба выполнили цель":n?"Продлите серию до полуночи":"Выполните обе цели сегодня";
+  const tip=s.today?"Сегодня оба поделились видео":s.mine?"Ваше видео уже в ленте · ждём друга":"По одному видео от каждого до полуночи";
   const head=fireArt36(n)+'<span class="grow"><b>Наша серия · '+n+' '+word+'</b><small>'+tip+'</small></span>';
   const cls="pair36"+(s.today?" done36":n?" live36":"");
   if(!detail)return btn("go:stats",head+'<span aria-hidden="true">›</span>',cls);
@@ -2901,12 +2931,12 @@ function flame36(detail=false){
     const date=offset(state.date,i-6),day=new Date(date+"T12:00:00Z").getUTCDay();
     return '<span class="'+(hit?"hit36":"")+'" aria-label="'+fmt(date)+' '+(hit?"выполнено":i===6?"в процессе":"пропуск")+'"><i>'+(hit?"✓":i===6?"·":"–")+'</i>'+(i===6?"Сегодня":["Вс","Пн","Вт","Ср","Чт","Пт","Сб"][day])+'</span>';
   }).join("");
-  return '<section class="panel streak36"><div class="'+cls+'">'+head+'</div><div class="week36">'+week+'</div><strong>Рекорд за 365 дней · '+s.best+'</strong><p>День засчитывается, когда каждый выполнил свою цель до полуночи по Минску. Пропуск прерывает серию.</p></section>';
+  return '<section class="panel streak36"><div class="'+cls+'">'+head+'</div><div class="week36">'+week+'</div><strong>Рекорд за 365 дней · '+s.best+'</strong><p>День засчитывается, когда каждый добавил хотя бы одно видео в ленту до полуночи по Минску. Пропуск прерывает серию.</p></section>';
 }
 
 function home() {
   const { count, settings: s } = state;
-  return `<div class="stream"><div class="hero compact">${flowArt()}<div class="grow"><div class="count"><strong>${count}</strong> из ${s.goal} · ${s.paused ? "Пауза" : "Сегодня"}</div><div class="goal"><i style="width:${Math.min(100, (count / s.goal) * 100)}%"></i></div></div>${s.paused ? btn("go:settings", "Настройки", "primary") : btn("go:add", icon("add", 17) + "Анкета", "primary")}</div>${flame36()}${!offline&&state.settings.receipts?'<small class="notice3">Автор увидит, когда ты откроешь видео из ленты.</small>':""}${feedBlock()}</div>`;
+  return `<div class="stream"><div class="row38">${flame36()||"<strong>Лента</strong>"}${s.paused?btn("go:settings","Пауза","soft"):btn("go:add",icon("add",17)+" Анкета","primary")}</div>${!offline&&state.settings.receipts?'<small class="notice3">Автор увидит, когда ты откроешь видео из ленты.</small>':""}${feedBlock()}</div>`;
 }
 function statsTabs() {
   return (
@@ -3111,15 +3141,15 @@ function settings() {
   return (
     heading("Настройки") +
     `<div class="columns"><div class="stack"><div class="panel">
- <label class="field">Дневная цель<input id="goal" type="number" min="3" step="1" inputmode="numeric" value="${s.goal}"></label><p>Минимальное значение — 3. По умолчанию — 3. Новый день начинается в 00:00 по Минску.</p>
+
  ${toggle("paused", "Пауза", "Временно отключает добавление записей", s.paused)}
  ${offline ? "" : toggle("haptics", "Тактильный отклик", "На поддерживаемых устройствах Telegram", s.haptics)}
  </div>${prefsPanel(s)}${btn("settings", "Сохранить настройки", "primary")}<div class="alert" role="alert"></div><div id="access">${accessPanel()}</div></div>
  <div>${section("Конфиденциальность")}<div class="panel stack">
- <p>${offline ? "Демоверсия не подключена к общей ленте." : "Анкеты видны всем нынешним и будущим участникам. Владелец сервера имеет доступ к ключу ленты. Свою анкету можно изменить или удалить. Владелец может удалять публикации. Бот отправляет нейтральные уведомления без названий и ссылок. При открытии видео из ленты автор видит отметку открытия. Личная история просмотров не сохраняется."}</p><p>Ваши счётчики и цель не показываются в ленте. Удаление статистики не удаляет анкеты.</p>
+ <p>${offline ? "Демоверсия не подключена к общей ленте." : "Анкеты видны всем нынешним и будущим участникам. Владелец сервера имеет доступ к ключу ленты. Свою анкету можно изменить или удалить. Владелец может удалять публикации. Бот отправляет нейтральные уведомления без названий и ссылок. При открытии видео из ленты автор видит отметку открытия. История открытий каталога передаётся только при отдельном согласии в настройках обмена активностью."}</p><p>Удаление статистики не удаляет анкеты.</p>
  ${archive.length ? btn("legacy", "Личный архив", "soft") + btn("wipe:notes", "Удалить личный архив", "danger") : ""}
  ${btn("wipe:stats", "Очистить мою статистику", "danger")}
- <small>DESIRE FILES · 3.7</small></div></div></div>`
+ <small>DESIRE FILES · 3.8</small></div></div></div>`
   );
 }
 
@@ -3288,7 +3318,7 @@ async function submit() {
       confirm: true,
       adult: true,
       audience: "members",
-      body: await seal(requestId, draft),
+      video38:video38(draft),body: await seal(requestId, draft),
     };
     if (editing) pending.previous = editing.modified;
   }
@@ -3548,7 +3578,7 @@ function sharePanel37(){
   modal("Обмен активностью",'<div class="stack consent37">'+
     toggle("base37","Взаимный статус","Оба видят статус, последнее посещение и время в приложении за день и неделю. Отключение сбрасывает обмен и его счётчики для обоих.",p.enabled)+
     (member?'<p>Дополнительно можно передавать владельцу приложения следующие данные. Их видит только владелец. Передача начнётся после сохранения при активном взаимном статусе.</p>'+
-    toggle("summary37","Сводка за 30 дней","Дни посещений, время, число визитов, текущая цель и прогресс, количество публикаций, реакций, оценок, комментариев и открытий в ленте.",p.reportEnabled)+
+    toggle("summary37","Сводка за 30 дней","Дни посещений, время, число визитов, количество публикаций, реакций, оценок, комментариев и открытий в ленте.",p.reportEnabled)+
     toggle("feed37","Открытия в ленте","Дата и время первого открытия публикаций владельца. До 30 записей за 30 дней.",p.historyEnabled)+
     toggle("catalog37","История каталога","При каждом открытии плеера из каталога или избранного автоматически передаются название, идентификатор видео и время. До 50 записей за 7 дней. Хранятся в Google Apps Script владельца. Поиск не передаётся.",p.catalogShared)+
     '<small>Снимите отметку и сохраните, чтобы прекратить передачу и удалить соответствующую сводку или журнал. Публикации и обычные отметки ленты сохранятся.</small>':'')+
@@ -3583,7 +3613,7 @@ function details37(p){
       return '<div><small>'+["Сегодня","7 дней","30 дней"][i]+'</small><b>'+duration34(sum("ms"))+'</b><small>Визитов · '+sum("visits")+'</small></div>';
     }).join("");
     const f=r.feed;
-    html='<h3>Сводка друга</h3><div class="grid37">'+cards+'</div><small>Новый визит после 5 минут отсутствия</small><p>Цель сегодня · '+r.count+' из '+r.goal+'</p><div class="days37">'+r.days.map(d=>'<span class="'+(d.active?"hit37":"")+'" title="'+d.date+'">'+Number(d.date.slice(-2))+'</span>').join("")+'</div><small>Дни посещений за 30 дней · Минск</small><p>Публикации · '+f.posts+'　Реакции · '+f.reactions+'　Оценки · '+f.ratings+'　Комментарии · '+f.comments+'　Открытия · '+f.opened+'</p><small>По публикациям за последние 30 дней с начала обмена</small>';
+    html='<h3>Сводка друга</h3><div class="grid37">'+cards+'</div><small>Новый визит после 5 минут отсутствия</small><div class="days37">'+r.days.map(d=>'<span class="'+(d.active?"hit37":"")+'" title="'+d.date+'">'+Number(d.date.slice(-2))+'</span>').join("")+'</div><small>Дни посещений за 30 дней · Минск</small><p>Публикации · '+f.posts+'　Реакции · '+f.reactions+'　Оценки · '+f.ratings+'　Комментарии · '+f.comments+'　Открытия · '+f.opened+'</p><small>По публикациям за последние 30 дней с начала обмена</small>';
   }
   const lines=(label,items)=>'<h3>'+label+'</h3>'+(items.join("")||'<small>Открытий пока нет</small>');
   const line=(title,at)=>'<div class="log37"><span>'+esc(title)+'</span><small>'+stamp(at)+'</small></div>';
@@ -3734,7 +3764,7 @@ function prefsPanel(s){
   return '<div class="panel prefs3">'+(desktop?toggle("fullscreen3","Весь экран на ПК","При следующем открытии на этом устройстве",getLocal("full",true)):"")+
     toggle("rtEnabled","RedTube","Показывать дополнительный источник на этом устройстве",rtEnabled())+
       (presence34?.paired?'<section id="privacy34">'+btn("privacy37","Обмен активностью","soft")+'</section>':"")+
-    (s.receipts?'<h3>Уведомления бота</h3>'+[["post","Публикации"],["reaction","Реакции"],["score","Оценки"],...(s.alerts33?[["reply","Комментарии"],["goal","Цель не выполнена к 22:00 · Минск"]]:[])].map(([key,title])=>toggle("alert_"+key,title,"",s.alerts?.[key]!==false)).join(""):"")+'</div>'
+    (s.receipts?'<h3>Уведомления бота</h3>'+[["post","Публикации"],["reaction","Реакции"],["score","Оценки"],...(s.alerts33?[["reply","Комментарии"],["goal","Напоминание об огоньке · 22:00 по Минску"]]:[])].map(([key,title])=>toggle("alert_"+key,title,"",s.alerts?.[key]!==false)).join(""):"")+'</div>'
 }
 function validActor(a){return a&&typeof a.name==="string"&&typeof a.slug==="string"&&a.slug.length<=191&&!!a.slug}
 const directory={type:"genre",term:"",sort:"count",page:1,items:[],seq:0};
@@ -4747,7 +4777,7 @@ async function publishMovie() {
         confirm: true,
         adult: true,
         audience: "members",
-        body,
+        video38:true,body,
       }),
     );
     if (currentMovie === x && dialog.open) {
@@ -5089,12 +5119,8 @@ async function action(act) {
     }
     if (cmd === "submit") await submit();
     if (cmd === "settings") {
-      if (!Number.isSafeInteger(+$("#goal").value) || +$("#goal").value < 3) {
-        $(".alert").textContent = "Укажите целое число от 3.";
-        return;
-      }
       const result = await api("saveSettings", {
-        goal: +$("#goal").value,
+        goal: state.settings.goal,
 
         paused: $("#paused").checked,
         haptics: $("#haptics")?.checked ?? state.settings.haptics,
