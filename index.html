@@ -2526,6 +2526,23 @@ dialog[open]:has(.viewer4){width:100%;height:100dvh;max-width:none;max-height:no
 @media(min-width:840px){.library:has(>.seg4) #lookup,.library:has(>.seg4) .filterBar{grid-row:3}.library:has(#lookup)>.seg4{grid-row:2;max-width:560px;margin:0}}
 @media(min-width:760px) and (max-width:1040px){nav:has([data-act="go:matches"]) button{font-size:12px;padding-inline:6px;gap:4px}}
 
+
+
+.auto41 .seg4{margin:0;gap:8px}
+.auto41 select{width:100%;min-width:0;background:#211e26;color:white;border:1px solid #ffffff19;border-radius:12px;padding:10px;font-size:14px}
+.auto41 input{margin:0}
+.auto41 .mediaGrid4{grid-template-columns:repeat(auto-fill,minmax(min(45%,230px),1fr));gap:10px}
+.auto41 .mediaTile4{aspect-ratio:4/5;background:linear-gradient(145deg,#2c1a23,#17151b)}
+.auto41 .mediaTile4 b{font-size:13px;text-align:left}
+.auto41 .mediaTile4 i{position:absolute;top:7px;right:7px;border-radius:50%;background:#130a11ad;padding:6px;color:#ffd2df;font-style:normal}
+.pager41{padding:18px 0 8px;text-align:center}
+.viewer4 video,.viewer4 iframe{flex:1;min-height:0;width:100%;border:none;object-fit:contain;touch-action:pan-y}
+.loading41{padding:54px 0;text-align:center;color:#e3bac8}
+.loading41:before{content:"";display:block;width:30px;height:30px;margin:0 auto 15px;border-radius:50%;border:3px solid #482333;border-top-color:#ff8bae;animation:rotate41 .75s linear infinite}
+@keyframes rotate41{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.loading41:before{animation:none}}
+@media(min-width:840px){.auto41 #search41{grid-column:1;grid-row:3}.auto41 #search41+.seg4{grid-column:2;grid-row:3}.auto41 #search41+.seg4 select{min-width:160px}}
+
 </style>
     
   </head>
@@ -2833,6 +2850,7 @@ function readArchive() {
   }
 }
 function video38(n){
+ if(remote41(n.link))return false;
   if(n.broken||!n.link||!safeLink(n.link))return false;
   const u=new URL(n.link);
   if(movieId(n.link))return true;
@@ -2984,6 +3002,7 @@ async function refreshFeed() {
   }
 }
 function lockExpired() {
+ resetMedia41();cache41.clear();
   deck4=null;gallery4=[];offer4=null;
   stopList();
   cat.allowed = false;
@@ -3469,7 +3488,7 @@ function settings() {
  <p>${offline ? "Демоверсия не подключена к общей ленте." : "Анкеты видны всем нынешним и будущим участникам. Владелец сервера имеет доступ к ключу ленты. Свою анкету можно изменить или удалить. Владелец может удалять публикации. Бот отправляет нейтральные уведомления без названий и ссылок. При открытии видео из ленты автор видит отметку открытия. История открытий каталога передаётся только при отдельном согласии в настройках обмена активностью."}</p><p>Удаление статистики не удаляет анкеты.</p>
  ${archive.length ? btn("legacy", "Личный архив", "soft") + btn("wipe:notes", "Удалить личный архив", "danger") : ""}
  ${btn("wipe:stats", "Очистить мою статистику", "danger")}
- <small>DESIRE FILES · 4.0</small></div></div></div>`
+ <small>DESIRE FILES · 4.1</small></div></div></div>`
   );
 }
 
@@ -3799,6 +3818,7 @@ function putLocal(k,value,uid=state?.id){
 }
 function rtEnabled(){return getLocal("redtube",false)===true}
 function restoreCatalog(){
+ resetMedia41();cache41.clear();
  deck4=null;gallery4=[];mode4="videos";filter4="";fav4=false;
   const source=getLocal("source",getLocal("catalog",{}).source);
   Object.assign(cat,{source:rtEnabled()&&source==="rt"?"rt":"pa",genre:"all",term:"",actor:null,next:1,
@@ -4972,8 +4992,8 @@ function changeGrid(mode){
 }
 function catalog() {
   if (!cat.allowed)
-    return `<div class="narrow intro panel">${icon("film", 34)}<small>DESIRE FILES  /  4.0</small><h1>Каталог 18+</h1>
-    <p>Выбранный сервис получает поисковые запросы и видит IP при загрузке превью или плеера. В PornAPI возможна реклама. В нашу ленту попадёт только то, что ты добавишь сам.</p>
+    return `<div class="narrow intro panel">${icon("film", 34)}<small>DESIRE FILES  /  4.1</small><h1>Каталог 18+</h1>
+    <p>Выбранный сервис получает поисковые запросы и видит IP при загрузке превью или плеера. В PornAPI возможна реклама. Фото и GIF загружаются с RedGIFs. В нашу ленту попадёт только то, что ты добавишь сам.</p>
     ${btn("allowVideos", "Мне есть 18 · Открыть каталог", "primary")}${btn("go:home", "Перейти в нашу ленту", "soft")}</div>`;
   if(mode4!=="videos")return media4();
   const f = cat.fav;
@@ -5155,6 +5175,7 @@ document.addEventListener("change", (e) => {
   }
 });
 function closeVideo() {
+ dialog.querySelector(".viewer4 video")?.pause();dialog.querySelector(".viewer4 iframe")?.remove();
   stopRedFit?.();
   dialog.querySelector(".glow33")?.remove();
   dialog.querySelector("#player")?.remove();
@@ -5446,78 +5467,137 @@ function tabs4(){
  return '<div class="seg4">'+Object.entries(formats4).map(([id,name])=>btn("mode4:"+id,name,mode4===id?"primary":"soft")).join("")+'</div>';
 }
 function mediaType4(link){
+ if(remote41(link))return remote41(link);
  if(!link||link.length>800||!safeLink(link))return;
  const u=new URL(link);
  if(u.protocol!=="https:"||u.port||! /^(i\.imgur\.com|media[0-9]*\.giphy\.com|media[0-9]*\.tenor\.com|i\.postimg\.cc|i\.ibb\.co)$/i.test(u.hostname))return;
  return /\.gif$/i.test(u.pathname)?"gif":/\.(png|avif|webp|jpe?g)$/i.test(u.pathname)?"photo":null;
 }
-function mediaList4(){
- const saved=getLocal("mediaStars",[]);
- const rows=[...getLocal("mediaRows",[]),...notes.map(n=>({title:n.title,link:n.link}))];
- const seen=new Set();
- return rows.filter(x=>mediaType4(x.link)===mode4&&(!fav4||saved.includes(x.link))&&!seen.has(x.link)&&seen.add(x.link));
+
+let snapshot41="",mediaPage41=1,category41="",order41="trending",timer41,seq41=0,rows41=[],pages41=1;
+const cache41=new Map(),categories41=[["","Все категории"],["russian","Русское"],["cosplay","Косплей"],["lingerie","Бельё"],["amateur","Любительское"],["couple","Пары"],["solo","Соло"],["tattoos","Татуировки"],["fitness","Спорт"],["outdoors","На природе"],["brunette","Брюнетки"],["blonde","Блондинки"],["redhead","Рыжие"],["latex","Латекс"],["stockings","Чулки"],["bikini","Купальники"]];
+function remote41(link){
+ return /^https:\/\/media\.redgifs\.com\/[a-zA-Z0-9]{3,110}(-large\.jpg|\.mp4)$/.test(link)?(link.endsWith(".mp4")?"gif":"photo"):null;
+}
+function resetMedia41(){
+ clearTimeout(timer41);seq41++;mediaPage41=pages41=1;rows41=[];category41=filter4="";fav4=false;order41="trending";
+}
+function savedMedia41(){
+ const links=getLocal("mediaStars",[]),saved=getLocal("savedMedia41",[]),local=getLocal("mediaRows",[]);
+ const known=[...saved,...local,...notes];
+ return Array.from(new Set([...links,...local.map(x=>x.link)])).filter(link=>mediaType4(link)===mode4).map(link=>{
+   const x=known.find(t=>t.link===link);
+   return {link,title:x?.title||formats4[mode4],thumb:x?.thumb,seconds:x?.seconds};
+ }).filter(x=>x.title.toLowerCase().includes(filter4.trim().toLowerCase()));
 }
 function media4(){
- const rows=mediaList4();
- return '<div class="library stack"><div class="between"><h1>Каталог</h1>'+btn("newMedia4","+ Добавить","primary")+'</div>'+tabs4()+
- '<div class="seg4"><input id="filter4" aria-label="Поиск по названию" placeholder="Поиск по названию" value="'+esc(filter4)+'">'+btn("saved4",icon("mark",18),fav4?"primary":"soft",pressed(fav4)+' aria-label="Избранное"')+'</div>'+
- '<small>На устройстве и в общей ленте · '+rows.length+'</small><div class="mediaGrid4">'+rows.map((x,i)=>btn("slide4:"+i,'<img loading="lazy" referrerpolicy="no-referrer" alt="Нет превью" src="'+esc(x.link)+'"><b>'+esc(x.title||formats4[mode4])+'</b>',"mediaTile4")).join("")+'</div>'+
- '<p id="none4" '+(rows.length?"hidden":"")+'>Здесь пока пусто. Добавь прямую ссылку или измени фильтр.</p></div>';
+ const options=(pairs,key)=>pairs.map(([value,name])=>'<option value="'+value+'" '+(value===key?"selected":"")+'>'+name+'</option>').join("");
+ return '<div class="library auto41"><div class="between"><h1>'+(fav4?"Избранное":"Каталог")+'</h1>'+btn("saved4",icon("mark",18)+" Избранное",fav4?"primary":"soft",pressed(fav4))+'</div>'+tabs4()+
+ '<form class="seg4" id="search41"><input type="search" maxlength="70" id="filter4" aria-label="Поиск по каталогу" placeholder="'+(fav4?"Поиск в избранном":"Поиск · "+formats4[mode4])+'" value="'+esc(filter4)+'"><button type="submit" class="primary" aria-label="Найти">Найти</button></form>'+
+ (fav4?"":'<div class="seg4"><select id="category41" aria-label="Категория">'+options(categories41,category41)+'</select><select id="order41" aria-label="Сортировка">'+options([["trending","Популярные"],["latest","Новые"]],order41)+'</select></div>')+
+ '<div id="results41" aria-live="polite"></div></div>';
 }
 function mountMedia4(){
  const input=$("#filter4");if(!input)return;
  input.oninput=()=>{
-   filter4=input.value;
-   let count=0;
-   for(const tile of view.querySelectorAll(".mediaTile4")){
-     tile.hidden=!tile.textContent.toLowerCase().includes(filter4.trim().toLowerCase());
-     if(!tile.hidden)count++;
-   }
-   $("#none4").hidden=!!count;
+   filter4=input.value;mediaPage41=1;clearTimeout(timer41);seq41++;
+   timer41=setTimeout(()=>{if(input.isConnected)loadMedia41()},fav4?10:450);
  };
- input.oninput();
+ $("#search41").onsubmit=e=>{e.preventDefault();clearTimeout(timer41);input.blur();mediaPage41=1;loadMedia41()};
+ if(!fav4){
+   $("#category41").onchange=e=>{category41=e.target.value;mediaPage41=1;loadMedia41()};
+   $("#order41").onchange=e=>{order41=e.target.value;mediaPage41=1;loadMedia41()};
+ }
+ loadMedia41();
+}
+function thumb41(x){
+ if(/^https:\/\/media\.redgifs\.com\/[a-zA-Z0-9]+-(small|poster|mobile|medium)\.jpg$/.test(x.thumb))return x.thumb;
+ if(remote41(x.link))return x.link.replace(/-large\.jpg$/,"-small.jpg").replace(/\.mp4$/,"-mobile.jpg");
+ return x.link;
+}
+function draw41(root){
+ const stars=getLocal("mediaStars",[]);
+ const nav=fav4?"":'<div class="seg4 pager41">'+btn("prevPage4","← Назад","soft",disabled(mediaPage41===1))+'<small>Стр. '+mediaPage41+'</small>'+btn("nextPage4","Далее →","soft",disabled(mediaPage41>=pages41))+'</div>';
+ root.innerHTML=(snapshot41&&!fav4?'<small class="stamp41">Подборка RedGIFs · '+esc(snapshot41)+'</small>':"")+(rows41.length?'<div class="mediaGrid4">'+rows41.map((x,i)=>btn("slide4:"+i,
+ '<img draggable="false" loading="'+(i<4?"eager":"lazy")+'" decoding="async" referrerpolicy="no-referrer" alt="Открыть" src="'+esc(thumb41(x))+'">'+(stars.includes(x.link)?'<i>★</i>':"")+'<b>'+esc(x.title)+(x.seconds?' · '+clockLabel(x.seconds):'')+'</b>',"mediaTile4")).join("")+'</div>':'<p>'+(fav4?"Здесь пока пусто. Нажми ☆ во время просмотра.":"Ничего не найдено. Попробуй другую категорию или страницу.")+'</p>')+nav;
+}
+async function loadMedia41(force=false){
+ clearTimeout(timer41);
+ const root=$("#results41");if(!root||!cat.allowed||page!=="catalog")return;
+ const seq=++seq41;rows41=[];
+ if(fav4){rows41=savedMedia41();draw41(root);return}
+ const query=[category41,translateQuery(filter4).replace(/-/g," ")].filter(Boolean).join(" ").slice(0,100);
+ const payload={kind:mode4,query,order:order41,page:mediaPage41,adult:true};
+ const key=JSON.stringify([state.id,payload]);
+ root.innerHTML='<div class="loading41" role="status">Загружаем '+formats4[mode4].toLowerCase()+'…</div>';
+ try{
+   const cached=cache41.get(key);
+   const result=!force&&cached?.expires>Date.now()?cached:await api("media41",payload);
+   if(seq!==seq41||!root.isConnected)return;
+   if(!Array.isArray(result.rows))throw Error("NETWORK");
+   snapshot41=result.snapshot||"";rows41=result.rows.filter(x=>remote41(x.link)===mode4);
+   pages41=result.pages;
+   if(result!==cached){
+     if(cache41.size>=16)cache41.delete(cache41.keys().next().value);
+     cache41.set(key,{snapshot:snapshot41,rows:rows41,pages:pages41,expires:Date.now()+600000});
+   }
+   draw41(root);
+ }catch(e){
+   if(seq===seq41&&root.isConnected)root.innerHTML='<p>'+(e.message==="LIMIT"?"Слишком много запросов. Попробуй чуть позже.":"RedGIFs сейчас недоступен. Избранное можно открыть отдельно.")+'</p>'+btn("retryMedia4","Повторить","soft");
+ }
 }
 function slideShow4(index){
  if(!gallery4.length)return;
  slide4=(index+gallery4.length)%gallery4.length;
  const x=gallery4[slide4],star=getLocal("mediaStars",[]).includes(x.link);
  const shared=notes.some(n=>n.link===x.link);
- modal((slide4+1)+" / "+gallery4.length,'<div class="viewer4"><img referrerpolicy="no-referrer" alt="Изображение недоступно" src="'+esc(x.link)+'"><b>'+esc(x.title||"")+'</b><div class="seg4">'+btn("prev4","←","soft")+btn("star4",star?"★":"☆","soft",'aria-label="Избранное" '+pressed(star))+btn("share4",shared?"В ленте":"В ленту","primary",disabled(shared))+btn("next4","→","soft")+'</div>'+(getLocal('mediaRows',[]).some(a=>a.link===x.link)?btn('removeMedia4','Убрать с устройства','text'):'')+'</div>');
- swipe4(dialog.querySelector(".viewer4 img"),()=>slideShow4(slide4-1),()=>slideShow4(slide4+1));
+ const src=esc(x.link),clip=remote41(x.link)==="gif";
+ const content=clip?'<video muted autoplay loop playsinline preload="auto" poster="'+esc(thumb41(x))+'" src="'+src+'"></video>':'<img draggable="false" referrerpolicy="no-referrer" alt="Фото" src="'+src+'">';
+ modal((slide4+1)+" / "+gallery4.length,'<div class="viewer4">'+content+'<b>'+esc(x.title||"")+'</b><div class="seg4">'+btn("prev4","←","soft")+btn("star4",star?"★":"☆","soft",'aria-label="Избранное" '+pressed(star))+btn("share4",shared?"В ленте":"В ленту","primary",disabled(shared))+btn("next4","→","soft")+'</div>'+(getLocal("mediaRows",[]).some(a=>a.link===x.link)?btn("removeMedia4","Убрать с устройства","text"):"")+'</div>');
+ const el=dialog.querySelector(".viewer4").firstElementChild;
+ swipe4(el,()=>slideShow4(slide4-1),()=>slideShow4(slide4+1));
+ el.onerror=()=>{
+   if(!el.isConnected)return;
+   if(remote41(x.link)){
+     const id=x.link.split("/").pop().split(/[-.]/)[0].toLowerCase();
+     const frame=document.createElement("iframe");frame.title="RedGIFs";frame.allow="autoplay; fullscreen";frame.src="https://www.redgifs.com/ifr/"+id;
+     el.replaceWith(frame);
+   }else el.alt="Не удалось загрузить файл";
+ };
+ if(clip){el.muted=true;el.onclick=()=>el.paused?el.play().catch(()=>{el.controls=true}):el.pause();el.play().catch(()=>{el.controls=true})}
 }
 async function mediaAction4(cmd,arg){
  if(cmd==="openImage4"){const x=notes.find(n=>n.id===arg);if(!x||!cat.allowed||!mediaType4(x.link))return;gallery4=[x];return slideShow4(0)}
- if(cmd==="mode4"&&Object.hasOwn(formats4,arg)){mode4=arg;filter4="";fav4=false;cat.scroll=0;render();return}
- if(cmd==="saved4"){fav4=!fav4;render(false);return}
- if(cmd==="newMedia4")return modal("Добавить · "+formats4[mode4],'<div class="stack"><input maxlength="90" id="mediaTitle4" placeholder="Название"><input type="url" maxlength="800" id="mediaUrl4" placeholder="https://"><small>Прямая ссылка с Imgur, Giphy, Tenor, Postimages или ImgBB. При загрузке сайт увидит IP. Сохраняется только на устройстве.</small><p role="alert" id="mediaError4"></p></div>',btn("import4","Сохранить","primary"));
- if(cmd==="import4"){
-   const link=$("#mediaUrl4").value.trim(),title=$("#mediaTitle4").value.trim()||formats4[mode4];
-   if(mediaType4(link)!==mode4){$("#mediaError4").textContent="Проверь сайт и расширение файла. Нужно "+(mode4==="gif"?".gif":".jpg, .webp, .avif или .png");return}
-   if(!putLocal("mediaRows",[{link,title},...getLocal("mediaRows",[]).filter(x=>x.link!==link)]))return toast("Нет места на устройстве");
-   dialog.close();fav4=false;filter4="";render();return;
+ if(cmd==="mode4"&&Object.hasOwn(formats4,arg)){resetMedia41();mode4=arg;cat.scroll=0;render();return}
+ if(cmd==="saved4"){fav4=!fav4;filter4="";mediaPage41=1;render();return}
+ if(cmd==="retryMedia4")return loadMedia41(true);
+ if(cmd==="prevPage4"||cmd==="nextPage4"){
+   mediaPage41=Math.min(pages41,Math.max(1,mediaPage41+(cmd==="nextPage4"?1:-1)));window.scrollTo(0,0);return loadMedia41();
  }
- if(cmd==="slide4"){
-   const rows=mediaList4();
-   gallery4=rows.filter(x=>(x.title||formats4[mode4]).toLowerCase().includes(filter4.trim().toLowerCase()));
-   return slideShow4(gallery4.indexOf(rows[arg]));
- }
+ if(cmd==="slide4"){gallery4=rows41.slice();return slideShow4(Number(arg))}
  if(cmd==="next4"||cmd==="prev4")return slideShow4(slide4+(cmd==="next4"?1:-1));
  const x=gallery4[slide4];if(!x)return;
+ if(cmd==="star4"){
+   const links=getLocal("mediaStars",[]),was=links.includes(x.link);
+   const saved=getLocal("savedMedia41",[]).filter(t=>t.link!==x.link);
+   if(!was)saved.unshift({link:x.link,title:x.title,seconds:x.seconds,thumb:x.thumb});
+   if(!putLocal("savedMedia41",saved)||!putLocal("mediaStars",was?links.filter(t=>t!==x.link):[x.link,...links]))return toast("Не удалось сохранить");
+   const b=dialog.querySelector('[data-act="star4"]');b.textContent=was?"☆":"★";b.setAttribute("aria-pressed",String(!was));
+   if($("#results41")){if(fav4)rows41=savedMedia41();draw41($("#results41"))}
+   return;
+ }
+
+
  if(cmd==="removeMedia4"){
    if(!putLocal("mediaRows",getLocal("mediaRows",[]).filter(t=>t.link!==x.link)))return toast("Не удалось удалить");
    putLocal("mediaStars",getLocal("mediaStars",[]).filter(t=>t!==x.link));dialog.close();render(false);return;
- }
- if(cmd==="star4"){
-   const a=getLocal("mediaStars",[]);
-   if(!putLocal("mediaStars",a.includes(x.link)?a.filter(t=>t!==x.link):[x.link,...a]))return toast("Не удалось сохранить");
-   render(false);return slideShow4(slide4);
  }
  if(cmd==="share4")return modal("Добавить в общую ленту?",'<p>'+esc(x.title||formats4[mode4])+'</p><small>Ссылка станет доступна другу. Публикуй только материалы, которыми вправе делиться.</small>',btn("confirm4","Опубликовать","primary"));
  if(cmd==="confirm4"&&!notes.some(n=>n.link===x.link)){
    busy=true;
    try{
      const requestId=x.requestId||=crypto.randomUUID();
-     const body=x.body||=await seal(requestId,{title:x.title,link:x.link,format:"Фото"});
+     const body=x.body||=await seal(requestId,{title:x.title,link:x.link,format:mediaType4(x.link)==="gif"?"GIF":"Фото"});
      await sync(await api("addRecord",{requestId,date:state.date,confirm:true,adult:true,audience:"members",video38:false,body}));
      dialog.close();render(false);toast("Добавлено в ленту");
    }finally{busy=false}
