@@ -2543,6 +2543,8 @@ dialog[open]:has(.viewer4){width:100%;height:100dvh;max-width:none;max-height:no
 @media(prefers-reduced-motion:reduce){.loading41:before{animation:none}}
 @media(min-width:840px){.auto41 #search41{grid-column:1;grid-row:3}.auto41 #search41+.seg4{grid-column:2;grid-row:3}.auto41 #search41+.seg4 select{min-width:160px}}
 
+
+.gate42{margin-bottom:14px}.gate42 h3{margin:0}.gateUser42{border-top:1px solid var(--line);padding:12px 0;overflow-wrap:anywhere;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}.gateUser42 p{margin:4px 0;font-size:13px}.gateUser42 .actions{display:flex;gap:6px;flex-wrap:wrap}
 </style>
     
   </head>
@@ -2733,7 +2735,7 @@ async function api(action, payload = {}) {
     if (result.version !== VERSION) throw Error("UPGRADE");
     if (!result.success) {
       if (result.error === "AUTH" && state) lockExpired();
-      if (["INVITE", "WAITING"].includes(result.error))
+      if (["INVITE", "WAITING", "BOT_LOCK", "BOT_WAIT"].includes(result.error))
         accessView(result.error);
       throw Error(result.error);
     }
@@ -3384,6 +3386,7 @@ function accessView(status) {
   cat.allowed = false;
   cat.rows = [];
   cat.cache.clear();
+  resetMedia41();gallery4=[];cache41.clear();deck4=null;
   const waiting = status === "WAITING";
   reset34();state = null;
   feedKey = null;
@@ -3398,7 +3401,10 @@ function accessView(status) {
   $("nav").innerHTML = "";
   $("#account").innerHTML = "";
   tg?.BackButton?.hide();
-  view.innerHTML = `<div class="narrow panel stack"><div class="rose">${icon("lock", 30)}</div><h1>${waiting ? "Заявка на рассмотрении" : "Закрытый журнал"}</h1>
+  if(status==="BOT_LOCK"||status==="BOT_WAIT"){
+    view.innerHTML='<div class="narrow panel stack"><div class="rose">'+icon("lock",30)+'</div><h1>Доступ ограничен</h1><p>'+(status==="BOT_WAIT"?"Заявка в бота на рассмотрении. Она действует 24 часа.":"Вернись в чат с ботом, отправь /start и нажми «Подать заявку».")+'</p>'+btn("closeGate","Вернуться в чат","primary")+btn("retry","Проверить доступ","soft")+'</div>';return;
+  }
+  view.innerHTML = `<div class="narrow panel stack"><div class="rose">${icon("lock", 30)}</div><h1>${waiting ? "Заявка в приложение на рассмотрении" : "2 · Вход в приложение"}</h1>
  <p>${waiting ? "Заявка действует 24 часа. После подтверждения откройте приложение снова или проверьте доступ." : "Владелец увидит ваше имя, имя пользователя и ID из Telegram. Заявка действует 24 часа. Нажимая «Запросить доступ», вы подтверждаете, что вам есть 18 лет."}</p>
  <p>Лента материалов 18+ доступна только совершеннолетним. Все принятые участники видят опубликованные анкеты и имена авторов.</p>
  ${waiting ? btn("retry", "Проверить доступ", "primary") + btn("cancelAccess", "Отменить заявку", "soft") : btn("requestAccess", "Запросить доступ", "primary") + btn("retry", "Проверить доступ")}<div class="alert" role="alert"></div></div>`;
@@ -3406,23 +3412,35 @@ function accessView(status) {
 function identity(p) {
   return `<bdi>${esc(p.name || "Участник")}</bdi><p>${p.username ? "@" + esc(p.username) + " · " : ""}ID ${esc(p.id)}</p>`;
 }
+
+function botPanel42(access){
+ const {botMembers=[],botPending=[],members=[]}=access;
+ const row=(p,buttons)=>'<div class="gateUser42"><div>'+identity(p)+'</div><div class="actions">'+buttons+'</div></div>';
+ return '<div class="panel stack gate42"><div class="between"><h2>Доступ</h2>'+btn("listAccess","Обновить")+'</div><h3>1 · Бот</h3><small>После одобрения человек сможет подать заявку в приложение. Лента и каталог останутся закрыты.</small><strong>Заявки · '+botPending.length+'</strong>'+
+ botPending.map(p=>row(p,btn("askBotYes:"+p.id,"Принять","primary")+btn("askBotNo:"+p.id,"Отклонить","soft"))).join("")+
+ '<strong>Одобрено · '+botMembers.length+'</strong>'+
+ botMembers.map(p=>row(p,members.some(m=>m.id===p.id)?'<small>Доступны оба уровня</small>':btn("askBotRemove:"+p.id,"Закрыть доступ в бота","soft"))).join("")+'</div>';
+}
+
+
 function accessPanel() {
   if (state.role !== "admin") return "";
   const { members, pending } = state.access;
-  return `<div class="panel stack"><div class="between"><h2>Доступ</h2>${btn("listAccess", "Обновить")}</div>
+  return botPanel42(state.access)+`<div class="panel stack"><div class="between"><h2>2 · Приложение</h2>${btn("listAccess", "Обновить")}</div>
  <p>Заявки · ${pending.length}</p>
  ${pending.map((p) => `<div class="person">${identity(p)}<div class="actions">${btn("askApprove:" + p.id, "Принять", "primary", disabled(members.length > 0))}${btn("askReject:" + p.id, "Отклонить", "soft")}</div></div>`).join("")}
  <p>Участники · ${members.length}</p>
  ${members.map((p) => `<div class="person">${identity(p)}${btn("askRevoke:" + p.id, "Отозвать доступ")}</div>`).join("")}
- <small>Одно место для друга. Чтобы сменить участника, сначала отзови доступ. Заявки действуют 24 часа. Участники видят все анкеты, включая предыдущие публикации.</small></div>`;
+ <small>Одно место для друга. Отзыв доступа в приложение сохраняет доступ в бота. Чтобы закрыть оба уровня, затем отзови доступ в бота. Заявки действуют 24 часа. Участники видят все анкеты, включая предыдущие публикации.</small></div>`;
 }
 async function membership(cmd, arg) {
   if (cmd.startsWith("ask")) {
-    const p = [...state.access.pending, ...state.access.members].find(
+    const p = [...state.access.pending, ...state.access.members,...(state.access.botMembers||[]),...(state.access.botPending||[])].find(
       (p) => p.id === arg,
     );
     if (!p) return;
     const [title, label, method] = {
+      askBotYes:["Открыть доступ в бота?","Принять","approveBot"],askBotNo:["Отклонить заявку в бота?","Отклонить","rejectBot"],askBotRemove:["Закрыть доступ в бота?","Отозвать","revokeBot"],
       askApprove: ["Разрешить доступ?", "Принять", "approveMember"],
       askReject: ["Отклонить заявку?", "Отклонить", "rejectMember"],
       askRevoke: ["Отозвать доступ?", "Отозвать", "revokeMember"],
@@ -3430,11 +3448,11 @@ async function membership(cmd, arg) {
     modal(
       title,
       identity(p) +
-        `<p style="margin-top:12px">${cmd === "askRevoke" ? "Доступ к ленте закроется. Уже опубликованные анкеты останутся видны остальным." : cmd === "askApprove" ? "Проверьте имя пользователя и ID. Участник увидит все анкеты в ленте." : "Пользователь сможет подать заявку снова."}</p>`,
+        `<p style="margin-top:12px">${cmd==="askBotYes"?"Откроется только возможность подать вторую заявку.":cmd==="askBotRemove"?"Заявка в приложение тоже будет отменена.":cmd === "askRevoke" ? "Доступ к ленте закроется. Уже опубликованные анкеты останутся видны остальным." : cmd === "askApprove" ? "Проверьте имя пользователя и ID. Участник увидит все анкеты в ленте." : "Пользователь сможет подать заявку снова."}</p>`,
       btn(
         method + ":" + p.id,
         label,
-        cmd === "askApprove" ? "primary" : "danger",
+        ["askApprove","askBotYes"].includes(cmd) ? "primary" : "danger",
       ),
     );
     return;
@@ -3488,7 +3506,7 @@ function settings() {
  <p>${offline ? "Демоверсия не подключена к общей ленте." : "Анкеты видны всем нынешним и будущим участникам. Владелец сервера имеет доступ к ключу ленты. Свою анкету можно изменить или удалить. Владелец может удалять публикации. Бот отправляет нейтральные уведомления без названий и ссылок. При открытии видео из ленты автор видит отметку открытия. История открытий каталога передаётся только при отдельном согласии в настройках обмена активностью."}</p><p>Удаление статистики не удаляет анкеты.</p>
  ${archive.length ? btn("legacy", "Личный архив", "soft") + btn("wipe:notes", "Удалить личный архив", "danger") : ""}
  ${btn("wipe:stats", "Очистить мою статистику", "danger")}
- <small>DESIRE FILES · 4.1</small></div></div></div>`
+ <small>DESIRE FILES · 4.2</small></div></div></div>`
   );
 }
 
@@ -4992,7 +5010,7 @@ function changeGrid(mode){
 }
 function catalog() {
   if (!cat.allowed)
-    return `<div class="narrow intro panel">${icon("film", 34)}<small>DESIRE FILES  /  4.1</small><h1>Каталог 18+</h1>
+    return `<div class="narrow intro panel">${icon("film", 34)}<small>DESIRE FILES  /  4.2</small><h1>Каталог 18+</h1>
     <p>Выбранный сервис получает поисковые запросы и видит IP при загрузке превью или плеера. В PornAPI возможна реклама. Фото и GIF загружаются с RedGIFs. В нашу ленту попадёт только то, что ты добавишь сам.</p>
     ${btn("allowVideos", "Мне есть 18 · Открыть каталог", "primary")}${btn("go:home", "Перейти в нашу ленту", "soft")}</div>`;
   if(mode4!=="videos")return media4();
@@ -5695,6 +5713,7 @@ async function action(act) {
       "rejectMember",
       "revokeMember",
       "listAccess",
+      "askBotYes","askBotNo","askBotRemove","approveBot","rejectBot","revokeBot",
       "askApprove",
       "askReject",
       "askRevoke",
@@ -5922,7 +5941,7 @@ async function action(act) {
       toast("Лента обновлена");
     }
   } catch (e) {
-    if (["INVITE", "WAITING"].includes(e.message)) return;
+    if (["INVITE", "WAITING", "BOT_LOCK", "BOT_WAIT"].includes(e.message)) return;
     if (["STALE", "PAUSED", "DATE"].includes(e.message)) {
       try {
         await sync(await api("getDashboard"));
@@ -5982,6 +6001,7 @@ document.addEventListener("input", (e) => {
 });
 document.addEventListener("click", (e) => {
   const act = e.target.closest("[data-act]")?.dataset.act;
+  if(act==="closeGate"){tg?.close?.();return}
   if (act === "retry") {
     start();
     return;
@@ -6001,7 +6021,7 @@ async function start() {
     }
     render();
   } catch (e) {
-    if (["INVITE", "WAITING"].includes(e.message)) return;
+    if (["INVITE", "WAITING", "BOT_LOCK", "BOT_WAIT"].includes(e.message)) return;
     view.innerHTML = `<div class="narrow panel empty">${icon("lock", 30)}<h2>${e.message === "AUTH" ? "Лента" : "Журнал недоступен"}</h2><p>${message(e)}</p>${btn("retry", "Повторить")}</div>`;
   }
 }
